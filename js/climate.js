@@ -46,6 +46,7 @@
     $("climDesc").textContent = v.desc;
   }
 
+  App.getClimateVar = () => cur;
   function setVar(k) {
     cur = k;
     document.querySelectorAll("#climSeg [data-cv]").forEach(b => b.classList.toggle("active", b.dataset.cv === k));

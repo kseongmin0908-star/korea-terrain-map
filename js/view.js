@@ -11,6 +11,7 @@
     ["tiltUp", "◢", "더 기울이기 (입체로)"],
     ["tiltDown", "▭", "위에서 내려다보기 (평면)"],
     ["orbit", "▶", "자동 회전 시작/멈춤"],
+    ["share", "🔗", "지금 이 장면 링크 복사"],
     ["help", "?", "조작 방법 보기"]
   ];
   class ViewControl {
@@ -30,6 +31,7 @@
   map.addControl(new ViewControl(), "top-left");
 
   function act(k) {
+    if (k === "share") { if (App.shareScene) App.shareScene(); return; }
     if (k !== "orbit" && k !== "help") stopOrbit();
     const d = 400;
     if (k === "rotL") map.easeTo({ bearing: map.getBearing() - 45, duration: d });
@@ -185,6 +187,6 @@
   map.once("idle", () => {
     let seen = false;
     try { seen = !!localStorage.getItem(KEY); } catch (e) { /* 저장소 없음: 보여 준다 */ }
-    if (!seen) showGuide(0);
+    if (!seen && !App.sharedScene) showGuide(0); // 공유 링크로 온 사람에게는 장면을 먼저 보여 준다
   });
 })();
