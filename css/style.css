@@ -310,3 +310,17 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 .src-note { font-size: 11.5px; color: var(--ink-2); margin: -4px 0 10px; line-height: 1.5; }
 .src-note a { color: inherit; }
 .muted { color: var(--ink-2); font-weight: 400; }
+
+/* 시점 조작 버튼 */
+.view-ctrl button { font-size: 15px; line-height: 1; color: var(--ink); }
+.view-ctrl button.on { background: var(--accent); color: #fff; }
+.view-ctrl button[data-v="help"] { font-weight: 700; font-size: 14px; }
+/* 첫 방문 조작 안내 */
+.view-hint { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 4; width: min(460px, calc(100% - 24px));
+  background: var(--paper); color: var(--ink); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding: 14px 16px; font-size: 13px; }
+.view-hint > b { display: block; font-size: 15px; margin-bottom: 6px; }
+.view-hint ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.view-hint li span { display: inline-block; min-width: 140px; font-weight: 700; color: var(--accent); }
+.view-hint p { margin: 0 0 10px; color: var(--ink-2); }
+.view-hint button { width: 100%; }
+@media (max-width: 820px) { .view-hint { bottom: auto; top: 12px; } .view-hint li span { min-width: 0; display: block; } }
