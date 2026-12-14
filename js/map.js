@@ -1,0 +1,307 @@
+// 지도 초기화, 지형, 학습 레이어, 이름표, 강조
+(function () {
+  const G = window.GEO;
+  const App = (window.App = { mode: "explore", layerOn: {}, markers: {}, regionEls: {} });
+
+  // ---- 색인 ----
+  const index = {};
+  G.peaks.forEach(p => (index[p.id] = { type: "peak", item: p }));
+  G.ranges.forEach(r => (index[r.id] = { type: "range", item: r }));
+  index[G.baekdu.id] = { type: "baekdu", item: G.baekdu };
+  (G.sites || []).forEach(p => (index[p.id] = { type: "site", item: p }));
+  (G.basins || []).forEach(b => (index[b.id] = { type: "basin", item: b }));
+  // 하천 id → 유역 id
+  App.basinOf = {};
+  (G.basins || []).forEach(b => b.rivers.forEach(r => (App.basinOf[r] = b.id)));
+  G.rivers.forEach(r => (index[r.id] = { type: "river", item: r }));
+  G.points.forEach(p => (index[p.id] = { type: "point", item: p }));
+  G.regions.forEach(r => (index[r.id] = { type: "region", item: r }));
+  App.index = index;
+
+  // ---- GeoJSON ----
+  const line = (props, c) => ({ type: "Feature", properties: props, geometry: { type: "LineString", coordinates: c } });
+  const pt = (props, c) => ({ type: "Feature", properties: props, geometry: { type: "Point", coordinates: c } });
+  const fc = f => ({ type: "FeatureCollection", features: f });
+
+  const data = {
+    rivers: fc(G.rivers.map(r => line({ id: r.id, name: r.name, kind: r.kind, group: r.group }, r.c))),
+    ranges: fc(G.ranges.map(r => line({ id: r.id, name: r.name, order: r.order }, r.c))),
+    baekdu: fc([line({ id: G.baekdu.id, name: G.baekdu.name }, G.baekdu.c)]),
+    peaks: fc(G.peaks.map(p => pt({ id: p.id, name: p.name, h: p.h }, p.c))),
+    points: fc(G.points.map(p => pt({ id: p.id, name: p.name, kind: p.kind }, p.c))),
+    sites: fc((G.sites || []).map(p => pt({ id: p.id, name: p.name, cat: p.cat, color: G.siteCats[p.cat].color }, p.c)))
+  };
+
+  const BASIN_COLORS = ["#3b82c4", "#d9822b", "#4f9d5b", "#b55aa8", "#c9a227", "#2aa3a3", "#d0574a", "#6f7fd1", "#8c9b3a", "#a8745a", "#5aa0c8", "#cc6f99", "#7aa874"];
+  const DEM = {
+    type: "raster-dem",
+    tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+    encoding: "terrarium", tileSize: 256, maxzoom: 14,
+    attribution: "고도: <a href='https://registry.opendata.aws/terrain-tiles/'>AWS Terrain Tiles</a>"
+  };
+
+  const style = {
+    version: 8,
+    sources: {
+      "base-map": {
+        type: "raster", tileSize: 256, maxzoom: 8,
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}"],
+        attribution: "바탕: Esri, USGS, NOAA"
+      },
+      "base-sat": {
+        type: "raster", tileSize: 256, maxzoom: 18,
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        attribution: "위성: Esri, Maxar, Earthstar Geographics"
+      },
+      "dem-terrain": DEM,
+      "dem-hill": DEM,
+      rivers: { type: "geojson", data: data.rivers, attribution: "하천·산 정상·고개: © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> 기여자 (ODbL)" },
+      ranges: { type: "geojson", data: data.ranges },
+      baekdu: { type: "geojson", data: data.baekdu },
+      peaks: { type: "geojson", data: data.peaks },
+      points: { type: "geojson", data: data.points },
+      sites: { type: "geojson", data: data.sites },
+      basins: { type: "geojson", data: fc((G.basins || []).map((b, i) => ({ type: "Feature",
+        properties: { id: b.id, name: b.name, color: BASIN_COLORS[i % BASIN_COLORS.length] },
+        geometry: { type: "Polygon", coordinates: [b.c] } }))) }
+    },
+    layers: [
+      { id: "bg", type: "background", paint: { "background-color": "#e8e4d8" } },
+      { id: "base-map", type: "raster", source: "base-map", paint: { "raster-saturation": -0.1 } },
+      { id: "base-sat", type: "raster", source: "base-sat", layout: { visibility: "none" } },
+      { id: "hillshade", type: "hillshade", source: "dem-hill",
+        paint: { "hillshade-exaggeration": 0.55, "hillshade-shadow-color": "#4a3a28", "hillshade-highlight-color": "#fffaf0", "hillshade-accent-color": "#6b5a40" } },
+
+      // 유역 · 분수계
+      { id: "basins-fill", type: "fill", source: "basins", layout: { visibility: "none" },
+        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.32 } },
+      { id: "basins-line", type: "line", source: "basins", layout: { visibility: "none", "line-join": "round" },
+        paint: { "line-color": "#24452c", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.2, 10, 2.5], "line-opacity": 0.75, "line-dasharray": [3, 2] } },
+      { id: "basins-hl-fill", type: "fill", source: "basins", filter: ["in", ["get", "id"], ["literal", []]],
+        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.5 } },
+      { id: "basins-hl-line", type: "line", source: "basins", filter: ["in", ["get", "id"], ["literal", []]], layout: { "line-join": "round" },
+        paint: { "line-color": "#1d3a24", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.5, 10, 4] } },
+
+      // 백두대간
+      { id: "baekdu-hl", type: "line", source: "baekdu", filter: ["in", ["get", "id"], ["literal", []]],
+        layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
+        paint: { "line-color": "#ffd23f", "line-width": 14, "line-opacity": 0.7, "line-blur": 3 } },
+      { id: "baekdu-line", type: "line", source: "baekdu", layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
+        paint: { "line-color": "#2f6b3a", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 3, 9, 6], "line-dasharray": [2, 1] } },
+      { id: "baekdu-hit", type: "line", source: "baekdu", layout: { visibility: "none" }, paint: { "line-color": "#000", "line-opacity": 0, "line-width": 18 } },
+
+      // 산맥
+      { id: "ranges-hl", type: "line", source: "ranges", filter: ["in", ["get", "id"], ["literal", []]],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#ffd23f", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 22], "line-opacity": 0.75, "line-blur": 3 } },
+      { id: "ranges-2", type: "line", source: "ranges", filter: ["==", ["get", "order"], 2],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#c9803a", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.5, 9, 5], "line-dasharray": [2.5, 1.5], "line-opacity": 0.95 } },
+      { id: "ranges-1", type: "line", source: "ranges", filter: ["==", ["get", "order"], 1],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#8f2f17", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 3.5, 9, 8], "line-opacity": 0.9 } },
+      { id: "ranges-hit", type: "line", source: "ranges", paint: { "line-color": "#000", "line-opacity": 0, "line-width": 18 } },
+
+      // 강
+      { id: "rivers-hl", type: "line", source: "rivers", filter: ["in", ["get", "id"], ["literal", []]],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#ffd23f", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 9, 10, 18], "line-opacity": 0.85, "line-blur": 2 } },
+      { id: "rivers-casing", type: "line", source: "rivers", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#ffffff", "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 5, ["match", ["get", "kind"], "trib", 2.5, 4], 10, ["match", ["get", "kind"], "trib", 5, 8]] } },
+      { id: "rivers-line", type: "line", source: "rivers", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": ["match", ["get", "kind"], "trib", "#5a9bd0", "#1b6fb0"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 5, ["match", ["get", "kind"], "trib", 1.2, 2.2], 10, ["match", ["get", "kind"], "trib", 3, 5]] } },
+      { id: "rivers-flow", type: "symbol", source: "rivers",
+        layout: { "symbol-placement": "line", "symbol-spacing": ["interpolate", ["linear"], ["zoom"], 5, 60, 10, 90],
+          "icon-image": "flow-arrow", "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.55, 8, 0.75, 11, 0.95],
+          "icon-rotation-alignment": "map", "icon-pitch-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true } },
+      { id: "rivers-hit", type: "line", source: "rivers", paint: { "line-color": "#000", "line-opacity": 0, "line-width": 16 } },
+
+      // 산·기준점
+      { id: "peaks-hl", type: "circle", source: "peaks", filter: ["in", ["get", "id"], ["literal", []]],
+        paint: { "circle-radius": 13, "circle-color": "#ffd23f", "circle-opacity": 0.8, "circle-blur": 0.3, "circle-pitch-alignment": "viewport" } },
+      { id: "peaks-pt", type: "circle", source: "peaks",
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 3.5, 10, 6], "circle-color": "#2a2320", "circle-stroke-color": "#fff", "circle-stroke-width": 1.5, "circle-pitch-alignment": "viewport" } },
+      { id: "points-hl", type: "circle", source: "points", filter: ["in", ["get", "id"], ["literal", []]],
+        paint: { "circle-radius": 13, "circle-color": "#ffd23f", "circle-opacity": 0.8, "circle-blur": 0.3, "circle-pitch-alignment": "viewport" } },
+      { id: "points-pt", type: "circle", source: "points",
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 4, 10, 6.5],
+          "circle-color": ["match", ["get", "kind"], "pass", "#b0402a", "reservoir", "#2a8a8a", "#ffffff"],
+          "circle-stroke-color": ["match", ["get", "kind"], "pass", "#ffffff", "reservoir", "#ffffff", "#1b6fb0"],
+          "circle-stroke-width": 2, "circle-pitch-alignment": "viewport" } },
+      { id: "sites-hl", type: "circle", source: "sites", filter: ["in", ["get", "id"], ["literal", []]],
+        paint: { "circle-radius": 17, "circle-color": "#ffd23f", "circle-opacity": 0.85, "circle-blur": 0.3, "circle-pitch-alignment": "viewport" } },
+      { id: "sites-ring", type: "circle", source: "sites",
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 8, 10, 13], "circle-color": ["get", "color"], "circle-opacity": 0.22, "circle-pitch-alignment": "viewport" } },
+      { id: "sites-pt", type: "circle", source: "sites",
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 4.5, 10, 7], "circle-color": ["get", "color"], "circle-stroke-color": "#fff", "circle-stroke-width": 2, "circle-pitch-alignment": "viewport" } }
+    ]
+  };
+
+  const map = new maplibregl.Map({
+    container: "map", style,
+    center: [127.7, 37.3], zoom: 5.9, pitch: 50, bearing: 0, maxPitch: 80,
+    maxBounds: [[118, 30], [138, 45.5]],
+    attributionControl: { compact: true }
+  });
+  App.map = map;
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
+  map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+  // 흐름 방향 화살표 아이콘(선 방향 = 발원지 → 하구)
+  function addArrowImage() {
+    if (map.hasImage("flow-arrow")) return;
+    const W = 28, H = 20, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    g.lineCap = "round"; g.lineJoin = "round";
+    const path = () => { g.beginPath(); g.moveTo(8, 4); g.lineTo(20, 10); g.lineTo(8, 16); };
+    path(); g.strokeStyle = "#ffffff"; g.lineWidth = 7; g.stroke();
+    path(); g.strokeStyle = "#0d4f8a"; g.lineWidth = 3.5; g.stroke();
+    map.addImage("flow-arrow", g.getImageData(0, 0, W, H), { pixelRatio: 1 });
+  }
+  map.on("styleimagemissing", e => { if (e.id === "flow-arrow") addArrowImage(); });
+
+  // 안전장치: 그리기 중 오류가 한 번 나도 지도가 멈추지 않게 하고, 오류를 콘솔에 남긴다
+  const rq = map._renderTaskQueue;
+  if (rq && typeof rq.run === "function") {
+    const run = rq.run.bind(rq);
+    rq.run = function (t) {
+      try { return run(t); }
+      catch (err) { rq._currentlyRunning = false; console.error("[지도 그리기 오류]", err); map.triggerRepaint(); }
+    };
+  }
+
+  App.exaggeration = 1.8;
+  map.on("load", () => {
+    addArrowImage();
+    map.setTerrain({ source: "dem-terrain", exaggeration: App.exaggeration });
+    map.setSky && map.setSky({ "sky-color": "#bcd3e6", "horizon-color": "#efe9da", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-color": "#efe9da", "fog-ground-blend": 0.2 });
+    buildLabels();
+    App.ready = true;
+    document.dispatchEvent(new Event("app:ready"));
+  });
+
+  // ---- 이름표(HTML 마커) ----
+  function addLabel(group, lngLat, html, cls, anchor) {
+    const el = document.createElement("div");
+    el.className = "lbl " + cls;
+    el.innerHTML = html;
+    const m = new maplibregl.Marker({ element: el, anchor: anchor || "center" }).setLngLat(lngLat).addTo(map);
+    (App.markers[group] = App.markers[group] || []).push(m);
+    return el;
+  }
+  const fmt = n => n.toLocaleString("ko-KR");
+  const MAJOR_PEAKS = ["baekdu", "gwanmo", "geumgangsan", "seorak", "taebaeksan", "sobaeksan", "songni", "deogyu", "jiri", "halla", "bukhansan", "nangnimsan"];
+  function buildLabels() {
+    G.peaks.forEach(p => addLabel("peaks", p.c, `${p.name}<small>${fmt(p.h)}</small>`, "lbl-peak" + (MAJOR_PEAKS.includes(p.id) ? "" : " minor"), "bottom"));
+    G.ranges.forEach(r => addLabel("ranges", r.label, r.name, "lbl-range" + (r.order === 2 ? " o2" : "")));
+    G.rivers.forEach(r => addLabel("rivers", r.label, r.name, "lbl-river" + (r.kind === "trib" ? " trib minor" : "") + (["mangyeong", "dongjin", "hyeongsan", "cheongcheon"].includes(r.id) ? " minor" : "")));
+    G.points.forEach(p => addLabel("points", p.c, p.name, "lbl-point" + (p.kind === "pass" ? "" : " src"), "bottom"));
+    (G.sites || []).forEach(p => {
+      const el = addLabel("sites", p.c, `${p.name}<small>${p.type}</small>`, "lbl-site", "top");
+      el.style.color = G.siteCats[p.cat].color;
+    });
+    addLabel("baekdu", G.baekdu.label, "백두대간", "lbl-range lbl-baekdu").style.color = "#2f6b3a";
+    G.regions.forEach(r => {
+      const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region");
+      el.style.background = r.color + "e6";
+      App.regionEls[r.id] = el;
+    });
+    Object.keys(App.markers).forEach(k => setLabelsVisible(k, App.layerOn[k] !== false));
+    const zoomClass = () => map.getContainer().classList.toggle("z-low", map.getZoom() < 7);
+    map.on("zoomend", zoomClass);
+    zoomClass();
+  }
+  function setLabelsVisible(group, on) {
+    (App.markers[group] || []).forEach(m => (m.getElement().style.display = on ? "" : "none"));
+  }
+
+  // ---- 레이어 켜고 끄기 ----
+  const groups = {
+    rivers: ["rivers-hl", "rivers-casing", "rivers-line", "rivers-hit"],
+    flow: [],
+    ranges: ["ranges-hl", "ranges-1", "ranges-2", "ranges-hit"],
+    peaks: ["peaks-hl", "peaks-pt"],
+    points: ["points-hl", "points-pt"],
+    sites: ["sites-hl", "sites-ring", "sites-pt"],
+    basins: ["basins-fill", "basins-line"],
+    baekdu: ["baekdu-hl", "baekdu-line", "baekdu-hit"],
+    regions: []
+  };
+  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false };
+  App.setLayer = function (key, on) {
+    App.layerOn[key] = on;
+    const apply = () => {
+      groups[key].forEach(id => map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
+      setLabelsVisible(key, on);
+      if (key === "rivers" || key === "flow")
+        map.setLayoutProperty("rivers-flow", "visibility", App.layerOn.rivers && App.layerOn.flow ? "visible" : "none");
+    };
+    App.ready ? apply() : document.addEventListener("app:ready", apply, { once: true });
+    const cb = document.querySelector(`input[data-layer="${key}"]`);
+    if (cb) cb.checked = on;
+  };
+
+  // ---- 강조 ----
+  App.highlight = function (ids) {
+    ids = ids || [];
+    const f = ["in", ["get", "id"], ["literal", ids]];
+    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "basins-hl-fill", "basins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
+    Object.entries(App.regionEls).forEach(([id, el]) => {
+      el.style.outline = ids.includes(id) ? "3px solid #ffd23f" : "";
+      el.style.transform = ids.includes(id) ? "scale(1.12)" : "";
+    });
+  };
+
+  // ---- 바탕 · 과장 ----
+  App.setBase = function (b) {
+    map.setLayoutProperty("base-map", "visibility", b === "map" ? "visible" : "none");
+    map.setLayoutProperty("base-sat", "visibility", b === "sat" ? "visible" : "none");
+    map.setPaintProperty("hillshade", "hillshade-exaggeration", b === "sat" ? 0.25 : b === "relief" ? 0.85 : 0.55);
+  };
+  App.setExaggeration = function (v) {
+    App.exaggeration = v;
+    if (App.ready) map.setTerrain({ source: "dem-terrain", exaggeration: v });
+  };
+
+  // ---- 카메라 ----
+  App.coordsOf = function (id) {
+    const e = index[id];
+    if (!e) return [];
+    const it = e.item;
+    return Array.isArray(it.c[0]) ? it.c : [it.c];
+  };
+  App.flyToIds = function (ids, opts) {
+    const pts = ids.flatMap(App.coordsOf);
+    if (!pts.length) return;
+    opts = Object.assign({ pitch: 55, bearing: map.getBearing(), duration: 1600 }, opts);
+    if (pts.length === 1) {
+      map.flyTo({ center: pts[0], zoom: opts.zoom || 9.3, pitch: 62, bearing: opts.bearing, duration: opts.duration, essential: true });
+      return;
+    }
+    const b = pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]));
+    const card = window.innerWidth > 820 ? 380 : 0;
+    map.fitBounds(b, { padding: { top: 80, bottom: 80, left: 60, right: 60 + card }, pitch: opts.pitch, bearing: opts.bearing, duration: opts.duration, maxZoom: 9.5 });
+  };
+
+  // ---- 클릭 · 호버 ----
+  const HIT = ["sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "basins-fill"];
+  function pick(e, pad) {
+    pad = pad || 6;
+    const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
+    const layers = HIT.filter(l => map.getLayer(l) && map.getLayoutProperty(l, "visibility") !== "none");
+    const fs = map.queryRenderedFeatures(bbox, { layers });
+    fs.sort((a, b) => HIT.indexOf(a.layer.id) - HIT.indexOf(b.layer.id));
+    return fs;
+  }
+  App.pick = pick;
+  map.on("mousemove", e => {
+    if (App.mode === "quiz") { map.getCanvas().style.cursor = "crosshair"; return; }
+    map.getCanvas().style.cursor = pick(e).length ? "pointer" : "";
+  });
+  map.on("click", e => {
+    const fs = pick(e, App.mode === "quiz" ? 10 : 6);
+    if (App.onMapClick) App.onMapClick(fs, e);
+  });
+})();

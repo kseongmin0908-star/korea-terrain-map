@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한반도 지형 학습 지도</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">▲</span>
+    <div>
+      <h1>한반도 지형 학습 지도</h1>
+      <p>산맥 · 강 · 고개로 읽는 우리 땅</p>
+    </div>
+  </div>
+  <nav class="modes" role="tablist">
+    <button class="mode-btn active" data-mode="explore" role="tab">탐색</button>
+    <button class="mode-btn" data-mode="tour" role="tab">주제 투어</button>
+    <button class="mode-btn" data-mode="quiz" role="tab">지도 퀴즈</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" id="sidebar">
+    <button class="sheet-handle" id="sheetHandle" aria-label="패널 펼치기/접기"></button>
+
+    <!-- 탐색 -->
+    <section class="panel" id="panel-explore">
+      <h2>지도에 보일 것</h2>
+      <div class="toggles">
+        <label><input type="checkbox" data-layer="rivers" checked><span class="sw sw-river"></span>강</label>
+        <label class="sub"><input type="checkbox" data-layer="flow" checked><span class="sw-arrow">›</span>흐르는 방향 화살표</label>
+        <label><input type="checkbox" data-layer="ranges" checked><span class="sw sw-range1"></span>산맥</label>
+        <label><input type="checkbox" data-layer="peaks" checked><span class="sw sw-peak"></span>산</label>
+        <label><input type="checkbox" data-layer="points" checked><span class="sw sw-point"></span>고개·발원지·합류점</label>
+        <label><input type="checkbox" data-layer="sites" checked><span class="sw sw-site"></span>시험에 나오는 지형 사례</label>
+        <label><input type="checkbox" data-layer="basins"><span class="sw sw-basin"></span>유역 · 분수계</label>
+        <label><input type="checkbox" data-layer="regions"><span class="sw sw-region"></span>지역 이름</label>
+        <label><input type="checkbox" data-layer="baekdu"><span class="sw sw-baekdu"></span>백두대간</label>
+      </div>
+
+      <h2>지형 단면도</h2>
+      <p class="hint">두 점 사이를 칼로 자른 듯 높낮이를 그래프로 봅니다.</p>
+      <button class="primary wide" id="profileDraw">두 점 찍어 단면 그리기</button>
+      <p class="hint" id="profileHint"></p>
+      <div class="chips" id="profilePresets"></div>
+
+      <h2>바탕 지도</h2>
+      <div class="seg" id="baseSeg">
+        <button data-base="map" class="active">지도</button>
+        <button data-base="sat">위성</button>
+        <button data-base="relief">음영만</button>
+      </div>
+
+      <h2>높이 과장 <output id="exagOut">1.8배</output></h2>
+      <input type="range" id="exag" min="1" max="3.5" step="0.1" value="1.8">
+      <p class="hint">드래그: 이동 · 오른쪽 드래그(또는 Ctrl+드래그): 회전·기울이기 · 휴대폰은 두 손가락으로 돌리고 기울이기</p>
+
+      <h2>범례</h2>
+      <ul class="legend">
+        <li><span class="ln ln-range1"></span>1차 산맥 (높고 연속적)</li>
+        <li><span class="ln ln-range2"></span>2차 산맥 (낮고 끊어짐)</li>
+        <li><span class="ln ln-river"></span>본류 <span class="ln ln-trib"></span>지류 <span class="sw-arrow">›</span>흐르는 방향</li>
+        <li><span class="dot dot-peak"></span>산 <span class="dot dot-pass"></span>고개 <span class="dot dot-src"></span>발원지·합류점</li>
+      </ul>
+
+      <h2>목록에서 찾기</h2>
+      <div id="featureList" class="feature-list"></div>
+    </section>
+
+    <!-- 투어 -->
+    <section class="panel hidden" id="panel-tour">
+      <h2>주제를 고르세요</h2>
+      <p class="hint">지도가 스스로 움직이며 단계별로 설명합니다.</p>
+      <div id="tourList" class="tour-list"></div>
+
+      <h2>강 따라가기</h2>
+      <p class="hint">물방울이 되어 발원지에서 하구까지 물길을 따라 내려갑니다. 정류장마다 멈춰 설명합니다.</p>
+      <div id="followList" class="tour-list"></div>
+    </section>
+
+    <!-- 퀴즈 -->
+    <section class="panel hidden" id="panel-quiz">
+      <h2>지도 퀴즈</h2>
+      <p class="hint">이름표가 숨겨집니다. 지도에서 직접 찾아 클릭하거나 보기를 고르세요.</p>
+      <div class="seg" id="quizScope">
+        <button data-scope="all" class="active">전체</button>
+        <button data-scope="river">강</button>
+        <button data-scope="mount">산·산맥</button>
+        <button data-scope="region">지역 구분</button>
+        <button data-scope="landform">지형 사례</button>
+      </div>
+      <button class="primary" id="quizStart">10문제 시작</button>
+      <div id="quizHistory" class="quiz-history"></div>
+
+      <h2>오답 노트 <output id="wrongCount"></output></h2>
+      <button class="primary wide" id="reviewStart">오답만 다시 풀기</button>
+      <div id="wrongList" class="wrong-list"></div>
+
+      <h2>내 학습 진도</h2>
+      <div id="progressBox" class="progress-box"></div>
+      <p class="hint">파란 막대는 해 본 비율, 빨간 눈금은 정답률입니다. 기록은 이 브라우저에만 저장되고 다른 기기와는 공유되지 않아요.</p>
+      <button class="ghost wide" id="progressReset">기록 지우기</button>
+      <div id="resetConfirm" class="reset-confirm hidden">
+        <p>퀴즈 기록·오답 노트·진도가 모두 지워지고 되돌릴 수 없어요. 지울까요?</p>
+        <button class="ghost" id="resetNo">취소</button>
+        <button class="primary" id="resetYes">모두 지우기</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="map-wrap">
+    <div id="map"></div>
+
+    <article class="card hidden" id="infoCard" aria-live="polite">
+      <button class="card-close" id="infoClose" aria-label="닫기">×</button>
+      <div id="infoBody"></div>
+    </article>
+
+    <article class="card tour-card hidden" id="tourCard">
+      <div class="tour-head">
+        <span id="tourTitle"></span>
+        <span id="tourProg"></span>
+      </div>
+      <h3 id="tourStepTitle"></h3>
+      <div id="tourStepBody"></div>
+      <div class="tour-nav">
+        <button id="tourPrev">이전</button>
+        <button id="tourExit" class="ghost">끝내기</button>
+        <button id="tourNext" class="primary">다음</button>
+      </div>
+    </article>
+
+    <article class="card tour-card follow-card hidden" id="followCard">
+      <div class="tour-head"><span id="flTitle"></span><span id="flStopNo"></span></div>
+      <p class="fl-sub" id="flSub"></p>
+      <div class="fl-bar" id="flBar"></div>
+      <div class="fl-row">
+        <div class="seg fl-speed" id="flSpeed" aria-label="속도">
+          <button data-sp="0.5">느리게</button><button data-sp="1" class="active">보통</button><button data-sp="2.5">빠르게</button>
+        </div>
+        <div class="fl-km" id="flKm"></div>
+      </div>
+      <h3 id="flStopTitle"></h3>
+      <div id="flStopBody"></div>
+      <div class="tour-nav">
+        <button id="flExit" class="ghost">끝내기</button>
+        <button id="flPrev" aria-label="이전 정류장">◀</button>
+        <button id="flPlay" class="primary">계속 ▶</button>
+        <button id="flNext" aria-label="다음 정류장">▶▶</button>
+      </div>
+    </article>
+
+    <article class="card quiz-card hidden" id="quizCard">
+      <div class="tour-head">
+        <span id="quizProg"></span>
+        <span id="quizScore"></span>
+      </div>
+      <h3 id="quizQ"></h3>
+      <div id="quizOpts" class="quiz-opts"></div>
+      <div id="quizFeedback" class="quiz-feedback"></div>
+      <div class="tour-nav">
+        <button id="quizQuit" class="ghost">그만하기</button>
+        <button id="quizNext" class="primary hidden">다음 문제</button>
+      </div>
+    </article>
+
+    <article class="card profile-card hidden" id="profileCard">
+      <button class="card-close" id="profileClose" aria-label="단면도 닫기">×</button>
+      <div class="kind">지형 단면도 <span class="pf-ab">A → B</span></div>
+      <p class="pf-stats" id="profileStats"></p>
+      <div class="pf-wrap">
+        <svg id="profileSvg" role="img" aria-label="두 지점 사이의 고도 단면 그래프"></svg>
+        <div class="pf-tip" id="profileTip"></div>
+      </div>
+    </article>
+
+    <p class="disclaimer">강은 OpenStreetMap 물길을 단순화한 선, 산맥은 고도 자료로 능선에 맞춘 선입니다(산맥 구분은 학설에 따라 다름). 수치는 조사 기관·시기에 따라 조금씩 다를 수 있습니다.</p>
+  </section>
+</main>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="js/data/peaks.js"></script>
+<script src="js/data/ranges.js"></script>
+<script src="js/data/rivers.js"></script>
+<script src="js/data/points.js"></script>
+<script src="js/data/regions.js"></script>
+<script src="js/data/sites.js"></script>
+<script src="js/data/basins.js"></script>
+<script src="js/data/tours.js"></script>
+<script src="js/data/quiz.js"></script>
+<script src="js/data/follow.js"></script>
+<script src="js/map.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/follow.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

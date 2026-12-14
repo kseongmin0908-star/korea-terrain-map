@@ -1,0 +1,135 @@
+// 탐색 모드: 정보 카드와 목록
+(function () {
+  const G = window.GEO, App = window.App;
+  const card = document.getElementById("infoCard");
+  const body = document.getElementById("infoBody");
+  const fmt = n => n.toLocaleString("ko-KR");
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  const KIND = { peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
+  const PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
+  const RKIND = { main: "본류", part: "본류 구간", trib: "지류" };
+
+  function chip(id) {
+    const e = App.index[id];
+    return e ? `<button class="chip" data-goto="${id}">${esc(e.item.name)}</button>` : "";
+  }
+  function examBox(list) {
+    return list && list.length ? `<div class="exam"><b>시험 포인트</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+  }
+
+  // 관련 항목 찾기
+  function related(type, it) {
+    if (type === "peak") return it.range ? [it.range] : [];
+    if (type === "range") return G.peaks.filter(p => p.range === it.id).map(p => p.id);
+    if (type === "river") return G.rivers.filter(r => r.group === it.group && r.id !== it.id).map(r => r.id)
+      .concat(G.points.filter(p => (it.naming + it.desc + JSON.stringify(it.facts || {})).includes(p.name.split("(")[0])).map(p => p.id));
+    if (type === "point") return G.regions.filter(r => r.basis.includes(it.id)).map(r => r.id);
+    if (type === "region") return it.basis.concat(it.lines);
+    if (type === "basin") return it.rivers.slice();
+    if (type === "site") return G.sites.filter(x => x.cat === it.cat && x.id !== it.id).map(x => x.id);
+    if (type === "baekdu") return ["baekdu", "geumgangsan", "seorak", "odae", "taebaeksan", "sobaeksan", "songni", "deogyu", "jiri"].filter(id => App.index[id]);
+    return [];
+  }
+
+  // 강조할 대상: 강은 같은 물줄기 묶음 전체
+  function highlightSet(type, it) {
+    if (type === "river") {
+      const ids = G.rivers.filter(r => r.group === it.group).map(r => r.id);
+      const b = App.basinOf[it.id];
+      return b ? ids.concat(b) : ids;
+    }
+    if (type === "basin") return [it.id].concat(it.rivers);
+    if (type === "region") return [it.id].concat(it.basis, it.lines);
+    return [it.id];
+  }
+
+  App.showInfo = function (id, fly) {
+    const e = App.index[id];
+    if (!e) return;
+    const { type, item: it } = e;
+    let h = "";
+    if (type === "peak") {
+      h += `<div class="kind">${KIND.peak}${it.rock ? " · " + esc(it.rock) : ""}</div><h3>${esc(it.name)}<small>${fmt(it.h)}m</small></h3>`;
+      h += `<dl class="facts"><dt>높이</dt><dd>${fmt(it.h)}m</dd>${it.range ? `<dt>산맥</dt><dd>${esc(App.index[it.range].item.name)}</dd>` : ""}</dl>`;
+      h += `<p>${esc(it.desc)}</p>` + examBox(it.exam);
+    } else if (type === "range" || type === "baekdu") {
+      const ord = type === "baekdu" ? "산줄기 (산경표)" : it.order === 1 ? "1차 산맥" : "2차 산맥";
+      h += `<div class="kind">${ord}</div><h3>${esc(it.name)}</h3>`;
+      const ps = G.peaks.filter(p => p.range === it.id).sort((a, b) => b.h - a.h);
+      if (ps.length) h += `<dl class="facts"><dt>주요 산</dt><dd>${ps.map(p => `${esc(p.name)} ${fmt(p.h)}m`).join(" · ")}</dd></dl>`;
+      h += `<p>${esc(it.desc)}</p>` + examBox(it.exam);
+    } else if (type === "river") {
+      h += `<div class="kind">${KIND.river} · ${RKIND[it.kind]} · ${esc(it.sea)}로 흐름</div><h3>${esc(it.name)}</h3>`;
+      if (it.facts) h += `<dl class="facts">${Object.entries(it.facts).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+      h += `<p>${esc(it.desc)}</p>`;
+      if (it.naming) h += `<div class="naming"><b>이름은 어디서, 어떻게 나뉘나</b>${esc(it.naming)}</div>`;
+      const bid = App.basinOf[it.id];
+      if (bid) h += `<p class="basin-note">지도에 색칠된 곳이 이 강의 <b>유역</b>(빗물이 모여 이 강으로 흘러드는 범위)입니다. 계산한 면적은 약 ${fmt(App.index[bid].item.area)}km²입니다. <button class="chip" data-goto="${bid}">유역 자세히</button></p>`;
+      h += examBox(it.exam);
+    } else if (type === "point") {
+      h += `<div class="kind">${PKIND[it.kind]}</div><h3>${esc(it.name)}${it.h ? `<small>${fmt(it.h)}m</small>` : ""}</h3>`;
+      h += `<p>${esc(it.desc)}</p>` + examBox(it.exam);
+    } else if (type === "site") {
+      const cat = G.siteCats[it.cat];
+      h += `<div class="kind"><span class="site-cat" style="background:${cat.color}">${cat.name}</span></div><h3>${esc(it.name)}<small>${esc(it.type)}</small></h3>`;
+      h += `<dl class="facts"><dt>위치</dt><dd>${esc(it.place)}</dd><dt>지형</dt><dd>${esc(it.type)}</dd></dl>`;
+      h += `<p>${esc(it.desc)}</p><div class="how"><b>어떻게 생겼나</b>${esc(it.how)}</div>` + examBox(it.exam);
+    } else if (type === "basin") {
+      const names = it.rivers.map(r => App.index[r] ? App.index[r].item.name : r).join(" · ");
+      h += `<div class="kind">유역 · 분수계</div><h3>${esc(it.name)}</h3>`;
+      h += `<dl class="facts"><dt>면적(계산값)</dt><dd>약 ${fmt(it.area)}km²</dd><dt>포함 하천</dt><dd>${esc(names)}</dd></dl>`;
+      h += `<p>이 범위에 떨어진 빗물은 모두 같은 강으로 모여 같은 하구로 빠져나갑니다. 경계선(점선)이 물을 가르는 <b>분수계</b>이며, 대부분 산줄기의 능선을 따라갑니다.</p>`;
+      if (it.note) h += `<p>${esc(it.note)}</p>`;
+      h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);
+    } else if (type === "region") {
+      h += `<div class="kind">${KIND.region}</div><h3>${esc(it.name)}<small>${esc(it.sub)}</small></h3>`;
+      h += `<div class="naming"><b>나뉜 기준</b>${esc(it.rule)}</div><p>${esc(it.desc)}</p>`;
+    }
+    const rel = related(type, it).filter((v, i, a) => a.indexOf(v) === i && v !== it.id);
+    if (rel.length) h += `<div class="kind" style="margin-top:10px">${type === "site" ? "같은 종류의 지형" : "함께 보기"}</div><div class="related">${rel.map(chip).join("")}</div>`;
+    body.innerHTML = h;
+    card.classList.remove("hidden");
+    if (App.progress) App.progress.seen(id);
+    card.scrollTop = 0;
+
+    const hl = highlightSet(type, it);
+    App.highlight(hl);
+    if (type === "region" && !App.layerOn.regions) App.setLayer("regions", true);
+    if (type === "site" && !App.layerOn.sites) App.setLayer("sites", true);
+    if (type === "baekdu" && !App.layerOn.baekdu) App.setLayer("baekdu", true);
+    if (fly) App.flyToIds(type === "river" ? hl : type === "region" ? [it.id].concat(it.basis) : [it.id]);
+  };
+
+  App.hideInfo = function () { card.classList.add("hidden"); App.highlight([]); };
+  document.getElementById("infoClose").onclick = App.hideInfo;
+  card.addEventListener("click", e => {
+    const b = e.target.closest("[data-goto]");
+    if (b) App.showInfo(b.dataset.goto, true);
+  });
+
+  // 목록
+  const list = document.getElementById("featureList");
+  const sections = [
+    ["강", G.rivers.map(r => r.id)],
+    ["산맥 · 산줄기", G.ranges.map(r => r.id).concat(G.baekdu.id)],
+    ["산 (높은 순)", G.peaks.slice().sort((a, b) => b.h - a.h).map(p => p.id)],
+    ["고개 · 발원지 · 합류점", G.points.map(p => p.id)],
+    ["시험에 나오는 지형 사례", G.sites.map(p => p.id)],
+    ["강의 유역", (G.basins || []).map(b => b.id)],
+    ["지역 이름", G.regions.map(r => r.id)]
+  ];
+  list.innerHTML = sections.map(([t, ids], i) =>
+    `<details${i === 0 ? " open" : ""}><summary>${t} <small>(${ids.length})</small></summary><div class="chips">${ids.map(chip).join("")}</div></details>`).join("");
+  list.addEventListener("click", e => {
+    const b = e.target.closest("[data-goto]");
+    if (!b) return;
+    App.showInfo(b.dataset.goto, true);
+    if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("collapsed");
+  });
+
+  App.exploreClick = function (fs) {
+    if (!fs.length) { App.hideInfo(); return; }
+    App.showInfo(fs[0].properties.id, false);
+  };
+})();
