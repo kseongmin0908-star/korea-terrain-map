@@ -30,6 +30,7 @@
     App.hideInfo();
     ["rivers", "ranges", "peaks", "points", "sites"].forEach(k => App.setLayer(k, true));
     App.setLayer("regions", false);
+    App.setLayer("climate", false);
     App.setLayer("baekdu", false);
     document.body.classList.add("quiz-mode");
     card.classList.remove("hidden");

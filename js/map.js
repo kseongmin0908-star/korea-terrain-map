@@ -230,10 +230,11 @@
     regions: []
   };
   App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false };
+  App.groups = groups;
   App.setLayer = function (key, on) {
     App.layerOn[key] = on;
     const apply = () => {
-      groups[key].forEach(id => map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
+      (groups[key] || []).forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
       setLabelsVisible(key, on);
       if (key === "rivers" || key === "flow")
         map.setLayoutProperty("rivers-flow", "visibility", App.layerOn.rivers && App.layerOn.flow ? "visible" : "none");
@@ -286,7 +287,7 @@
   };
 
   // ---- 클릭 · 호버 ----
-  const HIT = ["sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "basins-fill"];
+  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "basins-fill"];
   function pick(e, pad) {
     pad = pad || 6;
     const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];

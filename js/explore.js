@@ -81,6 +81,8 @@
     } else if (type === "point") {
       h += `<div class="kind">${PKIND[it.kind]}</div><h3>${esc(it.name)}${it.h ? `<small>${fmt(it.h)}m</small>` : ""}</h3>`;
       h += `<p>${esc(it.desc)}</p>` + examBox(it.exam);
+    } else if (type === "station") {
+      h += App.climateCard(it);
     } else if (type === "site") {
       const cat = G.siteCats[it.cat];
       h += `<div class="kind"><span class="site-cat" style="background:${cat.color}">${cat.name}</span></div><h3>${esc(it.name)}<small>${esc(it.type)}</small></h3>`;
