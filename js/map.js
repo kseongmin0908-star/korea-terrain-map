@@ -8,6 +8,9 @@
   G.peaks.forEach(p => (index[p.id] = { type: "peak", item: p }));
   G.ranges.forEach(r => (index[r.id] = { type: "range", item: r }));
   index[G.baekdu.id] = { type: "baekdu", item: G.baekdu };
+  // 38선: 북위 38°. 옹진반도 앞바다 ~ 양양 앞바다
+  const P38 = { id: "p38", name: "38선", c: [[124.55, 38], [128.95, 38]] };
+  index.p38 = { type: "parallel", item: P38 };
   (G.sites || []).forEach(p => (index[p.id] = { type: "site", item: p }));
   (G.basins || []).forEach(b => (index[b.id] = { type: "basin", item: b }));
   (G.subbasins || []).forEach(b => (index[b.id] = { type: "subbasin", item: b }));
@@ -79,6 +82,7 @@
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         attribution: "위성: Esri, Maxar, Earthstar Geographics"
       },
+      p38: { type: "geojson", data: fc([{ type: "Feature", properties: { id: "p38" }, geometry: { type: "LineString", coordinates: P38.c } }]) },
       "vw-base": vw("Base", "png"),
       "vw-sat": vw("Satellite", "jpeg"),
       "dem-terrain": DEM,
@@ -131,6 +135,11 @@
         paint: { "line-color": "#ffd23f", "line-width": 14, "line-opacity": 0.7, "line-blur": 3 } },
       { id: "baekdu-line", type: "line", source: "baekdu", layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
         paint: { "line-color": "#2f6b3a", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 3, 9, 6], "line-dasharray": [2, 1] } },
+      { id: "p38-hl", type: "line", source: "p38", filter: ["in", ["get", "id"], ["literal", []]], layout: { visibility: "none" },
+        paint: { "line-color": "#ffd23f", "line-width": 12, "line-opacity": 0.7, "line-blur": 3 } },
+      { id: "p38-line", type: "line", source: "p38", layout: { visibility: "none" },
+        paint: { "line-color": "#8a1c2b", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2, 10, 3.5], "line-dasharray": [4, 2] } },
+      { id: "p38-hit", type: "line", source: "p38", layout: { visibility: "none" }, paint: { "line-color": "#000", "line-opacity": 0, "line-width": 16 } },
       { id: "baekdu-hit", type: "line", source: "baekdu", layout: { visibility: "none" }, paint: { "line-color": "#000", "line-opacity": 0, "line-width": 18 } },
 
       // 산맥
@@ -250,6 +259,7 @@
       el.style.color = G.siteCats[p.cat].color;
     });
     addLabel("baekdu", G.baekdu.label, "백두대간", "lbl-range lbl-baekdu").style.color = "#2f6b3a";
+    addLabel("p38", [125.3, 38], "38선<small>북위 38°</small>", "lbl-p38", "bottom");
     G.regions.forEach(r => {
       const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region");
       el.style.background = r.color + "e6";
@@ -274,9 +284,10 @@
     sites: ["sites-hl", "sites-ring", "sites-pt"],
     basins: ["basins-fill", "basins-line", "subbasins-fill", "subbasins-line", "std-line"],
     baekdu: ["baekdu-hl", "baekdu-line", "baekdu-hit"],
+    p38: ["p38-hl", "p38-line", "p38-hit"],
     regions: []
   };
-  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false };
+  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false };
   App.groups = groups;
   App.setLayer = function (key, on) {
     App.layerOn[key] = on;
@@ -296,7 +307,7 @@
   App.highlight = function (ids) {
     ids = ids || [];
     const f = ["in", ["get", "id"], ["literal", ids]];
-    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
+    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
     Object.entries(App.regionEls).forEach(([id, el]) => {
       el.style.outline = ids.includes(id) ? "3px solid #ffd23f" : "";
       el.style.transform = ids.includes(id) ? "scale(1.12)" : "";
@@ -341,7 +352,7 @@
   };
 
   // ---- 클릭 · 호버 ----
-  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "subbasins-fill", "basins-fill"];
+  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "p38-hit", "subbasins-fill", "basins-fill"];
   function pick(e, pad) {
     pad = pad || 6;
     const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];

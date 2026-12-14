@@ -6,7 +6,7 @@
   const fmt = n => n.toLocaleString("ko-KR");
   const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-  const KIND = { subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
+  const KIND = { parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
   const PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
   const RKIND = { main: "본류", part: "본류 구간", trib: "지류" };
 
@@ -33,6 +33,7 @@
     if (type === "point") return G.regions.filter(r => r.basis.includes(it.id)).map(r => r.id);
     if (type === "region") return it.basis.concat(it.lines);
     if (type === "basin") return it.rivers.slice();
+    if (type === "parallel") return ["seorak", "imjin", "bukhan"];
     if (type === "subbasin") return [it.parent].concat(Object.keys(G.riverMids || {}).filter(r => G.riverMids[r].includes(it.id)));
     if (type === "site") return G.sites.filter(x => x.cat === it.cat && x.id !== it.id).map(x => x.id);
     if (type === "baekdu") return ["baekdu", "geumgangsan", "seorak", "odae", "taebaeksan", "sobaeksan", "songni", "deogyu", "jiri"].filter(id => App.index[id]);
@@ -107,6 +108,14 @@
       const mids = (G.subbasins || []).filter(m => m.parent === it.id);
       if (mids.length) h += `<details class="mids"><summary>중권역 ${mids.length}개</summary><div class="related">${mids.map(m => chip(m.id)).join("")}</div></details>`;
       h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);
+    } else if (type === "parallel") {
+      h += `<div class="kind">경계선 · 위선</div><h3>38선<small>북위 38°</small></h3>`;
+      h += `<div class="naming"><b>그어진 기준</b>산이나 강이 아니라 <b>위도(북위 38°)</b>를 따라 곧게 그은 선입니다.</div>`;
+      h += `<p>1945년 광복 직후 미국과 소련이 한반도의 일본군 무장 해제를 나누어 맡으면서 그은 선입니다. 북쪽은 소련군, 남쪽은 미군이 맡았고, 1948년 남북에 각각 정부가 들어서며 사실상의 경계가 되었습니다. 6·25 전쟁 뒤 1953년 정전 협정으로 지금의 <b>군사 분계선(휴전선)</b>이 새 경계가 되었습니다.</p>`;
+      h += `<p>지형을 따르지 않은 직선이라 산줄기와 강을 그대로 가로지릅니다. 그래서 같은 생활권이 둘로 갈렸습니다.</p>`;
+      h += `<dl class="facts"><dt>38선 남쪽이었지만 지금은 북한</dt><dd>개성, 옹진반도</dd><dt>38선 북쪽이었지만 지금은 남한</dt><dd>철원, 속초, 양양, 설악산</dd></dl>`;
+      h += `<p class="src-note">휴전선은 서쪽에서는 38선보다 남쪽(임진강 하구·개성 아래), 동쪽에서는 38선보다 북쪽(강원 고성 부근)으로 비스듬히 지나갑니다.</p>`;
+      h += examBox(["38선은 위도를 기준으로 그은 인위적 경계, 휴전선(군사 분계선)은 1953년 정전 당시의 전선", "산줄기·강을 따라 나뉜 전통 지역 구분(관북·관동·호남 등)과 달리 지형을 무시한 경계"]);
     } else if (type === "subbasin") {
       const par = App.index[it.parent] ? App.index[it.parent].item : null;
       const riv = Object.keys(G.riverMids || {}).find(r => G.riverMids[r].includes(it.id));
@@ -131,6 +140,7 @@
     if (type === "region" && !App.layerOn.regions) App.setLayer("regions", true);
     if (type === "site" && !App.layerOn.sites) App.setLayer("sites", true);
     if (type === "baekdu" && !App.layerOn.baekdu) App.setLayer("baekdu", true);
+    if (type === "parallel" && !App.layerOn.p38) App.setLayer("p38", true);
     if (fly) App.flyToIds(type === "river" ? hl : type === "region" ? [it.id].concat(it.basis) : [it.id]);
   };
 
@@ -150,7 +160,7 @@
     ["고개 · 발원지 · 합류점", G.points.map(p => p.id)],
     ["시험에 나오는 지형 사례", G.sites.map(p => p.id)],
     ["강의 유역", (G.basins || []).map(b => b.id)],
-    ["지역 이름", G.regions.map(r => r.id)]
+    ["지역 이름 · 경계선", G.regions.map(r => r.id).concat("p38")]
   ];
   list.innerHTML = sections.map(([t, ids], i) =>
     `<details${i === 0 ? " open" : ""}><summary>${t} <small>(${ids.length})</small></summary><div class="chips">${ids.map(chip).join("")}</div></details>`).join("");
