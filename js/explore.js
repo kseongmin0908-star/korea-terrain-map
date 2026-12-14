@@ -14,6 +14,12 @@
     const e = App.index[id];
     return e ? `<button class="chip" data-goto="${id}">${esc(e.item.name)}</button>` : "";
   }
+  const fmtD = n => n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  function srcNote(year, extra, alt) {
+    const s = G.officialSource;
+    const a = alt ? `, 유역면적: <a href="${alt.url}" target="_blank" rel="noopener">${esc(alt.name)}</a>` : "";
+    return `<p class="src-note">출처: <a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a> ${year}년 일람${a} · 자료마다 유역을 잡는 범위가 달라 교과서 수치와 다를 수 있어요.${extra ? " " + esc(extra) : ""}</p>`;
+  }
   function examBox(list) {
     return list && list.length ? `<div class="exam"><b>시험 포인트</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
   }
@@ -61,11 +67,16 @@
       h += `<p>${esc(it.desc)}</p>` + examBox(it.exam);
     } else if (type === "river") {
       h += `<div class="kind">${KIND.river} · ${RKIND[it.kind]} · ${esc(it.sea)}로 흐름</div><h3>${esc(it.name)}</h3>`;
-      if (it.facts) h += `<dl class="facts">${Object.entries(it.facts).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+      const off = (G.official || {})[it.id];
+      // 공식 수치가 있으면 대략적인 '길이' 대신 공식 유로연장·유역면적을 보여 준다
+      const facts = Object.entries(it.facts || {}).filter(([k]) => !(off && k === "길이"));
+      if (off) facts.unshift(["유로연장", `${fmtD(off.len)}km`], ...(off.area ? [["유역면적", `${fmtD(off.area)}km²`]] : []));
+      if (facts.length) h += `<dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+      if (off) h += srcNote(off.year, off.areaNote, off.areaSrc);
       h += `<p>${esc(it.desc)}</p>`;
       if (it.naming) h += `<div class="naming"><b>이름은 어디서, 어떻게 나뉘나</b>${esc(it.naming)}</div>`;
       const bid = App.basinOf[it.id];
-      if (bid) h += `<p class="basin-note">지도에 색칠된 곳이 이 강의 <b>유역</b>(빗물이 모여 이 강으로 흘러드는 범위)입니다. 계산한 면적은 약 ${fmt(App.index[bid].item.area)}km²입니다. <button class="chip" data-goto="${bid}">유역 자세히</button></p>`;
+      if (bid) h += `<p class="basin-note">지도에 색칠된 곳이 이 강의 <b>유역</b>(빗물이 모여 이 강으로 흘러드는 범위)입니다. <button class="chip" data-goto="${bid}">유역 자세히</button></p>`;
       h += examBox(it.exam);
     } else if (type === "point") {
       h += `<div class="kind">${PKIND[it.kind]}</div><h3>${esc(it.name)}${it.h ? `<small>${fmt(it.h)}m</small>` : ""}</h3>`;
@@ -78,7 +89,9 @@
     } else if (type === "basin") {
       const names = it.rivers.map(r => App.index[r] ? App.index[r].item.name : r).join(" · ");
       h += `<div class="kind">유역 · 분수계</div><h3>${esc(it.name)}</h3>`;
-      h += `<dl class="facts"><dt>면적(계산값)</dt><dd>약 ${fmt(it.area)}km²</dd><dt>포함 하천</dt><dd>${esc(names)}</dd></dl>`;
+      const off = (G.official || {})[it.main];
+      h += `<dl class="facts">${off && off.area ? `<dt>유역면적</dt><dd>${fmtD(off.area)}km²</dd>` : ""}<dt>지도 범위 면적</dt><dd>약 ${fmt(it.area)}km² <small class="muted">(고도 자료로 계산)</small></dd><dt>포함 하천</dt><dd>${esc(names)}</dd></dl>`;
+      if (off) h += srcNote(off.year, off.areaNote || "지도에 칠한 범위는 고도 자료로 계산한 근사 범위라 공식 면적과 차이가 있습니다.", off.areaSrc);
       h += `<p>이 범위에 떨어진 빗물은 모두 같은 강으로 모여 같은 하구로 빠져나갑니다. 경계선(점선)이 물을 가르는 <b>분수계</b>이며, 대부분 산줄기의 능선을 따라갑니다.</p>`;
       if (it.note) h += `<p>${esc(it.note)}</p>`;
       h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);

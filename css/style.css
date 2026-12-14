@@ -305,3 +305,8 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 .sw-basin { height: 12px; background: linear-gradient(90deg, rgba(59,130,196,.35), rgba(217,130,43,.35)); border: 1.5px dashed #24452c; }
 .basin-note { font-size: 13px; background: rgba(36,69,44,.07); border-left: 3px solid #24452c; padding: 6px 10px; border-radius: 0 6px 6px 0; }
 .basin-note .chip { margin-top: 4px; }
+
+/* 공식 자료 출처 */
+.src-note { font-size: 11.5px; color: var(--ink-2); margin: -4px 0 10px; line-height: 1.5; }
+.src-note a { color: inherit; }
+.muted { color: var(--ink-2); font-weight: 400; }
