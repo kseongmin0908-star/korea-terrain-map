@@ -16,7 +16,7 @@
   }
 
   const qKey = q => q.q; // 문항 문장을 그대로 키로 사용
-  const SCOPES = [["river", "강"], ["mount", "산·산맥"], ["region", "지역 구분"], ["landform", "지형 사례"], ["climate", "기후"]];
+  const SCOPES = [["river", "강"], ["mount", "산·산맥"], ["region", "지역 구분"], ["landform", "지형 사례"], ["climate", "기후"], ["suneung", "수능형"]];
 
   const P = (App.progress = {
     // 문항 하나의 결과 기록. 틀리면 오답 노트에 들어가고, 나중에 맞히면 빠진다.

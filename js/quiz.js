@@ -40,9 +40,69 @@
     render();
   };
 
+  // ---- 수능형: 지도에 A~E를 찍고 고르기 ----
+  const LET = ["A", "B", "C", "D", "E"];
+  let abcMarks = [];
+  function clearAbc() { abcMarks.forEach(m => m.remove()); abcMarks = []; }
+  function markPos(m) {
+    if (Array.isArray(m)) return [m[1], m[2]];
+    const it = App.index[m] && App.index[m].item;
+    if (!it) return null;
+    if (it.label) return it.label;
+    return Array.isArray(it.c[0]) ? it.c[Math.floor(it.c.length / 2)] : it.c;
+  }
+  const markName = m => (Array.isArray(m) ? m[0] : nameOf(m));
+  function showAbc(q) {
+    clearAbc();
+    const pts = [];
+    q.marks.forEach((m, k) => {
+      const p = markPos(m);
+      if (!p) return;
+      pts.push(p);
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "abc-mark";
+      el.dataset.k = k;
+      el.innerHTML = `<b>${LET[k]}</b><span></span>`;
+      el.setAttribute("aria-label", `${LET[k]} 지점 고르기`);
+      el.addEventListener("click", ev => { ev.stopPropagation(); pickAbc(k); });
+      // 가까운 지점끼리 글자가 겹치지 않게 조금씩 비켜 놓는다 (실제 위치는 작은 점)
+      const near = pts.slice(0, -1).filter(o => Math.hypot(o[0] - p[0], o[1] - p[1]) < 0.25).length;
+      const off = near ? [[22, -16], [-22, -16], [22, 16]][(near - 1) % 3] : [0, 0];
+      if (near) el.classList.add("shifted");
+      el.style.setProperty("--dx", -off[0] + "px"); el.style.setProperty("--dy", -off[1] + "px");
+      abcMarks.push(new maplibregl.Marker({ element: el, anchor: "center", offset: off }).setLngLat(p).addTo(App.map));
+    });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const narrow = window.innerWidth <= 820;
+    App.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {
+      padding: narrow ? { top: window.innerHeight * 0.5, bottom: 60, left: 40, right: 40 } : { top: 90, bottom: 90, left: 80, right: 500 },
+      maxZoom: 9, pitch: 20, bearing: 0, duration: 1400 });
+  }
+  function pickAbc(k) {
+    const q = qs[i];
+    if (!q || q.type !== "abc" || answered) return;
+    $("quizOpts").querySelectorAll("button").forEach(x => {
+      x.disabled = true;
+      if (+x.dataset.k === q.a) x.classList.add("correct");
+      if (+x.dataset.k === k && k !== q.a) x.classList.add("wrong");
+    });
+    abcMarks.forEach((m, j) => {
+      const el = m.getElement();
+      el.classList.add("done");
+      if (j === q.a) el.classList.add("ok");
+      else if (j === k) el.classList.add("bad");
+      el.querySelector("span").textContent = markName(q.marks[j]);
+    });
+    const ans = q.marks[q.a];
+    if (!Array.isArray(ans)) App.highlight([ans]);
+    finish(k === q.a, k !== q.a ? LET[k] : null, true);
+  }
+
   function render() {
     const q = qs[i];
     answered = false;
+    clearAbc();
     App.highlight([]);
     document.querySelectorAll(".lbl-keep").forEach(el => el.classList.remove("lbl-keep"));
     $("quizProg").textContent = `${i + 1} / ${qs.length}`;
@@ -55,7 +115,14 @@
     $("quizFeedback").className = "quiz-feedback";
     $("quizFeedback").innerHTML = "";
     $("quizNext").classList.add("hidden");
-    if (q.type === "mc") {
+    // 수능형은 시험지처럼 강·산맥만 남기고 다른 점은 숨긴다
+    ["peaks", "points", "sites"].forEach(k => App.setLayer(k, q.type !== "abc"));
+    if (q.type === "abc") App.setLayer("climate", false);
+    if (q.type === "abc") {
+      $("quizOpts").innerHTML = `<div class="abc-opts">${LET.slice(0, q.marks.length).map((L, k) => `<button data-k="${k}">${L}</button>`).join("")}</div>` +
+        `<div class="quiz-click-hint">지도에 표시된 A~E 중에서 고르세요. 지도 위 글자를 눌러도 됩니다.</div>`;
+      showAbc(q);
+    } else if (q.type === "mc") {
       const order = shuffle(q.opts.map((o, k) => k));
       $("quizOpts").innerHTML = order.map(k => `<button data-k="${k}">${q.opts[k]}</button>`).join("");
     } else {
@@ -77,7 +144,7 @@
     App.flyToIds([id], { duration: 1400 });
   }
 
-  function finish(ok, picked) {
+  function finish(ok, picked, keepView) {
     const q = qs[i];
     answered = true;
     if (ok) score++; else wrong.push(q);
@@ -86,8 +153,9 @@
     const fb = $("quizFeedback");
     fb.className = "quiz-feedback " + (ok ? "ok" : "bad");
     const pickedTxt = !ok && picked ? ` (고른 곳: ${picked})` : "";
-    fb.innerHTML = `<b>${ok ? "정답!" : "아쉬워요" + pickedTxt}</b>${q.explain}`;
-    reveal(q.type === "click" ? q.target : q.show);
+    const legend = q.type === "abc" ? `<div class="abc-legend">${q.marks.map((m, j) => `<span${j === q.a ? ' class="on"' : ""}><b>${LET[j]}</b> ${markName(m)}</span>`).join("")}</div>` : "";
+    fb.innerHTML = `<b>${ok ? "정답!" : "아쉬워요" + pickedTxt}</b>${q.explain}${legend}`;
+    if (!keepView) reveal(q.type === "click" ? q.target : q.show);
     const btn = $("quizNext");
     btn.textContent = i === qs.length - 1 ? "결과 보기" : "다음 문제";
     btn.classList.remove("hidden");
@@ -97,6 +165,7 @@
     const b = e.target.closest("[data-k]");
     if (!b || answered) return;
     const q = qs[i], k = +b.dataset.k;
+    if (q.type === "abc") return pickAbc(k);
     $("quizOpts").querySelectorAll("button").forEach(x => {
       x.disabled = true;
       if (+x.dataset.k === q.a) x.classList.add("correct");
@@ -132,6 +201,7 @@
   }
 
   App.endQuiz = function () {
+    clearAbc();
     document.body.classList.remove("quiz-mode");
     card.classList.add("hidden");
     App.highlight([]);

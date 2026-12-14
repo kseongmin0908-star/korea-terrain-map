@@ -404,3 +404,22 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
   .g-points li { grid-template-columns: 1fr; gap: 0; }
   .g-body { min-height: 0; }
 }
+
+/* 수능형 A~E */
+#quizScope .sc-wide { grid-column: 1 / -1; font-weight: 700; }
+.abc-opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
+.abc-opts button { text-align: center !important; font-weight: 800; font-size: 16px; padding: 8px 0 !important; }
+.abc-mark { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; }
+.abc-mark b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fffaf0; color: #1d2a20;
+  border: 2px solid #1d2a20; font: 800 14px/1 var(--sans, sans-serif); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.abc-mark:hover b { background: #ffd23f; }
+.abc-mark span:empty { display: none; }
+.abc-mark span { background: rgba(255,250,240,.92); border-radius: 4px; padding: 1px 5px; font-size: 12px; font-weight: 700; color: #1d2a20; white-space: nowrap; }
+.abc-mark.done { cursor: default; }
+.abc-mark.ok b { background: #2e8b57; color: #fff; border-color: #fff; }
+.abc-mark.bad b { background: #c0392b; color: #fff; border-color: #fff; }
+.abc-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 12.5px; }
+.abc-legend span.on { font-weight: 800; }
+.abc-mark { position: relative; }
+.abc-mark.shifted::before { content: ""; position: absolute; left: 13px; top: 13px; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%;
+  background: #1d2a20; transform: translate(var(--dx), var(--dy)); }

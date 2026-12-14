@@ -4,11 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한반도 지형 학습 지도</title>
+<meta name="description" content="3D 지형 지도로 강의 흐름, 산맥과 산의 높이, 고개와 강으로 나뉜 지역 이름을 익혀요. 주제 투어, 지도 퀴즈, 수능형 A~E 문항까지. 중·고등 한국지리와 수능 대비, 로그인 없이 무료.">
+<meta name="theme-color" content="#1d2830">
+<link rel="canonical" href="https://kseongmin0908-star.github.io/korea-terrain-map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="한반도 지형 학습 지도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://kseongmin0908-star.github.io/korea-terrain-map/">
+<meta property="og:title" content="한반도 지형 학습 지도 · 산맥 · 강 · 고개로 읽는 우리 땅">
+<meta property="og:description" content="3D 지형 지도로 강의 흐름, 산맥과 산의 높이, 고개와 강으로 나뉜 지역 이름을 익혀요. 주제 투어, 지도 퀴즈, 수능형 A~E 문항까지. 중·고등 한국지리와 수능 대비, 로그인 없이 무료.">
+<meta property="og:image" content="https://kseongmin0908-star.github.io/korea-terrain-map/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D 한반도 지형 지도 위에 강과 산맥이 그려진 학습 사이트 소개 이미지">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="한반도 지형 학습 지도">
+<meta name="twitter:description" content="3D 지형 지도로 강의 흐름, 산맥과 산의 높이, 고개와 강으로 나뉜 지역 이름을 익혀요. 주제 투어, 지도 퀴즈, 수능형 A~E 문항까지. 중·고등 한국지리와 수능 대비, 로그인 없이 무료.">
+<meta name="twitter:image" content="https://kseongmin0908-star.github.io/korea-terrain-map/img/og.jpg">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261215g">
+<link rel="stylesheet" href="css/style.css?v=20261215k">
 </head>
 <body>
 <header class="topbar">
@@ -99,6 +116,7 @@
         <button data-scope="region">지역 구분</button>
         <button data-scope="landform">지형 사례</button>
         <button data-scope="climate">기후</button>
+        <button data-scope="suneung" class="sc-wide">수능형 (지도에서 A~E 고르기)</button>
       </div>
       <button class="primary" id="quizStart">10문제 시작</button>
       <div id="quizHistory" class="quiz-history"></div>
@@ -190,27 +208,27 @@
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261215g"></script>
-<script src="js/data/ranges.js?v=20261215g"></script>
-<script src="js/data/rivers.js?v=20261215g"></script>
-<script src="js/data/points.js?v=20261215g"></script>
-<script src="js/data/regions.js?v=20261215g"></script>
-<script src="js/data/sites.js?v=20261215g"></script>
-<script src="js/data/basins.js?v=20261215g"></script>
-<script src="js/data/official.js?v=20261215g"></script>
-<script src="js/data/climate.js?v=20261215g"></script>
-<script src="js/data/tours.js?v=20261215g"></script>
-<script src="js/data/quiz.js?v=20261215g"></script>
-<script src="js/data/follow.js?v=20261215g"></script>
-<script src="js/map.js?v=20261215g"></script>
-<script src="js/explore.js?v=20261215g"></script>
-<script src="js/tour.js?v=20261215g"></script>
-<script src="js/quiz.js?v=20261215g"></script>
-<script src="js/profile.js?v=20261215g"></script>
-<script src="js/follow.js?v=20261215g"></script>
-<script src="js/progress.js?v=20261215g"></script>
-<script src="js/view.js?v=20261215g"></script>
-<script src="js/climate.js?v=20261215g"></script>
-<script src="js/app.js?v=20261215g"></script>
+<script src="js/data/peaks.js?v=20261215k"></script>
+<script src="js/data/ranges.js?v=20261215k"></script>
+<script src="js/data/rivers.js?v=20261215k"></script>
+<script src="js/data/points.js?v=20261215k"></script>
+<script src="js/data/regions.js?v=20261215k"></script>
+<script src="js/data/sites.js?v=20261215k"></script>
+<script src="js/data/basins.js?v=20261215k"></script>
+<script src="js/data/official.js?v=20261215k"></script>
+<script src="js/data/climate.js?v=20261215k"></script>
+<script src="js/data/tours.js?v=20261215k"></script>
+<script src="js/data/quiz.js?v=20261215k"></script>
+<script src="js/data/follow.js?v=20261215k"></script>
+<script src="js/map.js?v=20261215k"></script>
+<script src="js/explore.js?v=20261215k"></script>
+<script src="js/tour.js?v=20261215k"></script>
+<script src="js/quiz.js?v=20261215k"></script>
+<script src="js/profile.js?v=20261215k"></script>
+<script src="js/follow.js?v=20261215k"></script>
+<script src="js/progress.js?v=20261215k"></script>
+<script src="js/view.js?v=20261215k"></script>
+<script src="js/climate.js?v=20261215k"></script>
+<script src="js/app.js?v=20261215k"></script>
 </body>
 </html>
