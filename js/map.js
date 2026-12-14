@@ -14,6 +14,7 @@
   (G.sites || []).forEach(p => (index[p.id] = { type: "site", item: p }));
   (G.basins || []).forEach(b => (index[b.id] = { type: "basin", item: b }));
   (G.subbasins || []).forEach(b => (index[b.id] = { type: "subbasin", item: b }));
+  (G.sido || []).forEach(b => (index[b.id] = { type: "sido", item: b }));
   // 하천 id → 유역 id
   App.basinOf = {};
   (G.basins || []).forEach(b => b.rivers.forEach(r => (App.basinOf[r] = b.id)));
@@ -37,6 +38,7 @@
   };
 
   // 대권역 번호 첫 자리(1 한강, 2 낙동강, 3 금강, 4 섬진강, 5 영산강, 6 제주)로 색을 정한다
+  const DO_COLOR = { gyeonggi: "#4f7fc2", chungcheong: "#3f9a5a", jeolla: "#c8503c", gyeongsang: "#d9822b", gangwon: "#8e5bb5", jeju: "#1f9aa0" };
   const HUE = { 1: "#3b82c4", 2: "#d9822b", 3: "#3f9a5a", 4: "#9a5bb5", 5: "#c8503c", 6: "#1f9aa0" };
   function basinColor(b) {
     if (b.code) return HUE[b.code[0]] || "#888";
@@ -83,6 +85,9 @@
         attribution: "위성: Esri, Maxar, Earthstar Geographics"
       },
       p38: { type: "geojson", data: fc([{ type: "Feature", properties: { id: "p38" }, geometry: { type: "LineString", coordinates: P38.c } }]) },
+      sido: { type: "geojson", attribution: "시·도 경계: 행정안전부(브이월드)",
+        data: fc((G.sido || []).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, color: DO_COLOR[b.group] || "#888" },
+          geometry: { type: "MultiPolygon", coordinates: b.mp } }))) },
       "vw-base": vw("Base", "png"),
       "vw-sat": vw("Satellite", "jpeg"),
       "dem-terrain": DEM,
@@ -112,6 +117,12 @@
         paint: { "hillshade-exaggeration": 0.55, "hillshade-shadow-color": "#4a3a28", "hillshade-highlight-color": "#fffaf0", "hillshade-accent-color": "#6b5a40" } },
 
       // 유역 · 분수계
+      // 시·도 경계 (옛 도별 색)
+      { id: "sido-fill", type: "fill", source: "sido", layout: { visibility: "none" }, paint: { "fill-color": ["get", "color"], "fill-opacity": 0.22 } },
+      { id: "sido-line", type: "line", source: "sido", layout: { visibility: "none", "line-join": "round" },
+        paint: { "line-color": "#5a4632", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 10, 2], "line-opacity": 0.8 } },
+      { id: "sido-hl-fill", type: "fill", source: "sido", filter: ["in", ["get", "id"], ["literal", []]], paint: { "fill-color": ["get", "color"], "fill-opacity": 0.45 } },
+      { id: "sido-hl-line", type: "line", source: "sido", filter: ["in", ["get", "id"], ["literal", []]], paint: { "line-color": "#3a2a1a", "line-width": 2.5 } },
       { id: "basins-fill", type: "fill", source: "basins", layout: { visibility: "none" },
         paint: { "fill-color": ["get", "color"], "fill-opacity": ["case", ["get", "main"], 0.34, 0.14] } },
       { id: "subbasins-fill", type: "fill", source: "subbasins", minzoom: 7.5, layout: { visibility: "none" },
@@ -260,6 +271,13 @@
     });
     addLabel("baekdu", G.baekdu.label, "백두대간", "lbl-range lbl-baekdu").style.color = "#2f6b3a";
     addLabel("p38", [125.3, 38], "38선<small>북위 38°</small>", "lbl-p38", "bottom");
+    // 옛 도 이름표: 이름의 유래를 함께
+    const DO_LBL = { gyeonggi: [127.25, 37.5], chungcheong: [127.25, 36.55], jeolla: [127.05, 35.3], gyeongsang: [128.65, 35.95], gangwon: [128.35, 37.75], jeju: [126.55, 33.36] };
+    Object.entries(G.doGroups || {}).forEach(([k, d]) => {
+      if (!DO_LBL[k]) return;
+      const el = addLabel("sido", DO_LBL[k], `${d.name}<small>${d.origin.length < 12 ? d.origin : k === "jeju" ? "옛 이름 탐라" : "도읍 둘레의 땅"}</small>`, "lbl-do");
+      el.style.borderColor = DO_COLOR[k];
+    });
     G.regions.forEach(r => {
       const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region");
       el.style.background = r.color + "e6";
@@ -285,9 +303,10 @@
     basins: ["basins-fill", "basins-line", "subbasins-fill", "subbasins-line", "std-line"],
     baekdu: ["baekdu-hl", "baekdu-line", "baekdu-hit"],
     p38: ["p38-hl", "p38-line", "p38-hit"],
+    sido: ["sido-fill", "sido-line"],
     regions: []
   };
-  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false };
+  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false, sido: false };
   App.groups = groups;
   App.setLayer = function (key, on) {
     App.layerOn[key] = on;
@@ -307,7 +326,7 @@
   App.highlight = function (ids) {
     ids = ids || [];
     const f = ["in", ["get", "id"], ["literal", ids]];
-    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
+    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "sido-hl-fill", "sido-hl-line", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
     Object.entries(App.regionEls).forEach(([id, el]) => {
       el.style.outline = ids.includes(id) ? "3px solid #ffd23f" : "";
       el.style.transform = ids.includes(id) ? "scale(1.12)" : "";
@@ -352,7 +371,7 @@
   };
 
   // ---- 클릭 · 호버 ----
-  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "p38-hit", "subbasins-fill", "basins-fill"];
+  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "p38-hit", "sido-fill", "subbasins-fill", "basins-fill"];
   function pick(e, pad) {
     pad = pad || 6;
     const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];

@@ -6,7 +6,7 @@
   const fmt = n => n.toLocaleString("ko-KR");
   const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-  const KIND = { parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
+  const KIND = { sido: "시·도", parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
   const PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
   const RKIND = { main: "본류", part: "본류 구간", trib: "지류" };
 
@@ -50,6 +50,7 @@
     if (type === "basin") return [it.id].concat(it.rivers);
     if (type === "subbasin") return [it.id];
     if (type === "region") return [it.id].concat(it.basis, it.lines);
+    if (type === "sido") return (G.sido || []).filter(x => x.group === it.group).map(x => x.id);
     return [it.id];
   }
 
@@ -108,6 +109,17 @@
       const mids = (G.subbasins || []).filter(m => m.parent === it.id);
       if (mids.length) h += `<details class="mids"><summary>중권역 ${mids.length}개</summary><div class="related">${mids.map(m => chip(m.id)).join("")}</div></details>`;
       h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);
+    } else if (type === "sido") {
+      const d = G.doGroups[it.group];
+      const same = (G.sido || []).filter(x => x.group === it.group && x.id !== it.id);
+      h += `<div class="kind">시·도 경계 · 옛 도</div><h3>${esc(it.name)}<small>${fmt(it.area)}km²</small></h3>`;
+      h += `<div class="naming"><b>${esc(d.name)}${it.group === "jeju" || it.group === "gyeonggi" ? "" : "도"}라는 이름</b>${esc(d.origin)}</div>`;
+      h += `<dl class="facts"><dt>조선 시대</dt><dd>${esc(d.old)}</dd><dt>전통 지역 이름</dt><dd>${esc(d.trad)}</dd>${same.length ? `<dt>같은 옛 도</dt><dd>${same.map(x => esc(x.name)).join(" · ")}</dd>` : ""}</dl>`;
+      h += `<p>${esc(d.basis)}</p>`;
+      h += `<p>지금의 시·도 경계도 상당 부분 옛 도의 경계를 이어받았고, 옛 도의 경계는 산줄기·고개·강을 따라 그어진 곳이 많습니다. 경계선을 따라가며 어떤 산줄기나 강과 겹치는지 찾아보세요.</p>`;
+      h += `<p class="src-note">경계: ${esc(G.sidoSource.name)}. 이름과 경계는 자료 기준이며, 화면용으로 조금 단순화했습니다.</p>`;
+      h += examBox(["도 이름 = 그 도의 큰 고을 두 곳의 첫 글자: 충청(충주+청주), 전라(전주+나주), 경상(경주+상주), 강원(강릉+원주), 황해(황주+해주), 평안(평양+안주), 함경(함흥+경성)", "전통 지역 이름은 고개·저수지·강 기준: 영남(조령 남쪽), 호남(벽골제 남쪽), 호서(의림지 서쪽), 관동(철령관 동쪽), 관서(철령관 서쪽), 관북(철령관 북쪽)"]);
+      h += `<div class="kind" style="margin-top:10px">함께 보기</div><div class="related">${[d.region].concat(same.map(x => x.id)).map(chip).join("")}</div>`;
     } else if (type === "parallel") {
       h += `<div class="kind">경계선 · 위선</div><h3>38선<small>북위 38°</small></h3>`;
       h += `<div class="naming"><b>그어진 기준</b>산이나 강이 아니라 <b>위도(북위 38°)</b>를 따라 곧게 그은 선입니다.</div>`;
@@ -141,6 +153,7 @@
     if (type === "site" && !App.layerOn.sites) App.setLayer("sites", true);
     if (type === "baekdu" && !App.layerOn.baekdu) App.setLayer("baekdu", true);
     if (type === "parallel" && !App.layerOn.p38) App.setLayer("p38", true);
+    if (type === "sido" && !App.layerOn.sido) App.setLayer("sido", true);
     if (fly) App.flyToIds(type === "river" ? hl : type === "region" ? [it.id].concat(it.basis) : [it.id]);
   };
 
@@ -160,7 +173,8 @@
     ["고개 · 발원지 · 합류점", G.points.map(p => p.id)],
     ["시험에 나오는 지형 사례", G.sites.map(p => p.id)],
     ["강의 유역", (G.basins || []).map(b => b.id)],
-    ["지역 이름 · 경계선", G.regions.map(r => r.id).concat("p38")]
+    ["지역 이름 · 경계선", G.regions.map(r => r.id).concat("p38")],
+    ["시·도 (도 이름 유래)", (G.sido || []).map(x => x.id)]
   ];
   list.innerHTML = sections.map(([t, ids], i) =>
     `<details${i === 0 ? " open" : ""}><summary>${t} <small>(${ids.length})</small></summary><div class="chips">${ids.map(chip).join("")}</div></details>`).join("");

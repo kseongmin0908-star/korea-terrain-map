@@ -33,6 +33,8 @@
     App.setLayer("regions", false);
     App.setLayer("climate", false);
     App.setLayer("baekdu", false);
+    App.setLayer("sido", false);
+    App.setLayer("p38", false);
     document.body.classList.add("quiz-mode");
     card.classList.remove("hidden");
     $("quizHistory").innerHTML = "";
@@ -140,6 +142,7 @@
     if (e.type === "region") App.setLayer("regions", true);
     if (e.type === "baekdu") App.setLayer("baekdu", true);
     if (e.type === "station") App.setLayer("climate", true);
+    if (e.type === "sido") App.setLayer("sido", true);
     App.highlight([id]);
     App.flyToIds([id], { duration: 1400 });
   }

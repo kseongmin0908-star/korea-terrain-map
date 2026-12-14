@@ -44,7 +44,7 @@ GEO.tours = [
         cam: { center: [127.25, 36.1], zoom: 7.6, pitch: 55, bearing: 0 }, show: ["rivers", "points"], hl: ["geumgang", "tteunbong"] }
     ] },
 
-  { id: "t3", title: "고개와 강으로 나눈 지역 이름", time: "5단계",
+  { id: "t3", title: "고개와 강으로 나눈 지역 이름", time: "6단계",
     summary: "관북·관서·관동, 영동·영서, 영남, 호서·호남은 모두 고개·관문·호수를 기준으로 붙은 이름입니다.",
     steps: [
       { title: "철령관: 관북 · 관서 · 관동",
@@ -61,7 +61,10 @@ GEO.tours = [
         cam: { center: [127.4, 36.0], zoom: 6.9, pitch: 50, bearing: 0 }, show: ["regions", "points", "rivers"], hl: ["uirimji", "byeokgolje", "geumgang", "hoseo", "honam"] },
       { title: "경기 · 해서 · 기호",
         body: "<p><b>경기</b>는 도읍(서울)을 둘러싼 땅, <b>해서</b>는 경기 앞바다의 서쪽(황해도)입니다.</p><p>경기 + 호서를 묶어 <b>기호 지방</b>이라 부르기도 합니다. 지역 이름을 외울 때는 <b>무엇의 어느 쪽인지</b>를 함께 떠올리세요.</p>",
-        cam: { center: [126.7, 37.6], zoom: 6.8, pitch: 45, bearing: 0 }, show: ["regions"], hl: ["gyeonggi", "haeseo", "hoseo"] }
+        cam: { center: [126.7, 37.6], zoom: 6.8, pitch: 45, bearing: 0 }, show: ["regions"], hl: ["gyeonggi", "haeseo", "hoseo"] },
+      { title: "도 이름은 큰 고을 두 곳에서",
+        body: "<p>오늘날의 시·도 경계입니다. 색이 같은 곳은 조선 시대에 같은 <b>도</b>였던 곳입니다.</p><p>도 이름은 그 도의 큰 고을 두 곳의 첫 글자를 땄습니다. <b>경상</b>(경주+상주), <b>전라</b>(전주+나주), <b>충청</b>(충주+청주), <b>강원</b>(강릉+원주). 경계선이 소백산맥·태백산맥의 능선과 얼마나 겹치는지도 확인해 보세요.</p>",
+        cam: { center: [127.7, 36.2], zoom: 6.4, pitch: 35, bearing: 0 }, show: ["sido", "ranges"], hl: [] }
     ] },
 
   { id: "t4", title: "백두대간과 물을 가르는 산줄기", time: "4단계",

@@ -432,3 +432,8 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
 .toast.hidden { display: none; }
 .toast-url { display: block; width: 100%; margin-top: 6px; font-size: 12px; padding: 5px 6px; border-radius: 6px; border: 0; }
 @media (max-width: 820px) { .toast { bottom: auto; top: 70px; } }
+
+/* 시·도 */
+.sw-sido { height: 12px; background: linear-gradient(90deg, rgba(79,127,194,.35), rgba(63,154,90,.35), rgba(200,80,60,.35), rgba(217,130,43,.35)); border: 1.5px solid #5a4632; }
+.lbl-do { background: rgba(255,250,240,.9); border: 2px solid #888; border-radius: 8px; padding: 2px 8px; font-weight: 800; font-size: 15px; color: #2a2018; text-align: center; line-height: 1.2; }
+.lbl-do small { display: block; font-size: 11px; font-weight: 700; color: #6a5440; }
