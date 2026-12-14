@@ -358,3 +358,5 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 
 details.mids { margin: 6px 0 8px; }
 details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #555); }
+
+#baseSeg button { flex: 1 1 22%; white-space: nowrap; }

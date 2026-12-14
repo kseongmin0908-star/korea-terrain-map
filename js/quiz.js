@@ -22,6 +22,7 @@
   let review = false;
   App.startQuiz = function (mode) {
     review = mode === "review";
+    if (App.base === "vmap") App.setBase("map"); // 지명이 보이면 답이 드러나므로 퀴즈에서는 지형 바탕으로
     const pool = review ? App.progress.wrongList() : G.quiz.filter(q => scope === "all" || q.scope === scope);
     if (!pool.length) return;
     // 오답·안 푼 문제를 먼저 고르고, 고른 10문제의 순서는 섞는다

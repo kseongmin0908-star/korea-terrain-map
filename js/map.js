@@ -57,6 +57,15 @@
     attribution: "고도: <a href='https://registry.opendata.aws/terrain-tiles/'>AWS Terrain Tiles</a>"
   };
 
+  // 브이월드(국토교통부) 바탕 지도 · 항공사진. 지도용 인증키는 브라우저에서 쓰도록 공개되는 키다.
+  // 브이월드 타일이 안 오거나 범위 밖이면 아래에 깔린 Esri 타일이 그대로 보인다.
+  const VW_KEY = "94E32B5A-FA10-4A6C-8BF1-FE8F63209D1A";
+  const vw = (layer, ext) => ({
+    type: "raster", tileSize: 256, minzoom: 6, maxzoom: 18, bounds: [124, 32.8, 131.2, 43.1],
+    tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VW_KEY}/${layer}/{z}/{y}/{x}.${ext}`],
+    attribution: "바탕·항공사진: <a href='https://www.vworld.kr'>국토교통부 브이월드</a>"
+  });
+
   const style = {
     version: 8,
     sources: {
@@ -70,6 +79,8 @@
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         attribution: "위성: Esri, Maxar, Earthstar Geographics"
       },
+      "vw-base": vw("Base", "png"),
+      "vw-sat": vw("Satellite", "jpeg"),
       "dem-terrain": DEM,
       "dem-hill": DEM,
       rivers: { type: "geojson", data: data.rivers, attribution: "하천·산 정상·고개: © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> 기여자 (ODbL)" },
@@ -91,6 +102,8 @@
       { id: "bg", type: "background", paint: { "background-color": "#e8e4d8" } },
       { id: "base-map", type: "raster", source: "base-map", paint: { "raster-saturation": -0.1 } },
       { id: "base-sat", type: "raster", source: "base-sat", layout: { visibility: "none" } },
+      { id: "vw-base", type: "raster", source: "vw-base", layout: { visibility: "none" }, paint: { "raster-fade-duration": 150 } },
+      { id: "vw-sat", type: "raster", source: "vw-sat", layout: { visibility: "none" }, paint: { "raster-fade-duration": 150 } },
       { id: "hillshade", type: "hillshade", source: "dem-hill",
         paint: { "hillshade-exaggeration": 0.55, "hillshade-shadow-color": "#4a3a28", "hillshade-highlight-color": "#fffaf0", "hillshade-accent-color": "#6b5a40" } },
 
@@ -203,6 +216,10 @@
   }
 
   App.exaggeration = 1.8;
+  map.on("error", e => {
+    if (e.sourceId && e.sourceId.startsWith("vw-")) return; // 범위 밖·실패 타일: 아래 Esri 타일이 대신 보임
+    console.error(e.error || e);
+  });
   map.on("load", () => {
     addArrowImage();
     map.setTerrain({ source: "dem-terrain", exaggeration: App.exaggeration });
@@ -288,9 +305,14 @@
 
   // ---- 바탕 · 과장 ----
   App.setBase = function (b) {
-    map.setLayoutProperty("base-map", "visibility", b === "map" ? "visible" : "none");
-    map.setLayoutProperty("base-sat", "visibility", b === "sat" ? "visible" : "none");
-    map.setPaintProperty("hillshade", "hillshade-exaggeration", b === "sat" ? 0.25 : b === "relief" ? 0.85 : 0.55);
+    App.base = b;
+    const vis = (id, on) => map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+    vis("base-map", b === "map" || b === "vmap");
+    vis("vw-base", b === "vmap");
+    vis("base-sat", b === "sat");
+    vis("vw-sat", b === "sat");
+    map.setPaintProperty("hillshade", "hillshade-exaggeration", b === "sat" ? 0.25 : b === "vmap" ? 0.35 : b === "relief" ? 0.85 : 0.55);
+    document.querySelectorAll("#baseSeg [data-base]").forEach(x => x.classList.toggle("active", x.dataset.base === b));
   };
   App.setExaggeration = function (v) {
     App.exaggeration = v;
