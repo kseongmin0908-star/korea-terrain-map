@@ -355,3 +355,6 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 #quizGraph:empty { display: none; }
 #quizGraph { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px 0; margin: 6px 0 10px; }
 #quizGraph .climograph { max-height: 190px; }
+
+details.mids { margin: 6px 0 8px; }
+details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #555); }

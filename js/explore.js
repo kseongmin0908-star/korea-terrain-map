@@ -6,7 +6,7 @@
   const fmt = n => n.toLocaleString("ko-KR");
   const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-  const KIND = { peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
+  const KIND = { subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
   const PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
   const RKIND = { main: "본류", part: "본류 구간", trib: "지류" };
 
@@ -33,6 +33,7 @@
     if (type === "point") return G.regions.filter(r => r.basis.includes(it.id)).map(r => r.id);
     if (type === "region") return it.basis.concat(it.lines);
     if (type === "basin") return it.rivers.slice();
+    if (type === "subbasin") return [it.parent].concat(Object.keys(G.riverMids || {}).filter(r => G.riverMids[r].includes(it.id)));
     if (type === "site") return G.sites.filter(x => x.cat === it.cat && x.id !== it.id).map(x => x.id);
     if (type === "baekdu") return ["baekdu", "geumgangsan", "seorak", "odae", "taebaeksan", "sobaeksan", "songni", "deogyu", "jiri"].filter(id => App.index[id]);
     return [];
@@ -46,6 +47,7 @@
       return b ? ids.concat(b) : ids;
     }
     if (type === "basin") return [it.id].concat(it.rivers);
+    if (type === "subbasin") return [it.id];
     if (type === "region") return [it.id].concat(it.basis, it.lines);
     return [it.id];
   }
@@ -90,13 +92,29 @@
       h += `<p>${esc(it.desc)}</p><div class="how"><b>어떻게 생겼나</b>${esc(it.how)}</div>` + examBox(it.exam);
     } else if (type === "basin") {
       const names = it.rivers.map(r => App.index[r] ? App.index[r].item.name : r).join(" · ");
-      h += `<div class="kind">유역 · 분수계</div><h3>${esc(it.name)}</h3>`;
       const off = (G.official || {})[it.main];
-      h += `<dl class="facts">${off && off.area ? `<dt>유역면적</dt><dd>${fmtD(off.area)}km²</dd>` : ""}<dt>지도 범위 면적</dt><dd>약 ${fmt(it.area)}km² <small class="muted">(고도 자료로 계산)</small></dd><dt>포함 하천</dt><dd>${esc(names)}</dd></dl>`;
-      if (off) h += srcNote(off.year, off.areaNote || "지도에 칠한 범위는 고도 자료로 계산한 근사 범위라 공식 면적과 차이가 있습니다.", off.areaSrc);
-      h += `<p>이 범위에 떨어진 빗물은 모두 같은 강으로 모여 같은 하구로 빠져나갑니다. 경계선(점선)이 물을 가르는 <b>분수계</b>이며, 대부분 산줄기의 능선을 따라갑니다.</p>`;
+      h += `<div class="kind">유역 · ${it.computed ? "분수계" : "대권역"}</div><h3>${esc(it.name)}</h3><dl class="facts">`;
+      if (it.computed) h += `<dt>지도 범위 면적</dt><dd>약 ${fmt(it.area)}km² <small class="muted">(고도 자료로 계산)</small></dd>`;
+      else h += `<dt>권역 면적</dt><dd>${fmtD(it.area)}km² <small class="muted">(공식 경계로 계산)</small></dd>`;
+      if (off && off.area) h += `<dt>본류 유역면적</dt><dd>${fmtD(off.area)}km² <small class="muted">(하천일람 등)</small></dd>`;
+      if (names) h += `<dt>포함 하천</dt><dd>${esc(names)}</dd>`;
+      h += `</dl>`;
+      if (it.computed) h += `<p class="src-note">북한 지역은 공식 경계 자료가 없어, 지도에 칠한 범위는 고도 자료로 계산한 근사 범위입니다.</p>`;
+      else h += `<p class="src-note">경계: ${esc(G.basinSource.name)}. 화면용으로 경계선을 조금 단순화했습니다.${off && off.area ? " 권역에는 본류로 들지 않고 바다로 곧장 가는 주변 하천이나 북한 지역이 함께 들어 있어 본류 유역면적과 다를 수 있습니다." : ""}</p>`;
+      if (it.coast) h += `<p>${esc(it.coast)}</p>`;
+      h += `<p>이 범위에 떨어진 빗물은 모두 같은 물줄기로 모여 빠져나갑니다. 경계선(점선)이 물을 가르는 <b>분수계</b>이며, 대부분 산줄기의 능선을 따라갑니다. 지도를 확대하면 더 작게 나눈 <b>중권역</b>과 <b>표준유역</b> 경계도 보입니다.</p>`;
       if (it.note) h += `<p>${esc(it.note)}</p>`;
+      const mids = (G.subbasins || []).filter(m => m.parent === it.id);
+      if (mids.length) h += `<details class="mids"><summary>중권역 ${mids.length}개</summary><div class="related">${mids.map(m => chip(m.id)).join("")}</div></details>`;
       h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);
+    } else if (type === "subbasin") {
+      const par = App.index[it.parent] ? App.index[it.parent].item : null;
+      const riv = Object.keys(G.riverMids || {}).find(r => G.riverMids[r].includes(it.id));
+      h += `<div class="kind">유역 · 중권역</div><h3>${esc(it.name)}</h3><dl class="facts"><dt>면적</dt><dd>${fmtD(it.area)}km²</dd>`;
+      if (par) h += `<dt>대권역</dt><dd>${esc(par.name)}</dd>`;
+      if (riv && App.index[riv]) h += `<dt>물이 모이는 강</dt><dd>${esc(App.index[riv].item.name)}</dd>`;
+      h += `</dl><p>중권역은 대권역을 큰 지류나 댐을 기준으로 나눈 단위입니다. 이름에 '댐'이 붙은 곳은 그 댐으로 물이 모이는 범위입니다.</p>`;
+      h += `<p class="src-note">경계: ${esc(G.basinSource.name)} 중권역 (코드 ${esc(it.code)})</p>`;
     } else if (type === "region") {
       h += `<div class="kind">${KIND.region}</div><h3>${esc(it.name)}<small>${esc(it.sub)}</small></h3>`;
       h += `<div class="naming"><b>나뉜 기준</b>${esc(it.rule)}</div><p>${esc(it.desc)}</p>`;

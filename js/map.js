@@ -10,6 +10,7 @@
   index[G.baekdu.id] = { type: "baekdu", item: G.baekdu };
   (G.sites || []).forEach(p => (index[p.id] = { type: "site", item: p }));
   (G.basins || []).forEach(b => (index[b.id] = { type: "basin", item: b }));
+  (G.subbasins || []).forEach(b => (index[b.id] = { type: "subbasin", item: b }));
   // 하천 id → 유역 id
   App.basinOf = {};
   (G.basins || []).forEach(b => b.rivers.forEach(r => (App.basinOf[r] = b.id)));
@@ -32,6 +33,22 @@
     sites: fc((G.sites || []).map(p => pt({ id: p.id, name: p.name, cat: p.cat, color: G.siteCats[p.cat].color }, p.c)))
   };
 
+  // 대권역 번호 첫 자리(1 한강, 2 낙동강, 3 금강, 4 섬진강, 5 영산강, 6 제주)로 색을 정한다
+  const HUE = { 1: "#3b82c4", 2: "#d9822b", 3: "#3f9a5a", 4: "#9a5bb5", 5: "#c8503c", 6: "#1f9aa0" };
+  function basinColor(b) {
+    if (b.code) return HUE[b.code[0]] || "#888";
+    return { "b-daedong": "#6f7fd1", "b-cheongcheon": "#a8745a" }[b.id] || "#888";
+  }
+  // 표준유역(약 850개)은 처음 유역을 켤 때 따로 불러온다
+  function addStdBasins() {
+    const go = () => {
+      if (map.getSource("basins-std")) return;
+      map.addSource("basins-std", { type: "geojson", data: "data/basins_std.json" });
+      map.addLayer({ id: "std-line", type: "line", source: "basins-std", minzoom: 8.5, layout: { "line-join": "round" },
+        paint: { "line-color": "#24452c", "line-width": 0.7, "line-opacity": 0.45, "line-dasharray": [1, 2] } }, "subbasins-line");
+    };
+    App.ready ? go() : document.addEventListener("app:ready", go, { once: true });
+  }
   const BASIN_COLORS = ["#3b82c4", "#d9822b", "#4f9d5b", "#b55aa8", "#c9a227", "#2aa3a3", "#d0574a", "#6f7fd1", "#8c9b3a", "#a8745a", "#5aa0c8", "#cc6f99", "#7aa874"];
   const DEM = {
     type: "raster-dem",
@@ -61,9 +78,14 @@
       peaks: { type: "geojson", data: data.peaks },
       points: { type: "geojson", data: data.points },
       sites: { type: "geojson", data: data.sites },
-      basins: { type: "geojson", data: fc((G.basins || []).map((b, i) => ({ type: "Feature",
-        properties: { id: b.id, name: b.name, color: BASIN_COLORS[i % BASIN_COLORS.length] },
-        geometry: { type: "Polygon", coordinates: [b.c] } }))) }
+      basins: { type: "geojson", attribution: "유역: 국토교통부 수자원단위지도(브이월드)",
+        data: fc((G.basins || []).map(b => ({ type: "Feature",
+          properties: { id: b.id, name: b.name, color: basinColor(b), main: !b.code || b.code.endsWith("0") },
+          geometry: { type: "MultiPolygon", coordinates: b.mp } }))) },
+      subbasins: { type: "geojson",
+        data: fc((G.subbasins || []).map(b => ({ type: "Feature",
+          properties: { id: b.id, name: b.name, color: basinColor(App.index[b.parent] ? App.index[b.parent].item : {}) },
+          geometry: { type: "MultiPolygon", coordinates: b.mp } }))) }
     },
     layers: [
       { id: "bg", type: "background", paint: { "background-color": "#e8e4d8" } },
@@ -74,7 +96,15 @@
 
       // 유역 · 분수계
       { id: "basins-fill", type: "fill", source: "basins", layout: { visibility: "none" },
-        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.32 } },
+        paint: { "fill-color": ["get", "color"], "fill-opacity": ["case", ["get", "main"], 0.34, 0.14] } },
+      { id: "subbasins-fill", type: "fill", source: "subbasins", minzoom: 7.5, layout: { visibility: "none" },
+        paint: { "fill-color": "#000", "fill-opacity": 0 } },
+      { id: "subbasins-line", type: "line", source: "subbasins", minzoom: 6.3, layout: { visibility: "none", "line-join": "round" },
+        paint: { "line-color": "#24452c", "line-width": ["interpolate", ["linear"], ["zoom"], 6.3, 0.5, 10, 1.4], "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.3, 0, 7, 0.55] } },
+      { id: "subbasins-hl-fill", type: "fill", source: "subbasins", filter: ["in", ["get", "id"], ["literal", []]],
+        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.45 } },
+      { id: "subbasins-hl-line", type: "line", source: "subbasins", filter: ["in", ["get", "id"], ["literal", []]], layout: { "line-join": "round" },
+        paint: { "line-color": "#1d3a24", "line-width": 2.5 } },
       { id: "basins-line", type: "line", source: "basins", layout: { visibility: "none", "line-join": "round" },
         paint: { "line-color": "#24452c", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.2, 10, 2.5], "line-opacity": 0.75, "line-dasharray": [3, 2] } },
       { id: "basins-hl-fill", type: "fill", source: "basins", filter: ["in", ["get", "id"], ["literal", []]],
@@ -225,7 +255,7 @@
     peaks: ["peaks-hl", "peaks-pt"],
     points: ["points-hl", "points-pt"],
     sites: ["sites-hl", "sites-ring", "sites-pt"],
-    basins: ["basins-fill", "basins-line"],
+    basins: ["basins-fill", "basins-line", "subbasins-fill", "subbasins-line", "std-line"],
     baekdu: ["baekdu-hl", "baekdu-line", "baekdu-hit"],
     regions: []
   };
@@ -233,6 +263,7 @@
   App.groups = groups;
   App.setLayer = function (key, on) {
     App.layerOn[key] = on;
+    if (key === "basins" && on) addStdBasins();
     const apply = () => {
       (groups[key] || []).forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
       setLabelsVisible(key, on);
@@ -248,7 +279,7 @@
   App.highlight = function (ids) {
     ids = ids || [];
     const f = ["in", ["get", "id"], ["literal", ids]];
-    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "basins-hl-fill", "basins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
+    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
     Object.entries(App.regionEls).forEach(([id, el]) => {
       el.style.outline = ids.includes(id) ? "3px solid #ffd23f" : "";
       el.style.transform = ids.includes(id) ? "scale(1.12)" : "";
@@ -271,6 +302,7 @@
     const e = index[id];
     if (!e) return [];
     const it = e.item;
+    if (it.mp) return it.mp.flatMap(p => p[0]);
     return Array.isArray(it.c[0]) ? it.c : [it.c];
   };
   App.flyToIds = function (ids, opts) {
@@ -287,7 +319,7 @@
   };
 
   // ---- 클릭 · 호버 ----
-  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "basins-fill"];
+  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "subbasins-fill", "basins-fill"];
   function pick(e, pad) {
     pad = pad || 6;
     const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];

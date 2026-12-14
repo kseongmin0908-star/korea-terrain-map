@@ -55,7 +55,7 @@
       const pct = n ? Math.round((100 * ok) / n) : null;
       h += bar(name, done.length, qs.length, pct, `${done.length}/${qs.length}문항${pct === null ? "" : ` · 정답률 ${pct}%`}`);
     });
-    const allIds = Object.keys(App.index).filter(id => App.index[id].type !== "station");
+    const allIds = Object.keys(App.index).filter(id => !["station", "subbasin"].includes(App.index[id].type));
     const seenN = allIds.filter(id => st.seen[id]).length;
     h += `<div class="pg-sep"></div>`;
     h += bar("지도에서 열어 본 곳", seenN, allIds.length, null, `${seenN}/${allIds.length}`);
