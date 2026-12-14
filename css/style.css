@@ -351,3 +351,7 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 .cg-key .k-bar { height: 9px; background: #4a90c8; }
 .cg-key .k-line { height: 2px; background: #c8402c; }
 .cg-key .k-ref { height: 0; border-top: 2px dashed rgba(200,64,44,.5); }
+
+#quizGraph:empty { display: none; }
+#quizGraph { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px 0; margin: 6px 0 10px; }
+#quizGraph .climograph { max-height: 190px; }

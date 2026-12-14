@@ -22,6 +22,7 @@
     $("tourStepBody").innerHTML = s.body;
     $("tourPrev").disabled = step === 0;
     $("tourNext").textContent = step === tour.steps.length - 1 ? "마치기" : "다음";
+    if (s.clim && App.setClimateVar) App.setClimateVar(s.clim);
     ALL.forEach(k => App.setLayer(k, s.show.includes(k)));
     App.highlight(s.hl);
     App.map.flyTo(Object.assign({ duration: 2600, essential: true }, s.cam));

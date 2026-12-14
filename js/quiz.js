@@ -47,6 +47,10 @@
     $("quizProg").textContent = `${i + 1} / ${qs.length}`;
     $("quizScore").textContent = `점수 ${score}`;
     $("quizQ").textContent = q.q;
+    // 기후 그래프 문항: 그래프를 보여 주고 지점 이름은 숨긴다
+    let gbox = $("quizGraph");
+    if (!gbox) { gbox = document.createElement("div"); gbox.id = "quizGraph"; $("quizQ").after(gbox); }
+    gbox.innerHTML = q.graph && App.climateGraph ? App.climateGraph(q.graph) : "";
     $("quizFeedback").className = "quiz-feedback";
     $("quizFeedback").innerHTML = "";
     $("quizNext").classList.add("hidden");
@@ -54,6 +58,7 @@
       const order = shuffle(q.opts.map((o, k) => k));
       $("quizOpts").innerHTML = order.map(k => `<button data-k="${k}">${q.opts[k]}</button>`).join("");
     } else {
+      App.setLayer("climate", false); // 기후 지점이 클릭을 가로채지 않도록
       $("quizOpts").innerHTML = `<div class="quiz-click-hint">지도에서 위치를 찾아 클릭하세요. 확대·회전해도 됩니다.</div>`;
       const c = App.coordsOf(q.target);
       const north = c.some(p => p[1] > 38.6);
@@ -66,6 +71,7 @@
     const e = App.index[id];
     if (e.type === "region") App.setLayer("regions", true);
     if (e.type === "baekdu") App.setLayer("baekdu", true);
+    if (e.type === "station") App.setLayer("climate", true);
     App.highlight([id]);
     App.flyToIds([id], { duration: 1400 });
   }
