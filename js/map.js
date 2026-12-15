@@ -56,6 +56,32 @@
     };
     App.ready ? go() : document.addEventListener("app:ready", go, { once: true });
   }
+  // 공식 하천망: 국토교통부 하천망(브이월드 LT_C_WKMSTRM). 켤 때만 내려받는다.
+  const STREAM_CLS = ["국가하천", "지방1급하천", "지방2급하천"];
+  function addStreams() {
+    const go = () => {
+      if (map.getSource("streams")) return;
+      map.addSource("streams", { type: "geojson", data: "data/streams.json", tolerance: 0.2, attribution: "하천망: 국토교통부 하천망도(브이월드)" });
+      const vis = App.layerOn.streams ? "visible" : "none";
+      map.addLayer({ id: "streams-fill", type: "fill", source: "streams", layout: { visibility: vis },
+        filter: ["any", ["<", ["get", "c"], 2], [">=", ["zoom"], 8.5]],
+        paint: { "fill-color": ["match", ["get", "c"], 0, "#1f5fa8", 1, "#2f86c8", "#5aa9dc"], "fill-opacity": 0.85 } }, "rivers-hl");
+      map.addLayer({ id: "streams-line", type: "line", source: "streams", layout: { visibility: vis },
+        filter: ["any", ["<", ["get", "c"], 2], [">=", ["zoom"], 8.5]],
+        paint: { "line-color": ["match", ["get", "c"], 0, "#1f5fa8", 1, "#2f86c8", "#5aa9dc"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 6, ["match", ["get", "c"], 0, 1.4, 1, 1, 0.6], 10, ["match", ["get", "c"], 0, 2, 1, 1.5, 1]] } }, "rivers-hl");
+      const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "stream-tip", offset: 8 });
+      const show = e => {
+        const f = e.features && e.features[0];
+        if (!f) return;
+        tip.setLngLat(e.lngLat).setHTML(`<b>${f.properties.n}</b> · ${STREAM_CLS[f.properties.c]}`).addTo(map);
+      };
+      map.on("mousemove", "streams-fill", show);
+      map.on("mouseleave", "streams-fill", () => tip.remove());
+      map.on("click", "streams-fill", show);
+    };
+    App.ready ? go() : document.addEventListener("app:ready", go, { once: true });
+  }
   const BASIN_COLORS = ["#3b82c4", "#d9822b", "#4f9d5b", "#b55aa8", "#c9a227", "#2aa3a3", "#d0574a", "#6f7fd1", "#8c9b3a", "#a8745a", "#5aa0c8", "#cc6f99", "#7aa874"];
   const DEM = {
     type: "raster-dem",
@@ -316,6 +342,7 @@
     peaks: ["peaks-hl", "peaks-pt"],
     points: ["points-hl", "points-pt"],
     sites: ["sites-hl", "sites-ring", "sites-pt"],
+    streams: ["streams-fill", "streams-line"],
     basins: ["basins-fill", "basins-line", "subbasins-fill", "subbasins-line", "std-line"],
     baekdu: ["baekdu-hl", "baekdu-line", "baekdu-hit"],
     p38: ["p38-hl", "p38-line", "p38-hit"],
@@ -323,11 +350,12 @@
     mdl: ["mdl-hl", "mdl-casing", "mdl-line", "mdl-hit"],
     regions: []
   };
-  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false, sido: false, mdl: false };
+  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false, sido: false, mdl: false, streams: false };
   App.groups = groups;
   App.setLayer = function (key, on) {
     App.layerOn[key] = on;
     if (key === "basins" && on) addStdBasins();
+    if (key === "streams" && on) addStreams();
     const apply = () => {
       (groups[key] || []).forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
       setLabelsVisible(key, on);

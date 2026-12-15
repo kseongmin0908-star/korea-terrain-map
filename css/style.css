@@ -510,3 +510,7 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .install-btn { border: 1px solid rgba(255,255,255,.35); background: #e9b27a; color: #1d2830; border-radius: 999px; padding: 6px 12px; font-weight: 800; cursor: pointer; font-size: 13px; }
 .install-btn.hidden { display: none; }
 .top-right { display: flex; align-items: center; gap: 8px; }
+
+/* 공식 하천망 */
+.sw-streams { background: linear-gradient(90deg, #1f5fa8, #5aa9dc); height: 6px; border-radius: 3px; }
+.stream-tip .maplibregl-popup-content { padding: 5px 9px; font-size: 12.5px; border-radius: 7px; }
