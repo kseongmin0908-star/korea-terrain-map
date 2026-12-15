@@ -20,6 +20,16 @@
     const a = alt ? `, 유역면적: <a href="${alt.url}" target="_blank" rel="noopener">${esc(alt.name)}</a>` : "";
     return `<p class="src-note">출처: <a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a> ${year}년 일람${a} · 자료마다 유역을 잡는 범위가 달라 교과서 수치와 다를 수 있어요.${extra ? " " + esc(extra) : ""}</p>`;
   }
+  // 정확도·기준 시점 상자
+  function accBox(type, it) {
+    if (!G.accuracyOf) return "";
+    const { rows, asOf } = G.accuracyOf(type, it);
+    if (!rows.length) return "";
+    const L = G.accLevels;
+    return `<div class="acc"><div class="acc-head">이 자료의 정확도${asOf ? `<span class="acc-asof">기준: ${esc(asOf)}</span>` : ""}</div>` +
+      rows.map(([what, lv, note]) => `<div class="acc-row"><span class="acc-badge acc-${lv}" title="${esc(L[lv].desc)}">${esc(L[lv].name)}</span><b>${esc(what)}</b> ${esc(note)}</div>`).join("") +
+      `<button type="button" class="acc-more" data-open-sources>자료 출처·정확도 전체 보기</button></div>`;
+  }
   function examBox(list) {
     return list && list.length ? `<div class="exam"><b>시험 포인트</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
   }
@@ -145,10 +155,10 @@
     } else if (type === "park") {
       const order = G.parks.slice().sort((a, b) => a.year - b.year).findIndex(x => x.id === it.id) + 1;
       h += `<div class="kind">국립공원 · ${esc(it.kind)}</div><h3>${esc(it.name)}<small>${it.year}년 지정</small></h3>`;
-      h += `<dl class="facts"><dt>지정</dt><dd>${it.year}년 (${order}번째로 지정)</dd><dt>유형</dt><dd>${esc(it.kind)}</dd><dt>경계 안 넓이</dt><dd>약 ${fmt(it.area)}km²${it.kind === "해상·해안형" ? " (바다 포함)" : ""}</dd></dl>`;
+      h += `<dl class="facts"><dt>지정</dt><dd>${it.year}년 (${order}번째로 지정)</dd><dt>유형</dt><dd>${esc(it.kind)}</dd><dt>${it.areaOfficial ? "면적 (지정 고시)" : "경계 안 넓이"}</dt><dd>${it.areaOfficial ? "" : "약 "}${fmtD(it.area)}km²${it.kind === "해상·해안형" ? " (바다 포함)" : ""}</dd></dl>`;
       h += `<p>${esc(it.desc)}</p>`;
       h += `<p class="src-note">경계: ${esc(G.parkSource.name)}. 화면용으로 단순화했으며, 넓이는 경계선으로 계산한 값이라 공식 면적과 조금 다를 수 있습니다.</p>`;
-      h += examBox([it.exam, "국립공원 23곳: 산악형 18 · 해상·해안형 4(한려해상·태안해안·다도해해상·변산반도) · 사적형 1(경주)"]);
+      h += examBox([it.exam, "국립공원 24곳(2026년 기준): 산악형 19 · 해상·해안형 4(한려해상·태안해안·다도해해상·변산반도) · 사적형 1(경주)"]);
       const rel = (it.see || []).filter(id => App.index[id]);
       if (rel.length) h += `<div class="kind" style="margin-top:10px">함께 보기</div><div class="related">${rel.map(chip).join("")}</div>`;
     } else if (type === "sido") {
@@ -182,6 +192,7 @@
       h += `<div class="kind">${KIND.region}</div><h3>${esc(it.name)}<small>${esc(it.sub)}</small></h3>`;
       h += `<div class="naming"><b>나뉜 기준</b>${esc(it.rule)}</div><p>${esc(it.desc)}</p>`;
     }
+    h += accBox(type, it);
     const rel = related(type, it).filter((v, i, a) => a.indexOf(v) === i && v !== it.id);
     if (rel.length) h += `<div class="kind" style="margin-top:10px">${type === "site" ? "같은 종류의 지형" : "함께 보기"}</div><div class="related">${rel.map(chip).join("")}</div>`;
     body.innerHTML = h;

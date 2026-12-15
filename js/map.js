@@ -152,7 +152,7 @@
         data: fc((G.sido || []).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, color: DO_COLOR[b.group] || "#888" },
           geometry: { type: "MultiPolygon", coordinates: b.mp } }))) },
       parks: { type: "geojson", attribution: "국립공원: 국립공원공단(브이월드)",
-        data: fc((G.parks || []).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, sea: b.kind === "해상·해안형" ? 1 : 0 },
+        data: fc((G.parks || []).filter(b => !b.noShape).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, sea: b.kind === "해상·해안형" ? 1 : 0 },
           geometry: { type: "MultiPolygon", coordinates: b.mp } }))) },
       extremes: { type: "geojson", data: fc((G.extremes || []).map(x => ({ type: "Feature", properties: { id: x.id, ieodo: x.id === "ex-ieodo" ? 1 : 0 }, geometry: { type: "Point", coordinates: x.c } }))) },
       "vw-base": vw("Base", "png"),
@@ -368,7 +368,7 @@
     });
     (G.extremes || []).forEach(x => addLabel("seas", x.c, `${x.name}<small>${x.key}</small>`, "lbl-ext", "left"));
     [["seas", [130.6, 36.55], "동해 EEZ"], ["seas", [124.4, 35.6], "황해 EEZ"], ["seas", [127.3, 32.3], "남해·동중국해 EEZ"]].forEach(([g, c, t]) => addLabel(g, c, t, "lbl-zone"));
-    (G.parks || []).forEach(p => addLabel("parks", p.label, `${p.short}<small>${p.year}</small>`, "lbl-park"));
+    (G.parks || []).forEach(p => addLabel("parks", p.label, `${p.short}<small>${p.year}${p.noShape ? " · 위치만 대략" : ""}</small>`, "lbl-park" + (p.noShape ? " lbl-approx" : "")));
     G.regions.forEach(r => {
       const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region");
       el.style.background = r.color + "e6";
@@ -453,7 +453,7 @@
     const e = index[id];
     if (!e) return [];
     const it = e.item;
-    if (it.mp) return it.mp.flatMap(p => p[0]);
+    if (it.mp && it.mp.length) return it.mp.flatMap(p => p[0]);
     return Array.isArray(it.c[0]) ? it.c : [it.c];
   };
   App.flyToIds = function (ids, opts) {

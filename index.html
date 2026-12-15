@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261216s">
+<link rel="stylesheet" href="css/style.css?v=20261216t">
 </head>
 <body>
 <header class="topbar">
@@ -64,22 +64,22 @@
     <section class="panel" id="panel-explore">
       <h2>지도에 보일 것</h2>
       <div class="toggles">
-        <label><input type="checkbox" data-layer="rivers" checked><span class="sw sw-river"></span>강</label>
+        <label><input type="checkbox" data-layer="rivers" checked><span class="sw sw-river"></span>강 <em class="tag-approx">선은 근사</em></label>
         <label class="sub"><input type="checkbox" data-layer="flow" checked><span class="sw-arrow">›</span>흐르는 방향 화살표</label>
         <label class="sub"><input type="checkbox" data-layer="streams"><span class="sw sw-streams"></span>공식 하천망 (국가·지방하천, 3,900여 개)</label>
-        <label><input type="checkbox" data-layer="ranges" checked><span class="sw sw-range1"></span>산맥</label>
+        <label><input type="checkbox" data-layer="ranges" checked><span class="sw sw-range1"></span>산맥 <em class="tag-approx">근사</em></label>
         <label><input type="checkbox" data-layer="peaks" checked><span class="sw sw-peak"></span>산</label>
         <label><input type="checkbox" data-layer="points" checked><span class="sw sw-point"></span>고개·발원지·합류점</label>
         <label><input type="checkbox" data-layer="sites" checked><span class="sw sw-site"></span>시험에 나오는 지형 사례</label>
         <label><input type="checkbox" data-layer="basins"><span class="sw sw-basin"></span>유역 · 분수계</label>
-        <label><input type="checkbox" data-layer="regions"><span class="sw sw-region"></span>지역 이름</label>
+        <label><input type="checkbox" data-layer="regions"><span class="sw sw-region"></span>지역 이름 <em class="tag-approx">범위 근사</em></label>
         <label><input type="checkbox" data-layer="sido"><span class="sw sw-sido"></span>시·도 경계 · 도 이름 유래</label>
-        <label><input type="checkbox" data-layer="parks"><span class="sw sw-park"></span>국립공원 23곳</label>
-        <label><input type="checkbox" data-layer="seas"><span class="sw sw-seas"></span>우리 바다: 내수·영해·접속 수역·EEZ</label>
+        <label><input type="checkbox" data-layer="parks"><span class="sw sw-park"></span>국립공원 24곳</label>
+        <label><input type="checkbox" data-layer="seas"><span class="sw sw-seas"></span>우리 바다: 내수·영해·접속 수역·EEZ <em class="tag-ref">참고용</em></label>
         <label class="sub"><input type="checkbox" data-layer="air"><span class="sw sw-air"></span>영공 (하늘 기둥으로 보기)</label>
         <label><input type="checkbox" data-layer="baekdu"><span class="sw sw-baekdu"></span>백두대간</label>
         <label><input type="checkbox" data-layer="p38"><span class="sw sw-p38"></span>38선 (북위 38°)</label>
-        <label><input type="checkbox" data-layer="mdl"><span class="sw sw-mdl"></span>휴전선 (군사 분계선)</label>
+        <label><input type="checkbox" data-layer="mdl"><span class="sw sw-mdl"></span>휴전선 (군사 분계선) <em class="tag-approx">근사</em></label>
       </div>
 
       <h2>지형 단면도</h2>
@@ -231,40 +231,43 @@
     </article>
 
     <p class="disclaimer">강은 OpenStreetMap 물길을 단순화한 선, 산맥은 고도 자료로 능선에 맞춘 선입니다(산맥 구분은 학설에 따라 다름). 남한 하천의 유로연장·유역면적은 기후에너지환경부 하천일람과 한강홍수통제소 표준유역 정보(공공데이터포털)를 따랐고, 유역 경계는 국토교통부 수자원단위지도(브이월드, 한강홍수통제소 제공)를 화면용으로 단순화했습니다(북한 지역은 고도 자료로 계산한 근사 범위). 수치는 조사 기관·시기에 따라 조금씩 다를 수 있습니다.</p>
+    <button type="button" class="ghost wide" data-open-sources>📋 자료 출처·정확도·기준 시점 보기</button>
   </section>
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261216s"></script>
-<script src="js/data/ranges.js?v=20261216s"></script>
-<script src="js/data/rivers.js?v=20261216s"></script>
-<script src="js/data/points.js?v=20261216s"></script>
-<script src="js/data/regions.js?v=20261216s"></script>
-<script src="js/data/sites.js?v=20261216s"></script>
-<script src="js/data/basins.js?v=20261216s"></script>
-<script src="js/data/sido.js?v=20261216s"></script>
-<script src="js/data/parks.js?v=20261216s"></script>
-<script src="js/data/seas.js?v=20261216s"></script>
-<script src="js/data/borders.js?v=20261216s"></script>
-<script src="js/data/terms.js?v=20261216s"></script>
-<script src="js/data/official.js?v=20261216s"></script>
-<script src="js/data/climate.js?v=20261216s"></script>
-<script src="js/data/tours.js?v=20261216s"></script>
-<script src="js/data/quiz.js?v=20261216s"></script>
-<script src="js/data/follow.js?v=20261216s"></script>
-<script src="js/map.js?v=20261216s"></script>
-<script src="js/explore.js?v=20261216s"></script>
-<script src="js/tour.js?v=20261216s"></script>
-<script src="js/quiz.js?v=20261216s"></script>
-<script src="js/profile.js?v=20261216s"></script>
-<script src="js/follow.js?v=20261216s"></script>
-<script src="js/progress.js?v=20261216s"></script>
-<script src="js/view.js?v=20261216s"></script>
-<script src="js/climate.js?v=20261216s"></script>
-<script src="js/app.js?v=20261216s"></script>
-<script src="js/share.js?v=20261216s"></script>
-<script src="js/search.js?v=20261216s"></script>
-<script src="js/blank.js?v=20261216s"></script>
-<script src="js/pwa.js?v=20261216s"></script>
+<script src="js/data/peaks.js?v=20261216t"></script>
+<script src="js/data/ranges.js?v=20261216t"></script>
+<script src="js/data/rivers.js?v=20261216t"></script>
+<script src="js/data/points.js?v=20261216t"></script>
+<script src="js/data/regions.js?v=20261216t"></script>
+<script src="js/data/sites.js?v=20261216t"></script>
+<script src="js/data/basins.js?v=20261216t"></script>
+<script src="js/data/sido.js?v=20261216t"></script>
+<script src="js/data/parks.js?v=20261216t"></script>
+<script src="js/data/seas.js?v=20261216t"></script>
+<script src="js/data/accuracy.js?v=20261216t"></script>
+<script src="js/data/borders.js?v=20261216t"></script>
+<script src="js/data/terms.js?v=20261216t"></script>
+<script src="js/data/official.js?v=20261216t"></script>
+<script src="js/data/climate.js?v=20261216t"></script>
+<script src="js/data/tours.js?v=20261216t"></script>
+<script src="js/data/quiz.js?v=20261216t"></script>
+<script src="js/data/follow.js?v=20261216t"></script>
+<script src="js/map.js?v=20261216t"></script>
+<script src="js/explore.js?v=20261216t"></script>
+<script src="js/tour.js?v=20261216t"></script>
+<script src="js/quiz.js?v=20261216t"></script>
+<script src="js/profile.js?v=20261216t"></script>
+<script src="js/follow.js?v=20261216t"></script>
+<script src="js/progress.js?v=20261216t"></script>
+<script src="js/view.js?v=20261216t"></script>
+<script src="js/climate.js?v=20261216t"></script>
+<script src="js/app.js?v=20261216t"></script>
+<script src="js/share.js?v=20261216t"></script>
+<script src="js/search.js?v=20261216t"></script>
+<script src="js/blank.js?v=20261216t"></script>
+<script src="js/pwa.js?v=20261216t"></script>
+<script src="js/sources.js?v=20261216t"></script>
 </body>
 </html>

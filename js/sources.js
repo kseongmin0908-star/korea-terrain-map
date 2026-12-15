@@ -1,0 +1,25 @@
+// 자료 출처·정확도·기준 시점 안내 창
+(function () {
+  const G = window.GEO;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const CLS = { "공식 자료": "official", "문헌값": "literature", "근사": "approx", "참고용": "reference", "공개 자료": "official" };
+  const ov = document.createElement("div");
+  ov.className = "src-ov hidden";
+  ov.innerHTML = `<div class="src-box" role="dialog" aria-modal="true" aria-labelledby="srcTitle">
+    <button type="button" class="src-x" aria-label="닫기">×</button>
+    <h2 id="srcTitle">자료 출처 · 정확도 · 기준 시점</h2>
+    <p>이 사이트는 <b>정확도</b>를 가장 중요하게 여깁니다. 모든 설명 카드 아래에 그 자료가 얼마나 정확한지, 언제 기준인지 적어 두었습니다. 자료는 <b>${esc(G.checkedAt)}</b>에 마지막으로 점검했습니다.</p>
+    <div class="src-levels">${Object.entries(G.accLevels).map(([k, v]) => `<div><span class="acc-badge acc-${k}">${esc(v.name)}</span> ${esc(v.desc)}</div>`).join("")}</div>
+    <div class="src-scroll"><table class="src-table"><thead><tr><th>자료</th><th>출처</th><th>정확도</th><th>얼마나 자주 바뀌나</th><th>참고</th></tr></thead><tbody>
+    ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td><span class="acc-badge acc-${CLS[r[2]] || "approx"}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="src-foot">잘 바뀌는 자료(행정 구역·국립공원·바다 경계·기후 평년값)는 바뀌면 고칩니다. 산·강의 모양처럼 거의 바뀌지 않는 자료는 기준 시점을 따로 적지 않았습니다. 틀린 곳을 발견하면 알려 주세요.</p>
+  </div>`;
+  document.body.appendChild(ov);
+  const open = () => ov.classList.remove("hidden"), close = () => ov.classList.add("hidden");
+  ov.querySelector(".src-x").onclick = close;
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.addEventListener("click", e => { if (e.target.closest("[data-open-sources]")) open(); });
+  window.App.showSources = open;
+})();
