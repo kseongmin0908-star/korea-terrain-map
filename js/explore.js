@@ -140,9 +140,12 @@
       h += `<div class="kind">영역 · 우리 바다와 하늘</div><h3>${esc(it.name)}<small>${esc(it.sub)}</small></h3>`;
       h += `<dl class="facts">${it.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
       h += `<p>${esc(it.desc)}</p>`;
+      if (it.id === "sea-baseline") h += `<div class="bp-wrap"><table class="cmp bp-table"><thead><tr><th>번호</th><th>수역</th><th>기점</th><th>위도</th><th>경도</th></tr></thead><tbody>${G.basepoints.map(p => `<tr><td>${p.n}</td><td>${esc(p.sea)}</td><td>${esc(p.name)}</td><td>${esc(p.lat)}</td><td>${esc(p.lon)}</td></tr>`).join("")}</tbody></table></div>`;
       h += `<div class="zone-ladder">${["sea-inner", "sea-ts12", "sea-cz24", "sea-eez"].map(z => `<button type="button" data-goto="${z}" class="${z === it.id ? "on" : ""}">${esc(App.index[z].item.name.replace(/ \(.*\)/, ""))}</button>`).join('<span>→</span>')}</div>`;
       if (it.note) h += `<p class="src-note">${esc(it.note)}</p>`;
-      h += `<p class="src-note">경계: ${esc(G.seaSource.name)}를 학습용으로 단순화. 법적 효력이 있는 공식 경계가 아닌 참고용 그림입니다.</p>`;
+      h += it.z === "baseline" || it.z === "strait"
+        ? `<p class="src-note">근거: <a href="${esc(G.lawSource.url)}" target="_blank" rel="noopener">${esc(G.lawSource.name)}</a></p>`
+        : `<p class="src-note">경계: ${esc(G.seaSource.name)}를 학습용으로 단순화. 법적 효력이 있는 공식 경계가 아닌 참고용 그림입니다.</p>`;
       h += examBox(it.exam);
     } else if (type === "extreme") {
       h += `<div class="kind">${it.id === "ex-ieodo" ? "바다 속 암초" : "우리 영토의 끝"}</div><h3>${esc(it.name)}<small>${esc(it.key)}</small></h3>`;

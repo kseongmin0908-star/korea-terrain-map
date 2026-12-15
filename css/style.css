@@ -558,3 +558,7 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .src-table th, .src-table td { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
 .src-table th { background: rgba(0,0,0,.04); }
 .src-foot { font-size: 12.5px; color: var(--ink-2); margin-top: 10px; }
+
+.bp-wrap { max-height: 220px; overflow: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; }
+.bp-table { font-size: 11.5px; margin: 0; }
+.bp-table td, .bp-table th { padding: 3px 5px; white-space: nowrap; }

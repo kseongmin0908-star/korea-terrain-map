@@ -87,6 +87,33 @@
   }
   // 바다의 영역(내수·영해·접속 수역·EEZ)과 영공. 켤 때만 내려받는다.
   const ZONE_ORDER = ["eez", "joint", "cz24", "ts12", "dokdo12", "inner"];
+  // 법령 좌표로 그린 직선 기선·기점과 대한 해협 영해 한계 (공식 자료)
+  function addSeaLaw(before) {
+    const F = (id, kind, geometry, props) => ({ type: "Feature", properties: Object.assign({ id, kind }, props || {}), geometry });
+    const feats = [
+      F("sea-strait", "hatch", { type: "Polygon", coordinates: [G.straitHatch] }),
+      F("sea-strait", "strait", { type: "LineString", coordinates: G.straitLimit }),
+      F("sea-baseline", "base", { type: "MultiLineString", coordinates: G.baselines }),
+      ...G.basepoints.map(p => F("sea-baseline", "bp", { type: "Point", coordinates: p.c }, { n: p.n }))
+    ];
+    map.addSource("seaLaw", { type: "geojson", data: fc(feats), attribution: "기선·대한 해협: 영해 및 접속수역법 시행령" });
+    if (!map.hasImage("hatch")) {
+      const c = document.createElement("canvas"); c.width = c.height = 12;
+      const x = c.getContext("2d"); x.strokeStyle = "rgba(192,57,43,.75)"; x.lineWidth = 1.6;
+      x.beginPath(); x.moveTo(0, 12); x.lineTo(12, 0); x.moveTo(-6, 6); x.lineTo(6, -6); x.moveTo(6, 18); x.lineTo(18, 6); x.stroke();
+      map.addImage("hatch", x.getImageData(0, 0, 12, 12));
+    }
+    const vis = { visibility: App.layerOn.seas ? "visible" : "none" };
+    map.addLayer({ id: "law-hatch", type: "fill", source: "seaLaw", layout: vis, filter: ["==", ["get", "kind"], "hatch"],
+      paint: { "fill-pattern": "hatch", "fill-opacity": 0.9 } }, before);
+    map.addLayer({ id: "law-base", type: "line", source: "seaLaw", layout: Object.assign({ "line-join": "round" }, vis), filter: ["==", ["get", "kind"], "base"],
+      paint: { "line-color": "#0b2f5c", "line-width": 1.6 } }, before);
+    map.addLayer({ id: "law-strait", type: "line", source: "seaLaw", layout: Object.assign({ "line-join": "round" }, vis), filter: ["==", ["get", "kind"], "strait"],
+      paint: { "line-color": "#c0392b", "line-width": 2.6 } }, before);
+    map.addLayer({ id: "law-bp", type: "circle", source: "seaLaw", layout: vis, filter: ["==", ["get", "kind"], "bp"],
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 9, 4.5], "circle-color": "#fff", "circle-stroke-color": "#0b2f5c", "circle-stroke-width": 1.6 } });
+    groups.seas.push("law-hatch", "law-base", "law-strait", "law-bp");
+  }
   function addSeas() {
     const go = () => {
       if (map.getSource("seas") || App.seasLoading) return;
@@ -111,6 +138,7 @@
           paint: { "fill-extrusion-color": "#7fb8e6", "fill-extrusion-height": 90000, "fill-extrusion-opacity": 0.38 } });
         map.addLayer({ id: "air-land", type: "fill-extrusion", source: "sido", layout: vis(App.layerOn.air),
           paint: { "fill-extrusion-color": "#7fb8e6", "fill-extrusion-height": 90000, "fill-extrusion-opacity": 0.38 } });
+        addSeaLaw(before);
         if (App.hlIds) App.highlight(App.hlIds);
       });
     };
@@ -470,7 +498,7 @@
   };
 
   // ---- 클릭 · 호버 ----
-  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "extremes-pt", "mdl-hit", "p38-hit", "sido-fill", "parks-fill", "subbasins-fill", "basins-fill", "seas-fill"];
+  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "extremes-pt", "law-bp", "law-strait", "law-base", "law-hatch", "mdl-hit", "p38-hit", "sido-fill", "parks-fill", "subbasins-fill", "basins-fill", "seas-fill"];
   function pick(e, pad) {
     pad = pad || 6;
     const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
