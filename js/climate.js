@@ -22,6 +22,7 @@
   box.innerHTML = `
     <h2>기후 <small class="muted">1991~2020 평년값</small></h2>
     <label class="clim-toggle"><input type="checkbox" data-layer="climate"><span class="sw sw-clim"></span>기후 지도 색칠하기</label>
+    <label class="clim-toggle sub"><input type="checkbox" data-layer="stations" checked><span class="sw-dot"></span>관측 지점 표시 (검은 점)</label>
     <div class="seg clim-seg" id="climSeg">${Object.entries(V).map(([k, v]) =>
       `<button data-cv="${k}" class="${k === cur ? "active" : ""}">${esc(v.name.replace(" (6~9월)", ""))}</button>`).join("")}</div>
     <div class="clim-legend" id="climLegend"></div>
@@ -69,11 +70,12 @@
     map.addLayer({ id: "climate-pt", type: "circle", source: "climate-st", layout: { visibility: "none" },
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 9, 4.5], "circle-color": "#24303a",
         "circle-stroke-color": "#fff", "circle-stroke-width": 1, "circle-pitch-alignment": "viewport" } });
-    App.groups.climate = ["climate-ras", "climate-pt"];
+    App.groups.climate = ["climate-ras"];
     App.setLayer("climate", !!App.layerOn.climate);
   }
   App.groups.climate = [];
   App.layerOn.climate = false;
+  App.layerOn.stations = true;
   App.ready ? addLayers() : document.addEventListener("app:ready", addLayers, { once: true });
   map.on("styledata", () => { if (App.ready && !map.getSource("climate-img")) addLayers(); });
   legend();

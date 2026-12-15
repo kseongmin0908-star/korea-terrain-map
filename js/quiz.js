@@ -148,7 +148,7 @@
     const e = App.index[id];
     if (e.type === "region") App.setLayer("regions", true);
     if (e.type === "baekdu") App.setLayer("baekdu", true);
-    if (e.type === "station") App.setLayer("climate", true);
+    if (e.type === "station") { App.setLayer("climate", true); App.setLayer("stations", true); }
     if (e.type === "sido") App.setLayer("sido", true);
     if (e.type === "park") App.setLayer("parks", true);
     if (e.type === "zone" || e.type === "extreme") App.setLayer("seas", true);

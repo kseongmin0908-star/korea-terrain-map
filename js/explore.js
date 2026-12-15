@@ -214,7 +214,7 @@
     if ((type === "zone" || type === "extreme") && !App.layerOn.seas) App.setLayer("seas", true);
     if (it.id === "sea-air") App.setLayer("air", true);
     if (type === "term") (it.see || []).forEach(id => { const t = App.index[id] && App.index[id].type;
-      if (t === "site") App.setLayer("sites", true); if (t === "station") App.setLayer("climate", true);
+      if (t === "site") App.setLayer("sites", true); if (t === "station") { App.setLayer("climate", true); App.setLayer("stations", true); }
       if (t === "basin") App.setLayer("basins", true); if (t === "baekdu") App.setLayer("baekdu", true);
       if (t === "region") App.setLayer("regions", true); if (t === "mdl") App.setLayer("mdl", true); });
     if (fly) App.flyToIds(type === "river" || type === "term" ? hl : type === "region" ? [it.id].concat(it.basis) : [it.id]);

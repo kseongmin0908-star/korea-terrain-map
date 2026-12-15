@@ -442,6 +442,9 @@
       setLabelsVisible(key, on);
       if (key === "rivers" || key === "flow")
         map.setLayoutProperty("rivers-flow", "visibility", App.layerOn.rivers && App.layerOn.flow ? "visible" : "none");
+      // 기후 관측 지점(검은 점): 기후 지도가 켜져 있고 '관측 지점 표시'도 켜져 있을 때만 보인다
+      if ((key === "climate" || key === "stations") && map.getLayer("climate-pt"))
+        map.setLayoutProperty("climate-pt", "visibility", App.layerOn.climate && App.layerOn.stations !== false ? "visible" : "none");
     };
     App.ready ? apply() : document.addEventListener("app:ready", apply, { once: true });
     const cb = document.querySelector(`input[data-layer="${key}"]`);

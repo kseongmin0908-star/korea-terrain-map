@@ -562,3 +562,6 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .bp-wrap { max-height: 220px; overflow: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; }
 .bp-table { font-size: 11.5px; margin: 0; }
 .bp-table td, .bp-table th { padding: 3px 5px; white-space: nowrap; }
+
+.clim-toggle.sub { padding-left: 22px; font-size: 13px; }
+.sw-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #24303a; border: 1px solid #fff; box-shadow: 0 0 0 1px #24303a; margin: 0 8px 0 4px; vertical-align: middle; }
