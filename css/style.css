@@ -514,3 +514,8 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 /* 공식 하천망 */
 .sw-streams { background: linear-gradient(90deg, #1f5fa8, #5aa9dc); height: 6px; border-radius: 3px; }
 .stream-tip .maplibregl-popup-content { padding: 5px 9px; font-size: 12.5px; border-radius: 7px; }
+
+/* 국립공원 */
+.sw-park { background: rgba(63,138,74,.35); border: 2px dashed #2f6b38; }
+.lbl-park { background: rgba(240,250,238,.92); border: 1.5px solid #2f6b38; color: #1f4d27; border-radius: 6px; padding: 1px 6px; font-weight: 800; font-size: 12px; text-align: center; line-height: 1.15; }
+.lbl-park small { display: block; font-weight: 600; font-size: 10px; color: #4b6b50; }

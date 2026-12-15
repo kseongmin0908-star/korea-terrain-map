@@ -16,6 +16,7 @@
   (G.basins || []).forEach(b => (index[b.id] = { type: "basin", item: b }));
   (G.subbasins || []).forEach(b => (index[b.id] = { type: "subbasin", item: b }));
   (G.sido || []).forEach(b => (index[b.id] = { type: "sido", item: b }));
+  (G.parks || []).forEach(b => (index[b.id] = { type: "park", item: b }));
   (G.terms || []).forEach(t => (index[t.id] = { type: "term", item: t }));
   // 하천 id → 유역 id
   App.basinOf = {};
@@ -117,6 +118,9 @@
       sido: { type: "geojson", attribution: "시·도 경계: 행정안전부(브이월드)",
         data: fc((G.sido || []).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, color: DO_COLOR[b.group] || "#888" },
           geometry: { type: "MultiPolygon", coordinates: b.mp } }))) },
+      parks: { type: "geojson", attribution: "국립공원: 국립공원공단(브이월드)",
+        data: fc((G.parks || []).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, sea: b.kind === "해상·해안형" ? 1 : 0 },
+          geometry: { type: "MultiPolygon", coordinates: b.mp } }))) },
       "vw-base": vw("Base", "png"),
       "vw-sat": vw("Satellite", "jpeg"),
       "dem-terrain": DEM,
@@ -147,6 +151,11 @@
 
       // 유역 · 분수계
       // 시·도 경계 (옛 도별 색)
+      { id: "parks-fill", type: "fill", source: "parks", layout: { visibility: "none" },
+        paint: { "fill-color": ["match", ["get", "sea"], 1, "#2a9a9a", "#3f8a4a"], "fill-opacity": 0.28 } },
+      { id: "parks-line", type: "line", source: "parks", layout: { visibility: "none", "line-join": "round" },
+        paint: { "line-color": ["match", ["get", "sea"], 1, "#1d7272", "#2f6b38"], "line-width": 1.6, "line-dasharray": [3, 1.5] } },
+      { id: "parks-hl-line", type: "line", source: "parks", filter: ["in", ["get", "id"], ["literal", []]], paint: { "line-color": "#1f4d27", "line-width": 3.2 } },
       { id: "sido-fill", type: "fill", source: "sido", layout: { visibility: "none" }, paint: { "fill-color": ["get", "color"], "fill-opacity": 0.22 } },
       { id: "sido-line", type: "line", source: "sido", layout: { visibility: "none", "line-join": "round" },
         paint: { "line-color": "#5a4632", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 10, 2], "line-opacity": 0.8 } },
@@ -320,6 +329,7 @@
       const el = addLabel("sido", DO_LBL[k], `${d.name}<small>${d.origin.length < 12 ? d.origin : k === "jeju" ? "옛 이름 탐라" : "도읍 둘레의 땅"}</small>`, "lbl-do");
       el.style.borderColor = DO_COLOR[k];
     });
+    (G.parks || []).forEach(p => addLabel("parks", p.label, `${p.short}<small>${p.year}</small>`, "lbl-park"));
     G.regions.forEach(r => {
       const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region");
       el.style.background = r.color + "e6";
@@ -347,10 +357,11 @@
     baekdu: ["baekdu-hl", "baekdu-line", "baekdu-hit"],
     p38: ["p38-hl", "p38-line", "p38-hit"],
     sido: ["sido-fill", "sido-line"],
+    parks: ["parks-fill", "parks-line"],
     mdl: ["mdl-hl", "mdl-casing", "mdl-line", "mdl-hit"],
     regions: []
   };
-  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false, sido: false, mdl: false, streams: false };
+  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false, sido: false, mdl: false, streams: false, parks: false };
   App.groups = groups;
   App.setLayer = function (key, on) {
     App.layerOn[key] = on;
@@ -371,7 +382,7 @@
   App.highlight = function (ids) {
     ids = ids || [];
     const f = ["in", ["get", "id"], ["literal", ids]];
-    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "mdl-hl", "sido-hl-fill", "sido-hl-line", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
+    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "mdl-hl", "sido-hl-fill", "sido-hl-line", "parks-hl-line", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
     Object.entries(App.regionEls).forEach(([id, el]) => {
       el.style.outline = ids.includes(id) ? "3px solid #ffd23f" : "";
       el.style.transform = ids.includes(id) ? "scale(1.12)" : "";
@@ -416,7 +427,7 @@
   };
 
   // ---- 클릭 · 호버 ----
-  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "mdl-hit", "p38-hit", "sido-fill", "subbasins-fill", "basins-fill"];
+  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "mdl-hit", "p38-hit", "sido-fill", "parks-fill", "subbasins-fill", "basins-fill"];
   function pick(e, pad) {
     pad = pad || 6;
     const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];

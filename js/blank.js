@@ -59,7 +59,7 @@
     if (App.endQuiz) App.endQuiz();
     App.hideInfo();
     cur = k; checked = false; clear();
-    ["rivers", "ranges", "peaks", "points", "sites", "regions", "basins", "climate", "baekdu", "sido", "p38", "mdl"].forEach(l => App.setLayer(l, set.layers.includes(l)));
+    ["rivers", "ranges", "peaks", "points", "sites", "regions", "basins", "climate", "baekdu", "sido", "p38", "mdl", "parks", "streams"].forEach(l => App.setLayer(l, set.layers.includes(l)));
     document.body.classList.add("quiz-mode");
     const ids = set.ids.filter(id => App.index[id] && pos(id));
     $("blankTitle").textContent = `백지도 · ${set.name}`;

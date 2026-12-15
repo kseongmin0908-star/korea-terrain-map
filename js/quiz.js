@@ -38,6 +38,8 @@
     App.setLayer("sido", false);
     App.setLayer("p38", false);
     App.setLayer("mdl", false);
+    App.setLayer("parks", false);
+    App.setLayer("streams", false);
     document.body.classList.add("quiz-mode");
     card.classList.remove("hidden");
     $("quizHistory").innerHTML = "";
@@ -146,6 +148,7 @@
     if (e.type === "baekdu") App.setLayer("baekdu", true);
     if (e.type === "station") App.setLayer("climate", true);
     if (e.type === "sido") App.setLayer("sido", true);
+    if (e.type === "park") App.setLayer("parks", true);
     if (e.type === "mdl" || e.type === "parallel") { App.setLayer("mdl", true); App.setLayer("p38", true); }
     App.highlight([id]);
     App.flyToIds([id], { duration: 1400 });
