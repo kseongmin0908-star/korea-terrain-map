@@ -30,7 +30,8 @@
   box.innerHTML = `<h2>백지도 연습</h2>
     <p class="hint">이름이 지워진 지도에 번호만 찍혀 있어요. 그 자리의 이름을 직접 써 넣으세요. 고르기보다 훨씬 오래 기억에 남아요.</p>
     <div class="blank-sets">${Object.entries(SETS).map(([k, s]) => `<button data-blank="${k}">${s.name} <small>${s.ids.length}곳</small></button>`).join("")}</div>
-    <div id="blankBest" class="hint"></div>`;
+    <div id="blankBest" class="hint"></div>
+    <p class="hint">연습 화면의 <b>🖨 학습지 인쇄</b>를 누르면 번호 지도·문제·정답지를 종이로 뽑을 수 있어요.</p>`;
   $("quizHistory").after(box);
 
   const card = document.createElement("article");
@@ -39,7 +40,7 @@
   card.innerHTML = `<div class="tour-head"><span id="blankTitle"></span><span id="blankScore"></span></div>
     <p class="hint" style="margin:4px 0 8px">번호를 누르면 그 자리로 갑니다. 다 쓰면 '채점하기'를 누르세요.</p>
     <ol id="blankList" class="blank-list"></ol>
-    <div class="tour-nav"><button id="blankQuit" class="ghost">그만하기</button><button id="blankCheck" class="primary">채점하기</button></div>`;
+    <div class="tour-nav"><button id="blankQuit" class="ghost">그만하기</button><button id="blankPrint" class="ghost" title="번호 지도와 문제, 정답지를 종이로 인쇄">🖨 학습지 인쇄</button><button id="blankCheck" class="primary">채점하기</button></div>`;
   document.querySelector(".map-wrap").appendChild(card);
 
   const BEST = "krTerrain.blankBest.v1";
@@ -119,9 +120,86 @@
     if (window.innerWidth <= 820) $("sidebar").classList.remove("collapsed");
   }
   App.endBlank = () => { if (cur) quit(); };
+
+  // ---------- 인쇄용 학습지 ----------
+  const SCOPE = { rivers: "river", ranges: "mount", peaks: "mount", points: "region" };
+  function printSheet() {
+    if (!cur) return;
+    const w = window.open("", "_blank");
+    if (!w) { alert("새 창이 막혀 있어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요."); return; }
+    w.document.write("<p style='font:16px sans-serif;padding:20px'>학습지를 만드는 중…</p>");
+    const map = App.map, set = SETS[cur];
+    const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+    const pts = marks.map(m => m.getLngLat().toArray());
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    marks.forEach(m => (m.getElement().style.visibility = "hidden"));
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 50, pitch: 0, bearing: 0, animate: false });
+    map.once("idle", () => {
+      map.once("render", () => {
+        let img = "";
+        try { img = map.getCanvas().toDataURL("image/jpeg", 0.88); } catch (e) { /* 타일 보안 제한 시 그림 없이 */ }
+        const cv = map.getCanvas(), cw = cv.clientWidth, ch = cv.clientHeight;
+        const pos = pts.map(p => { const q = map.project(p); return [(100 * q.x) / cw, (100 * q.y) / ch]; });
+        marks.forEach(m => (m.getElement().style.visibility = ""));
+        map.jumpTo(cam);
+        w.document.open();
+        w.document.write(sheetHtml(set, img, cw / ch, pos));
+        w.document.close();
+      });
+      map.triggerRepaint();
+    });
+  }
+  function sheetHtml(set, img, ratio, pos) {
+    const ids = [...$("blankList").children].map(li => li.dataset.id);
+    const names = ids.map(id => App.index[id].item.name);
+    const pool = G.quiz.filter(q => q.type === "mc" && q.scope === SCOPE[cur]);
+    const qs = pool.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => {
+      // 보기 순서를 섞는다 (원래 자료는 정답이 앞쪽에 몰려 있음)
+      const q = x[1], ord = q.opts.map((_, j) => [Math.random(), j]).sort((p, r) => p[0] - r[0]).map(y => y[1]);
+      return { q: q.q, explain: q.explain, opts: ord.map(j => q.opts[j]), a: ord.indexOf(q.a) };
+    });
+    const num = ["①", "②", "③", "④", "⑤"];
+    const d = new Date(), date = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+    const dots = pos.map((p, i) => `<span class="m" style="left:${p[0].toFixed(2)}%;top:${p[1].toFixed(2)}%">${i + 1}</span>`).join("");
+    return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>한반도 지형 학습지 · ${esc(set.name)}</title><style>
+      @page { size: A4; margin: 14mm; }
+      * { box-sizing: border-box; }
+      body { font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #1d2a20; margin: 0; padding: 18px; }
+      h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 18px 0 8px; border-bottom: 2px solid #1d2a20; padding-bottom: 4px; }
+      .who { display: flex; gap: 24px; font-size: 13px; margin: 6px 0 10px; } .who span { flex: 1; border-bottom: 1px solid #999; padding-bottom: 2px; }
+      .map { position: relative; width: 100%; aspect-ratio: ${ratio.toFixed(4)}; max-height: 150mm; margin: 0 auto; border: 1px solid #999; background: #eef3f2 center/cover no-repeat; }
+      .map img { width: 100%; height: 100%; object-fit: fill; display: block; }
+      .m { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #111;
+        font: 800 12px/18px sans-serif; text-align: center; }
+      .blanks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; font-size: 14px; margin-top: 10px; }
+      .blanks div { border-bottom: 1px solid #999; padding: 6px 0 2px; }
+      ol.qs { padding-left: 22px; font-size: 14px; line-height: 1.55; } ol.qs li { margin-bottom: 12px; break-inside: avoid; }
+      .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin-top: 4px; }
+      .key { page-break-before: always; font-size: 13px; line-height: 1.6; }
+      .key .ans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 16px; }
+      .src { font-size: 10px; color: #666; margin-top: 12px; }
+      .noprint { position: fixed; top: 10px; right: 10px; } .noprint button { font-size: 15px; padding: 8px 14px; cursor: pointer; }
+      @media print { .noprint { display: none; } body { padding: 0; } }
+      </style></head><body>
+      <div class="noprint"><button onclick="print()">🖨 인쇄하기</button></div>
+      <h1>한반도 지형 학습지 · ${esc(set.name)} 백지도</h1>
+      <div class="who"><span>이름:</span><span>날짜: ${date}</span><span>점수: &nbsp;&nbsp;&nbsp;&nbsp; / ${ids.length + qs.length}</span></div>
+      <h2>1. 지도의 번호에 알맞은 ${esc(set.name)} 이름을 쓰세요</h2>
+      <div class="map">${img ? `<img src="${img}" alt="">` : ""}${dots}</div>
+      <div class="blanks">${ids.map((_, i) => `<div>${i + 1}. </div>`).join("")}</div>
+      ${qs.length ? `<h2>2. 알맞은 답을 고르세요</h2><ol class="qs">${qs.map(q => `<li>${esc(q.q)}<div class="opts">${q.opts.map((o, j) => `<span>${num[j]} ${esc(o)}</span>`).join("")}</div></li>`).join("")}</ol>` : ""}
+      <div class="key"><h2>정답과 풀이</h2>
+        <b>1. 백지도</b><div class="ans">${names.map((n, i) => `<span>${i + 1}. ${esc(n)}</span>`).join("")}</div>
+        ${qs.length ? `<p><b>2. 고르기</b></p><ol class="qs">${qs.map(q => `<li><b>${num[q.a]} ${esc(q.opts[q.a])}</b> — ${esc(q.explain)}</li>`).join("")}</ol>` : ""}
+        <p class="src">한반도 지형 학습 지도 (kseongmin0908-star.github.io/korea-terrain-map) · 지형: AWS Terrain Tiles · 강·산맥 선은 학습용으로 단순화한 표현입니다.</p>
+      </div>
+      <script>window.addEventListener("load", () => setTimeout(() => print(), 400));<\/script>
+      </body></html>`;
+  }
   box.addEventListener("click", e => { const b = e.target.closest("[data-blank]"); if (b) start(b.dataset.blank); });
   $("blankCheck").onclick = check;
   $("blankQuit").onclick = quit;
+  $("blankPrint").onclick = printSheet;
   $("blankList").addEventListener("click", e => { const b = e.target.closest(".bn"); if (b) focusN(+b.dataset.n); });
   $("blankList").addEventListener("focusin", e => { const t = e.target.closest("input"); if (t) marks.forEach((m, j) => m.getElement().classList.toggle("on", j === +t.dataset.n)); });
   $("blankList").addEventListener("keydown", e => {
