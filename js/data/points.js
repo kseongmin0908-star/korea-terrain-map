@@ -19,7 +19,7 @@ GEO.points = [
   { id: "yuksimnyeong", name: "육십령", kind: "pass", h: 734, c: [127.6611, 35.7185],
     desc: "전북 장수와 경남 함양을 잇는 소백산맥의 고개. 호남과 영남을 잇는다.",
     exam: ["호남-영남 연결 고개"] },
-  { id: "geomryongso", name: "검룡소", kind: "source", c: [128.917, 37.237],
+  { id: "geomryongso", name: "검룡소", kind: "source", c: [128.9248, 37.227],
     desc: "태백 금대봉 기슭의 샘. 하구에서 가장 먼 물줄기를 따라 측정해 한강의 발원지로 공식 인정되었다.",
     exam: ["한강 발원지"] },
   { id: "hwangji", name: "황지", kind: "source", c: [128.991, 37.1731],
