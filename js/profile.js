@@ -285,6 +285,7 @@
     if (window.innerWidth <= 820) $("sidebar").classList.add("collapsed");
   };
   P.click = function (ll) {
+    if (App.sfx) App.sfx("snap");
     if (!P.a || (P.a && P.b)) {
       P.a = [ll.lng, ll.lat]; P.b = null;
       mkA.setLngLat(P.a).addTo(App.map); mkB.remove(); setLine();

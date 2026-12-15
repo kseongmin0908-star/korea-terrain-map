@@ -565,3 +565,5 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 
 .clim-toggle.sub { padding-left: 22px; font-size: 13px; }
 .sw-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #24303a; border: 1px solid #fff; box-shadow: 0 0 0 1px #24303a; margin: 0 8px 0 4px; vertical-align: middle; }
+
+.sfx-btn { font-size: 14px; line-height: 1; padding: 0; }

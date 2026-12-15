@@ -160,6 +160,7 @@
   function finish(ok, picked, keepView) {
     const q = qs[i];
     answered = true;
+    if (App.sfx) App.sfx(ok ? "ding" : "wrong");
     if (ok) score++; else wrong.push(q);
     App.progress.answer(q, ok);
     $("quizScore").textContent = `점수 ${score}`;
@@ -206,6 +207,7 @@
     App.endQuiz();
     App.progress.sessionDone();
     const pct = Math.round((score / qs.length) * 100);
+    if (App.sfx) setTimeout(() => App.sfx(pct >= 70 ? "fanfare" : "ding"), 180);
     const left = App.progress.wrongList().length;
     const msg = dueMode ? `오늘 복습 끝! ${left ? `오답 노트에 ${left}문항이 있어요.` : "다음 복습 날짜는 '오늘의 복습'에 나와요."}` : review
       ? (left ? `오답 노트에 ${left}문항이 남았어요.` : "오답 노트를 모두 비웠어요!")

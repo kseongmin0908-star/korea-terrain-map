@@ -108,6 +108,7 @@
     });
     const total = $("blankList").children.length;
     $("blankScore").textContent = `${n} / ${total}`;
+    if (App.sfx) App.sfx(n === total ? "fanfare" : n ? "ding" : "wrong");
     $("blankCheck").textContent = "다시 하기";
     if (best[cur] == null || n > best[cur]) { best[cur] = n; try { localStorage.setItem(BEST, JSON.stringify(best)); } catch (e) { /* 무시 */ } }
     drawBest();
