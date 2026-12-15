@@ -11,6 +11,7 @@
   // 38선: 북위 38°. 옹진반도 앞바다 ~ 양양 앞바다
   const P38 = { id: "p38", name: "38선", c: [[124.55, 38], [128.95, 38]] };
   index.p38 = { type: "parallel", item: P38 };
+  if (G.mdl) index.mdl = { type: "mdl", item: G.mdl };
   (G.sites || []).forEach(p => (index[p.id] = { type: "site", item: p }));
   (G.basins || []).forEach(b => (index[b.id] = { type: "basin", item: b }));
   (G.subbasins || []).forEach(b => (index[b.id] = { type: "subbasin", item: b }));
@@ -84,6 +85,7 @@
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         attribution: "위성: Esri, Maxar, Earthstar Geographics"
       },
+      mdl: { type: "geojson", data: fc(G.mdl ? [{ type: "Feature", properties: { id: "mdl" }, geometry: { type: "LineString", coordinates: G.mdl.c } }] : []) },
       p38: { type: "geojson", data: fc([{ type: "Feature", properties: { id: "p38" }, geometry: { type: "LineString", coordinates: P38.c } }]) },
       sido: { type: "geojson", attribution: "시·도 경계: 행정안전부(브이월드)",
         data: fc((G.sido || []).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, color: DO_COLOR[b.group] || "#888" },
@@ -150,6 +152,13 @@
         paint: { "line-color": "#ffd23f", "line-width": 12, "line-opacity": 0.7, "line-blur": 3 } },
       { id: "p38-line", type: "line", source: "p38", layout: { visibility: "none" },
         paint: { "line-color": "#8a1c2b", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2, 10, 3.5], "line-dasharray": [4, 2] } },
+      { id: "mdl-hl", type: "line", source: "mdl", filter: ["in", ["get", "id"], ["literal", []]], layout: { visibility: "none", "line-join": "round" },
+        paint: { "line-color": "#ffd23f", "line-width": 12, "line-opacity": 0.7, "line-blur": 3 } },
+      { id: "mdl-casing", type: "line", source: "mdl", layout: { visibility: "none", "line-join": "round" },
+        paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 5, 10, 8], "line-opacity": 0.85 } },
+      { id: "mdl-line", type: "line", source: "mdl", layout: { visibility: "none", "line-join": "round" },
+        paint: { "line-color": "#1a1a1a", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.6, 10, 4.5] } },
+      { id: "mdl-hit", type: "line", source: "mdl", layout: { visibility: "none" }, paint: { "line-color": "#000", "line-opacity": 0, "line-width": 16 } },
       { id: "p38-hit", type: "line", source: "p38", layout: { visibility: "none" }, paint: { "line-color": "#000", "line-opacity": 0, "line-width": 16 } },
       { id: "baekdu-hit", type: "line", source: "baekdu", layout: { visibility: "none" }, paint: { "line-color": "#000", "line-opacity": 0, "line-width": 18 } },
 
@@ -271,6 +280,12 @@
     });
     addLabel("baekdu", G.baekdu.label, "백두대간", "lbl-range lbl-baekdu").style.color = "#2f6b3a";
     addLabel("p38", [125.3, 38], "38선<small>북위 38°</small>", "lbl-p38", "bottom");
+    if (G.mdl) {
+      addLabel("mdl", [127.62, 38.37], "휴전선<small>군사 분계선</small>", "lbl-mdl", "bottom");
+      addLabel("mdl", [126.677, 37.956], "판문점", "lbl-pmj", "bottom");
+      addLabel("mdl", [128.33, 38.17], "38선 북쪽 → 지금 남한<small>속초 · 양양 · 철원 · 인제</small>", "lbl-gain");
+      addLabel("mdl", [126.25, 37.9], "38선 남쪽 → 지금 북한<small>개성 · 옹진 · 연백</small>", "lbl-loss");
+    }
     // 옛 도 이름표: 이름의 유래를 함께
     const DO_LBL = { gyeonggi: [127.25, 37.5], chungcheong: [127.25, 36.55], jeolla: [127.05, 35.3], gyeongsang: [128.65, 35.95], gangwon: [128.35, 37.75], jeju: [126.55, 33.36] };
     Object.entries(G.doGroups || {}).forEach(([k, d]) => {
@@ -304,9 +319,10 @@
     baekdu: ["baekdu-hl", "baekdu-line", "baekdu-hit"],
     p38: ["p38-hl", "p38-line", "p38-hit"],
     sido: ["sido-fill", "sido-line"],
+    mdl: ["mdl-hl", "mdl-casing", "mdl-line", "mdl-hit"],
     regions: []
   };
-  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false, sido: false };
+  App.layerOn = { flow: true, rivers: true, ranges: true, peaks: true, points: true, sites: true, basins: false, baekdu: false, regions: false, p38: false, sido: false, mdl: false };
   App.groups = groups;
   App.setLayer = function (key, on) {
     App.layerOn[key] = on;
@@ -326,7 +342,7 @@
   App.highlight = function (ids) {
     ids = ids || [];
     const f = ["in", ["get", "id"], ["literal", ids]];
-    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "sido-hl-fill", "sido-hl-line", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
+    ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "mdl-hl", "sido-hl-fill", "sido-hl-line", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
     Object.entries(App.regionEls).forEach(([id, el]) => {
       el.style.outline = ids.includes(id) ? "3px solid #ffd23f" : "";
       el.style.transform = ids.includes(id) ? "scale(1.12)" : "";
@@ -371,7 +387,7 @@
   };
 
   // ---- 클릭 · 호버 ----
-  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "p38-hit", "sido-fill", "subbasins-fill", "basins-fill"];
+  const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "mdl-hit", "p38-hit", "sido-fill", "subbasins-fill", "basins-fill"];
   function pick(e, pad) {
     pad = pad || 6;
     const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];

@@ -6,7 +6,7 @@
   const fmt = n => n.toLocaleString("ko-KR");
   const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-  const KIND = { sido: "시·도", parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
+  const KIND = { mdl: "경계선", sido: "시·도", parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
   const PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
   const RKIND = { main: "본류", part: "본류 구간", trib: "지류" };
 
@@ -33,7 +33,8 @@
     if (type === "point") return G.regions.filter(r => r.basis.includes(it.id)).map(r => r.id);
     if (type === "region") return it.basis.concat(it.lines);
     if (type === "basin") return it.rivers.slice();
-    if (type === "parallel") return ["seorak", "imjin", "bukhan"];
+    if (type === "parallel") return ["mdl", "seorak", "imjin", "bukhan"];
+    if (type === "mdl") return ["p38", "imjin", "s-cheorwon", "s-punchbowl"];
     if (type === "subbasin") return [it.parent].concat(Object.keys(G.riverMids || {}).filter(r => G.riverMids[r].includes(it.id)));
     if (type === "site") return G.sites.filter(x => x.cat === it.cat && x.id !== it.id).map(x => x.id);
     if (type === "baekdu") return ["baekdu", "geumgangsan", "seorak", "odae", "taebaeksan", "sobaeksan", "songni", "deogyu", "jiri"].filter(id => App.index[id]);
@@ -109,6 +110,15 @@
       const mids = (G.subbasins || []).filter(m => m.parent === it.id);
       if (mids.length) h += `<details class="mids"><summary>중권역 ${mids.length}개</summary><div class="related">${mids.map(m => chip(m.id)).join("")}</div></details>`;
       h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);
+    } else if (type === "mdl") {
+      h += `<div class="kind">경계선 · 휴전선</div><h3>휴전선<small>군사 분계선</small></h3>`;
+      h += `<div class="naming"><b>그어진 기준</b>1953년 정전 협정을 맺을 때 양쪽 군대가 마주하고 있던 전선을 따라 그었습니다. 38선처럼 위도를 따른 직선이 아닙니다.</div>`;
+      h += `<dl class="facts"><dt>정해진 때</dt><dd>1953년 7월 27일 정전 협정</dd><dt>길이</dt><dd>약 248km (155마일) <small class="muted">· 지도 선 ${fmt(it.km)}km</small></dd><dt>비무장 지대</dt><dd>휴전선에서 남북으로 각각 2km</dd><dt>정전 협정 조인</dt><dd>판문점</dd></dl>`;
+      h += `<p><b>38선과 비교하면</b> 휴전선은 서쪽에서는 38선보다 남쪽, 동쪽에서는 38선보다 북쪽을 비스듬히 지납니다.</p>`;
+      h += `<dl class="facts"><dt>38선 남쪽 → 지금 북한</dt><dd>개성, 옹진반도, 연백</dd><dt>38선 북쪽 → 지금 남한</dt><dd>속초, 양양, 인제, 철원 등</dd></dl>`;
+      h += `<p>서쪽 끝은 임진강·한강 하구로 이어지고(한강 하구 중립 수역), 바다에는 정전 협정에서 경계가 정해지지 않아 서해·동해의 <b>북방 한계선(NLL)</b>이 실질적인 해상 경계 역할을 해 왔습니다.</p>`;
+      h += `<p class="src-note">선: © OpenStreetMap 기여자의 남북 경계선(ODbL)을 학습용으로 단순화. 실제 군사 분계선 표지와는 다를 수 있습니다.</p>`;
+      h += examBox(["38선: 1945년, 위도 기준의 직선 / 휴전선: 1953년, 정전 당시 전선", "서쪽은 38선 남쪽(개성·옹진 → 북한), 동쪽은 38선 북쪽(속초·양양 → 남한)", "비무장 지대(DMZ): 휴전선 남북 각 2km, 생태계 보전 지역으로도 주목"]);
     } else if (type === "sido") {
       const d = G.doGroups[it.group];
       const same = (G.sido || []).filter(x => x.group === it.group && x.id !== it.id);
@@ -122,7 +132,7 @@
       h += `<div class="kind" style="margin-top:10px">함께 보기</div><div class="related">${[d.region].concat(same.map(x => x.id)).map(chip).join("")}</div>`;
     } else if (type === "parallel") {
       h += `<div class="kind">경계선 · 위선</div><h3>38선<small>북위 38°</small></h3>`;
-      h += `<div class="naming"><b>그어진 기준</b>산이나 강이 아니라 <b>위도(북위 38°)</b>를 따라 곧게 그은 선입니다.</div>`;
+      h += `<div class="naming"><b>그어진 기준</b>산이나 강이 아니라 위도(북위 38°)를 따라 곧게 그은 선입니다.</div>`;
       h += `<p>1945년 광복 직후 미국과 소련이 한반도의 일본군 무장 해제를 나누어 맡으면서 그은 선입니다. 북쪽은 소련군, 남쪽은 미군이 맡았고, 1948년 남북에 각각 정부가 들어서며 사실상의 경계가 되었습니다. 6·25 전쟁 뒤 1953년 정전 협정으로 지금의 <b>군사 분계선(휴전선)</b>이 새 경계가 되었습니다.</p>`;
       h += `<p>지형을 따르지 않은 직선이라 산줄기와 강을 그대로 가로지릅니다. 그래서 같은 생활권이 둘로 갈렸습니다.</p>`;
       h += `<dl class="facts"><dt>38선 남쪽이었지만 지금은 북한</dt><dd>개성, 옹진반도</dd><dt>38선 북쪽이었지만 지금은 남한</dt><dd>철원, 속초, 양양, 설악산</dd></dl>`;
@@ -152,7 +162,7 @@
     if (type === "region" && !App.layerOn.regions) App.setLayer("regions", true);
     if (type === "site" && !App.layerOn.sites) App.setLayer("sites", true);
     if (type === "baekdu" && !App.layerOn.baekdu) App.setLayer("baekdu", true);
-    if (type === "parallel" && !App.layerOn.p38) App.setLayer("p38", true);
+    if (type === "parallel" || type === "mdl") { App.setLayer("p38", true); if (G.mdl) App.setLayer("mdl", true); }
     if (type === "sido" && !App.layerOn.sido) App.setLayer("sido", true);
     if (fly) App.flyToIds(type === "river" ? hl : type === "region" ? [it.id].concat(it.basis) : [it.id]);
   };
@@ -173,7 +183,7 @@
     ["고개 · 발원지 · 합류점", G.points.map(p => p.id)],
     ["시험에 나오는 지형 사례", G.sites.map(p => p.id)],
     ["강의 유역", (G.basins || []).map(b => b.id)],
-    ["지역 이름 · 경계선", G.regions.map(r => r.id).concat("p38")],
+    ["지역 이름 · 경계선", G.regions.map(r => r.id).concat("p38", "mdl")],
     ["시·도 (도 이름 유래)", (G.sido || []).map(x => x.id)]
   ];
   list.innerHTML = sections.map(([t, ids], i) =>
