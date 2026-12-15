@@ -16,6 +16,7 @@
   (G.basins || []).forEach(b => (index[b.id] = { type: "basin", item: b }));
   (G.subbasins || []).forEach(b => (index[b.id] = { type: "subbasin", item: b }));
   (G.sido || []).forEach(b => (index[b.id] = { type: "sido", item: b }));
+  (G.terms || []).forEach(t => (index[t.id] = { type: "term", item: t }));
   // 하천 id → 유역 id
   App.basinOf = {};
   (G.basins || []).forEach(b => b.rivers.forEach(r => (App.basinOf[r] = b.id)));

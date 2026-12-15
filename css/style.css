@@ -447,3 +447,22 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
 .lbl-gain { color: #1f5fa8; border: 1.5px solid #1f5fa8; }
 .lbl-loss { color: #8a1c2b; border: 1.5px solid #8a1c2b; }
 .lbl-gain small, .lbl-loss small { display: block; font-weight: 600; color: #555; }
+
+/* 검색 · 용어 */
+.search { position: relative; flex: 1 1 220px; max-width: 340px; }
+.search input { width: 100%; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: var(--paper);
+  border-radius: 9px; padding: 8px 12px; font: inherit; font-size: 14px; }
+.search input::placeholder { color: rgba(255,250,240,.6); }
+.search input:focus { outline: 2px solid #e9b27a; background: rgba(255,255,255,.16); }
+.search-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; background: var(--paper); color: var(--ink);
+  border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.3); padding: 4px; max-height: 60vh; overflow: auto; }
+.search-list.hidden { display: none; }
+.s-item { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+.s-item small { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.s-item.on, .s-item:hover { background: rgba(176,64,42,.1); }
+.s-empty { padding: 10px; font-size: 13px; color: var(--ink-2); }
+.term-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: help;
+  text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.term-link:hover { color: var(--accent); }
+.term-def { font-size: 15px; line-height: 1.65; }
+@media (max-width: 820px) { .search { order: 3; flex-basis: 100%; max-width: none; } .search input { padding: 7px 10px; } }

@@ -6,7 +6,7 @@
   const fmt = n => n.toLocaleString("ko-KR");
   const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-  const KIND = { mdl: "경계선", sido: "시·도", parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
+  const KIND = { term: "용어", mdl: "경계선", sido: "시·도", parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
   const PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
   const RKIND = { main: "본류", part: "본류 구간", trib: "지류" };
 
@@ -51,6 +51,7 @@
     if (type === "basin") return [it.id].concat(it.rivers);
     if (type === "subbasin") return [it.id];
     if (type === "region") return [it.id].concat(it.basis, it.lines);
+    if (type === "term") return (it.see || []).filter(id => App.index[id]);
     if (type === "sido") return (G.sido || []).filter(x => x.group === it.group).map(x => x.id);
     return [it.id];
   }
@@ -110,6 +111,12 @@
       const mids = (G.subbasins || []).filter(m => m.parent === it.id);
       if (mids.length) h += `<details class="mids"><summary>중권역 ${mids.length}개</summary><div class="related">${mids.map(m => chip(m.id)).join("")}</div></details>`;
       h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);
+    } else if (type === "term") {
+      h += `<div class="kind">용어 사전</div><h3>${esc(it.name)}</h3><p class="term-def">${esc(it.def)}</p>`;
+      const ex = (it.see || []).filter(id => App.index[id]);
+      if (ex.length) h += `<div class="kind" style="margin-top:10px">지도에서 예시 보기</div><div class="related">${ex.map(chip).join("")}</div>`;
+      const rel = (G.terms || []).filter(t => t.id !== it.id && t.see.some(id => ex.includes(id))).slice(0, 5);
+      if (rel.length) h += `<div class="kind" style="margin-top:10px">함께 알아 둘 용어</div><div class="related">${rel.map(t => chip(t.id)).join("")}</div>`;
     } else if (type === "mdl") {
       h += `<div class="kind">경계선 · 휴전선</div><h3>휴전선<small>군사 분계선</small></h3>`;
       h += `<div class="naming"><b>그어진 기준</b>1953년 정전 협정을 맺을 때 양쪽 군대가 마주하고 있던 전선을 따라 그었습니다. 38선처럼 위도를 따른 직선이 아닙니다.</div>`;
@@ -164,7 +171,11 @@
     if (type === "baekdu" && !App.layerOn.baekdu) App.setLayer("baekdu", true);
     if (type === "parallel" || type === "mdl") { App.setLayer("p38", true); if (G.mdl) App.setLayer("mdl", true); }
     if (type === "sido" && !App.layerOn.sido) App.setLayer("sido", true);
-    if (fly) App.flyToIds(type === "river" ? hl : type === "region" ? [it.id].concat(it.basis) : [it.id]);
+    if (type === "term") (it.see || []).forEach(id => { const t = App.index[id] && App.index[id].type;
+      if (t === "site") App.setLayer("sites", true); if (t === "station") App.setLayer("climate", true);
+      if (t === "basin") App.setLayer("basins", true); if (t === "baekdu") App.setLayer("baekdu", true);
+      if (t === "region") App.setLayer("regions", true); if (t === "mdl") App.setLayer("mdl", true); });
+    if (fly) App.flyToIds(type === "river" || type === "term" ? hl : type === "region" ? [it.id].concat(it.basis) : [it.id]);
   };
 
   App.hideInfo = function () { card.classList.add("hidden"); App.highlight([]); };
