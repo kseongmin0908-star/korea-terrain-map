@@ -12,7 +12,7 @@
     if (b) App.startTour(b.dataset.tour);
   });
 
-  const ALL = ["rivers", "ranges", "peaks", "points", "regions", "baekdu", "sites", "basins", "climate", "sido", "p38", "mdl", "parks", "streams"];
+  const ALL = ["rivers", "ranges", "peaks", "points", "regions", "baekdu", "sites", "basins", "climate", "sido", "p38", "mdl", "parks", "streams", "seas", "air"];
 
   function render() {
     const s = tour.steps[step];

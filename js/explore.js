@@ -6,7 +6,7 @@
   const fmt = n => n.toLocaleString("ko-KR");
   const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-  const KIND = { park: "국립공원", term: "용어", mdl: "경계선", sido: "시·도", parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
+  const KIND = { zone: "우리 바다·하늘", extreme: "영토의 끝", park: "국립공원", term: "용어", mdl: "경계선", sido: "시·도", parallel: "경계선", subbasin: "중권역", peak: "산", range: "산맥", baekdu: "산줄기", river: "하천", point: "", region: "지역 구분" };
   const PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
   const RKIND = { main: "본류", part: "본류 구간", trib: "지류" };
 
@@ -126,6 +126,22 @@
       h += `<p>서쪽 끝은 임진강·한강 하구로 이어지고(한강 하구 중립 수역), 바다에는 정전 협정에서 경계가 정해지지 않아 서해·동해의 <b>북방 한계선(NLL)</b>이 실질적인 해상 경계 역할을 해 왔습니다.</p>`;
       h += `<p class="src-note">선: © OpenStreetMap 기여자의 남북 경계선(ODbL)을 학습용으로 단순화. 실제 군사 분계선 표지와는 다를 수 있습니다.</p>`;
       h += examBox(["38선: 1945년, 위도 기준의 직선 / 휴전선: 1953년, 정전 당시 전선", "서쪽은 38선 남쪽(개성·옹진 → 북한), 동쪽은 38선 북쪽(속초·양양 → 남한)", "비무장 지대(DMZ): 휴전선 남북 각 2km, 생태계 보전 지역으로도 주목"]);
+    } else if (type === "zone") {
+      h += `<div class="kind">영역 · 우리 바다와 하늘</div><h3>${esc(it.name)}<small>${esc(it.sub)}</small></h3>`;
+      h += `<dl class="facts">${it.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+      h += `<p>${esc(it.desc)}</p>`;
+      h += `<div class="zone-ladder">${["sea-inner", "sea-ts12", "sea-cz24", "sea-eez"].map(z => `<button type="button" data-goto="${z}" class="${z === it.id ? "on" : ""}">${esc(App.index[z].item.name.replace(/ \(.*\)/, ""))}</button>`).join('<span>→</span>')}</div>`;
+      if (it.note) h += `<p class="src-note">${esc(it.note)}</p>`;
+      h += `<p class="src-note">경계: ${esc(G.seaSource.name)}를 학습용으로 단순화. 법적 효력이 있는 공식 경계가 아닌 참고용 그림입니다.</p>`;
+      h += examBox(it.exam);
+    } else if (type === "extreme") {
+      h += `<div class="kind">${it.id === "ex-ieodo" ? "바다 속 암초" : "우리 영토의 끝"}</div><h3>${esc(it.name)}<small>${esc(it.key)}</small></h3>`;
+      h += `<dl class="facts"><dt>위치</dt><dd>${esc(it.place)}</dd></dl><p>${esc(it.desc)}</p>`;
+      if (it.id !== "ex-ieodo") h += `<p>우리나라 영토는 대략 <b>북위 33°~43°, 동경 124°~132°</b> 사이에 있습니다. 남북으로 약 10°, 동서로 약 8° 펼쳐져 있어 남북 사이의 기온 차이가 큽니다.</p>`;
+      h += `<p class="src-note">좌표: 국토교통부(국토지리정보원) 자료. 지도의 점 위치는 대략입니다.</p>`;
+      h += examBox(it.id === "ex-ieodo" ? ["이어도는 섬이 아닌 수중 암초 → 영토·영해가 될 수 없다", "이어도 해양 과학 기지(2003): 기상·해양 관측", "2013년 방공 식별 구역(KADIZ)을 이어도 상공까지 넓힘"] : ["4극: 극동 독도, 극서 비단섬(마안도), 극남 마라도, 극북 풍서리(유원진)", "위도 차 약 10° → 남북의 기후 차이", "경도 차 약 8° → 동서 일출·일몰 시각 차이 약 30분"]);
+      const rel = (it.see || []).filter(id => App.index[id]);
+      if (rel.length) h += `<div class="kind" style="margin-top:10px">함께 보기</div><div class="related">${rel.map(chip).join("")}</div>`;
     } else if (type === "park") {
       const order = G.parks.slice().sort((a, b) => a.year - b.year).findIndex(x => x.id === it.id) + 1;
       h += `<div class="kind">국립공원 · ${esc(it.kind)}</div><h3>${esc(it.name)}<small>${it.year}년 지정</small></h3>`;
@@ -181,6 +197,8 @@
     if (type === "parallel" || type === "mdl") { App.setLayer("p38", true); if (G.mdl) App.setLayer("mdl", true); }
     if (type === "sido" && !App.layerOn.sido) App.setLayer("sido", true);
     if (type === "park" && !App.layerOn.parks) App.setLayer("parks", true);
+    if ((type === "zone" || type === "extreme") && !App.layerOn.seas) App.setLayer("seas", true);
+    if (it.id === "sea-air") App.setLayer("air", true);
     if (type === "term") (it.see || []).forEach(id => { const t = App.index[id] && App.index[id].type;
       if (t === "site") App.setLayer("sites", true); if (t === "station") App.setLayer("climate", true);
       if (t === "basin") App.setLayer("basins", true); if (t === "baekdu") App.setLayer("baekdu", true);
@@ -206,7 +224,8 @@
     ["강의 유역", (G.basins || []).map(b => b.id)],
     ["지역 이름 · 경계선", G.regions.map(r => r.id).concat("p38", "mdl")],
     ["시·도 (도 이름 유래)", (G.sido || []).map(x => x.id)],
-    ["국립공원 (지정 순)", (G.parks || []).map(x => x.id)]
+    ["국립공원 (지정 순)", (G.parks || []).map(x => x.id)],
+    ["우리 바다와 하늘 (영역)", (G.zones || []).map(x => x.id).concat((G.extremes || []).map(x => x.id))]
   ];
   list.innerHTML = sections.map(([t, ids], i) =>
     `<details${i === 0 ? " open" : ""}><summary>${t} <small>(${ids.length})</small></summary><div class="chips">${ids.map(chip).join("")}</div></details>`).join("");

@@ -2,7 +2,7 @@
 (function () {
   const App = window.App, map = App.map;
   const $ = id => document.getElementById(id);
-  const KEYS = ["rivers", "flow", "ranges", "peaks", "points", "sites", "basins", "regions", "baekdu", "climate", "p38", "sido", "mdl", "streams", "parks"];
+  const KEYS = ["rivers", "flow", "ranges", "peaks", "points", "sites", "basins", "regions", "baekdu", "climate", "p38", "sido", "mdl", "streams", "parks", "seas", "air"];
   const DEF_EXAG = 1.8;
 
   // 열려 있는 설명 카드 기억

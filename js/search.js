@@ -3,7 +3,7 @@
   const App = window.App, G = window.GEO;
   const $ = id => document.getElementById(id);
   const TYPE = { river: "강", peak: "산", range: "산맥", baekdu: "산줄기", point: "고개·발원지", site: "지형 사례", region: "지역 이름",
-    basin: "유역", subbasin: "중권역", station: "기후 지점", sido: "시·도", park: "국립공원", parallel: "경계선", mdl: "경계선", term: "용어" };
+    basin: "유역", subbasin: "중권역", station: "기후 지점", sido: "시·도", park: "국립공원", zone: "영역", extreme: "영토의 끝", parallel: "경계선", mdl: "경계선", term: "용어" };
   const norm = s => String(s).toLowerCase().replace(/[\s·()\-·,]/g, "");
   const items = Object.entries(App.index).map(([id, e]) => {
     const it = e.item;

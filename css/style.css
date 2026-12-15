@@ -519,3 +519,14 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .sw-park { background: rgba(63,138,74,.35); border: 2px dashed #2f6b38; }
 .lbl-park { background: rgba(240,250,238,.92); border: 1.5px solid #2f6b38; color: #1f4d27; border-radius: 6px; padding: 1px 6px; font-weight: 800; font-size: 12px; text-align: center; line-height: 1.15; }
 .lbl-park small { display: block; font-weight: 600; font-size: 10px; color: #4b6b50; }
+
+/* 영역 */
+.sw-seas { background: linear-gradient(90deg, #6a5acd 0 25%, #1f6fd1 25% 50%, #1a9fb0 50% 75%, #3aa0d8 75%); opacity: .8; }
+.sw-air { background: rgba(127,184,230,.6); border: 1px solid #5a8fc0; }
+.lbl-ext { background: #0b2f5c; color: #fff; border-radius: 6px; padding: 2px 7px; font-weight: 800; font-size: 12px; margin-left: 9px; line-height: 1.2; }
+.lbl-ext small { display: block; font-weight: 500; font-size: 10px; opacity: .85; }
+.lbl-zone { color: #12507f; font-weight: 800; font-size: 13px; letter-spacing: .05em; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.zone-ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; font-size: 12px; }
+.zone-ladder button { border: 1px solid var(--line); background: #fffaf0; border-radius: 999px; padding: 3px 9px; cursor: pointer; font-size: 12px; }
+.zone-ladder button.on { background: #1f6fd1; color: #fff; border-color: #1f6fd1; }
+.zone-ladder span { color: var(--ink-2); }
