@@ -505,3 +505,8 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-to
 table.cmp th, table.cmp td { border: 1px solid var(--line); padding: 4px 5px; text-align: center; }
 table.cmp th { background: rgba(176,64,42,.08); }
 table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
+
+/* 앱 설치 버튼 */
+.install-btn { border: 1px solid rgba(255,255,255,.35); background: #e9b27a; color: #1d2830; border-radius: 999px; padding: 6px 12px; font-weight: 800; cursor: pointer; font-size: 13px; }
+.install-btn.hidden { display: none; }
+.top-right { display: flex; align-items: center; gap: 8px; }

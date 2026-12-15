@@ -1,0 +1,17 @@
+{
+  "name": "한반도 지형 학습 지도",
+  "short_name": "지형 학습",
+  "description": "3D 지도로 배우는 강·산맥·고개와 지역 구분. 중·고등학생과 수능 한국지리 공부용.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d2830",
+  "theme_color": "#1d2830",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

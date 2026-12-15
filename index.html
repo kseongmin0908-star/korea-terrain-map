@@ -6,6 +6,11 @@
 <title>한반도 지형 학습 지도</title>
 <meta name="description" content="3D 지형 지도로 강의 흐름, 산맥과 산의 높이, 고개와 강으로 나뉜 지역 이름을 익혀요. 주제 투어, 지도 퀴즈, 수능형 A~E 문항까지. 중·고등 한국지리와 수능 대비, 로그인 없이 무료.">
 <meta name="theme-color" content="#1d2830">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="지형 학습">
 <link rel="canonical" href="https://kseongmin0908-star.github.io/korea-terrain-map/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="한반도 지형 학습 지도">
@@ -25,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261216k">
+<link rel="stylesheet" href="css/style.css?v=20261216m">
 </head>
 <body>
 <header class="topbar">
@@ -45,7 +50,10 @@
     <button class="mode-btn" data-mode="tour" role="tab">주제 투어</button>
     <button class="mode-btn" data-mode="quiz" role="tab">지도 퀴즈</button>
   </nav>
-  <button type="button" class="guide-btn" id="guideBtn" title="사용 안내" aria-label="사용 안내 보기">?</button>
+  <div class="top-right">
+    <button type="button" class="install-btn hidden" id="installBtn" title="이 기기에 앱으로 설치">📲 앱 설치</button>
+    <button type="button" class="guide-btn" id="guideBtn" title="사용 안내" aria-label="사용 안내 보기">?</button>
+  </div>
 </header>
 
 <main class="layout">
@@ -223,33 +231,34 @@
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261216k"></script>
-<script src="js/data/ranges.js?v=20261216k"></script>
-<script src="js/data/rivers.js?v=20261216k"></script>
-<script src="js/data/points.js?v=20261216k"></script>
-<script src="js/data/regions.js?v=20261216k"></script>
-<script src="js/data/sites.js?v=20261216k"></script>
-<script src="js/data/basins.js?v=20261216k"></script>
-<script src="js/data/sido.js?v=20261216k"></script>
-<script src="js/data/borders.js?v=20261216k"></script>
-<script src="js/data/terms.js?v=20261216k"></script>
-<script src="js/data/official.js?v=20261216k"></script>
-<script src="js/data/climate.js?v=20261216k"></script>
-<script src="js/data/tours.js?v=20261216k"></script>
-<script src="js/data/quiz.js?v=20261216k"></script>
-<script src="js/data/follow.js?v=20261216k"></script>
-<script src="js/map.js?v=20261216k"></script>
-<script src="js/explore.js?v=20261216k"></script>
-<script src="js/tour.js?v=20261216k"></script>
-<script src="js/quiz.js?v=20261216k"></script>
-<script src="js/profile.js?v=20261216k"></script>
-<script src="js/follow.js?v=20261216k"></script>
-<script src="js/progress.js?v=20261216k"></script>
-<script src="js/view.js?v=20261216k"></script>
-<script src="js/climate.js?v=20261216k"></script>
-<script src="js/app.js?v=20261216k"></script>
-<script src="js/share.js?v=20261216k"></script>
-<script src="js/search.js?v=20261216k"></script>
-<script src="js/blank.js?v=20261216k"></script>
+<script src="js/data/peaks.js?v=20261216m"></script>
+<script src="js/data/ranges.js?v=20261216m"></script>
+<script src="js/data/rivers.js?v=20261216m"></script>
+<script src="js/data/points.js?v=20261216m"></script>
+<script src="js/data/regions.js?v=20261216m"></script>
+<script src="js/data/sites.js?v=20261216m"></script>
+<script src="js/data/basins.js?v=20261216m"></script>
+<script src="js/data/sido.js?v=20261216m"></script>
+<script src="js/data/borders.js?v=20261216m"></script>
+<script src="js/data/terms.js?v=20261216m"></script>
+<script src="js/data/official.js?v=20261216m"></script>
+<script src="js/data/climate.js?v=20261216m"></script>
+<script src="js/data/tours.js?v=20261216m"></script>
+<script src="js/data/quiz.js?v=20261216m"></script>
+<script src="js/data/follow.js?v=20261216m"></script>
+<script src="js/map.js?v=20261216m"></script>
+<script src="js/explore.js?v=20261216m"></script>
+<script src="js/tour.js?v=20261216m"></script>
+<script src="js/quiz.js?v=20261216m"></script>
+<script src="js/profile.js?v=20261216m"></script>
+<script src="js/follow.js?v=20261216m"></script>
+<script src="js/progress.js?v=20261216m"></script>
+<script src="js/view.js?v=20261216m"></script>
+<script src="js/climate.js?v=20261216m"></script>
+<script src="js/app.js?v=20261216m"></script>
+<script src="js/share.js?v=20261216m"></script>
+<script src="js/search.js?v=20261216m"></script>
+<script src="js/blank.js?v=20261216m"></script>
+<script src="js/pwa.js?v=20261216m"></script>
 </body>
 </html>
