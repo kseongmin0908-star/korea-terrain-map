@@ -133,11 +133,52 @@
       const pr = project(it.c, a, b);
       if (pr.t >= 0 && pr.t <= 1 && pr.d <= near) marks.push({ t: pr.t, kind: it.kind === "pass" ? "pass" : it.h && !it.kind ? "peak" : "point", name: it.name, id: it.id, h: it.h, off: pr.d });
     });
-    P.samples = { pts, el, L, marks };
+    P.samples = { pts, el, L, marks, rain: pts.map((p, i) => (el[i] > 0 ? rainAt(p) : null)) };
     draw();
   }
 
   const fmt = n => (Math.round(n) || 0).toLocaleString("ko-KR");
+  // 연강수량 추정: 가까운 기상 관측 지점 8곳의 평년값을 거리로 가중 평균 (기후 지도와 같은 방법)
+  const ST = (G.climate || []).map(r => ({ lon: r[3][0], lat: r[3][1], p: r[6] })).filter(s => s.p > 0);
+  function rainAt(p) {
+    if (!ST.length) return null;
+    const k = Math.cos(p[1] * Math.PI / 180);
+    const d = ST.map(s => [((s.lon - p[0]) * k) ** 2 + (s.lat - p[1]) ** 2, s.p]).sort((a, b) => a[0] - b[0]).slice(0, 8);
+    if (d[0][0] < 1e-8) return d[0][1];
+    let w = 0, v = 0;
+    d.forEach(([dd, pv]) => { const ww = 1 / dd; w += ww; v += ww * pv; });
+    return v / w;
+  }
+  function drawRain(S, m, iw, W, n) {
+    const rs = $("profileRain");
+    const vals = S.rain.filter(v => v != null);
+    if (!rs || !vals.length) { if (rs) rs.innerHTML = ""; $("profileRainNote").textContent = ""; return; }
+    const H = 74, top = 8, bot = 16, ih = H - top - bot;
+    const hi = Math.max(1600, Math.ceil(Math.max(...vals) / 400) * 400);
+    const Y = v => top + (1 - v / hi) * ih, X = t => m.l + t * iw;
+    const bw = Math.max(1, iw / (n + 1));
+    let h = `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" class="pf-grid"/>`;
+    [hi / 2, hi].forEach(v => (h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" class="pf-grid"/><text x="${m.l - 6}" y="${Y(v) + 4}" class="pf-ax" text-anchor="end">${fmt(v)}</text>`));
+    S.rain.forEach((v, i) => {
+      if (v == null) return;
+      const c = v < 1100 ? "#c8a46a" : v < 1300 ? "#a9c98e" : v < 1500 ? "#6fb0c8" : "#2f6fb0";
+      h += `<rect x="${(X(i / n) - bw / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" fill="${c}"/>`;
+    });
+    h += `<text x="4" y="${H - 3}" class="pf-ax">연강수량(mm)</text>`;
+    rs.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    rs.innerHTML = h;
+    // 최고점 양쪽 비교
+    const i = S.el.indexOf(Math.max(...S.el));
+    const avg = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+    const A = avg(S.rain.slice(0, i)), B = avg(S.rain.slice(i + 1));
+    let note = "막대는 단면선을 따라 추정한 연강수량입니다 (기상청 1991~2020 평년값을 관측 지점 사이로 이어 계산).";
+    if (A && B && i > n * 0.08 && i < n * 0.92) {
+      const r = A > B ? A / B : B / A;
+      if (r >= 1.12) note = `<b>최고점을 사이에 두고 ${A > B ? "A" : "B"} 쪽이 약 ${Math.round((r - 1) * 100)}% 더 비가 많아요</b> (A 쪽 평균 ${fmt(A)}mm, B 쪽 ${fmt(B)}mm). 습한 바람이 부딪히는 바람받이와 넘어간 바람그늘의 차이를 생각해 보세요. ` + note;
+      else note = `최고점 양쪽의 강수량 차이는 크지 않아요 (A 쪽 평균 ${fmt(A)}mm, B 쪽 ${fmt(B)}mm). ` + note;
+    }
+    $("profileRainNote").innerHTML = note;
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function draw() {
@@ -196,6 +237,7 @@
     const q = S.el.length > 4 ? describeSlope(S) : "";
     $("profileStats").innerHTML = `길이 <b>${fmt(S.L)}km</b> · 최고 <b>${fmt(max)}m</b> (A에서 ${fmt(S.L * iMax / n)}km) · 세로 과장 약 ${fmt(ve)}배${q}`;
     P.geom = { m, iw, W, H, n };
+    if (S.rain) drawRain(S, m, iw, W, n);
   }
 
   // 양쪽 경사 비교: 최고점 기준 왼쪽·오른쪽 평균 경사
@@ -220,7 +262,7 @@
     const i = Math.round(t * g.n);
     const cur = $("pfCursor");
     if (cur) { cur.setAttribute("x1", g.m.l + t * g.iw); cur.setAttribute("x2", g.m.l + t * g.iw); }
-    tip.textContent = `A에서 ${(t * S.L).toFixed(1)}km · 고도 ${fmt(S.el[i])}m`;
+    tip.textContent = `A에서 ${(t * S.L).toFixed(1)}km · 고도 ${fmt(S.el[i])}m` + (S.rain && S.rain[i] != null ? ` · 연강수량 약 ${fmt(S.rain[i])}mm` : "");
     tip.style.opacity = 1;
     hoverMk.setLngLat(S.pts[i]).addTo(App.map);
   });
