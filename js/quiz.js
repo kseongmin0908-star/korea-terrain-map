@@ -19,14 +19,16 @@
   const VIEW_SOUTH = { center: [127.7, 36.1], zoom: 6.3, pitch: 40, bearing: 0 };
   const VIEW_NORTH = { center: [127.6, 39.3], zoom: 5.3, pitch: 35, bearing: 0 };
 
-  let review = false;
+  let review = false, dueMode = false;
   App.startQuiz = function (mode) {
-    review = mode === "review";
+    review = mode === "review" || mode === "due";
+    const due = mode === "due";
+    dueMode = due;
     if (App.base === "vmap") App.setBase("map"); // 지명이 보이면 답이 드러나므로 퀴즈에서는 지형 바탕으로
-    const pool = review ? App.progress.wrongList() : G.quiz.filter(q => scope === "all" || q.scope === scope);
+    const pool = due ? App.progress.dueList() : review ? App.progress.wrongList() : G.quiz.filter(q => scope === "all" || q.scope === scope);
     if (!pool.length) return;
     // 오답·안 푼 문제를 먼저 고르고, 고른 10문제의 순서는 섞는다
-    qs = shuffle(App.progress.order(pool).slice(0, 10));
+    qs = shuffle((due ? pool : App.progress.order(pool)).slice(0, 10));
     i = 0; score = 0; wrong = [];
     App.hideInfo();
     ["rivers", "ranges", "peaks", "points", "sites"].forEach(k => App.setLayer(k, true));
@@ -159,7 +161,9 @@
     fb.className = "quiz-feedback " + (ok ? "ok" : "bad");
     const pickedTxt = !ok && picked ? ` (고른 곳: ${picked})` : "";
     const legend = q.type === "abc" ? `<div class="abc-legend">${q.marks.map((m, j) => `<span${j === q.a ? ' class="on"' : ""}><b>${LET[j]}</b> ${markName(m)}</span>`).join("")}</div>` : "";
-    fb.innerHTML = `<b>${ok ? "정답!" : "아쉬워요" + pickedTxt}</b>${q.explain}${legend}`;
+    const ts = App.progress.tourStepFor(q);
+    const more = !ok && ts && ts.tour ? `<p class="fb-more">📖 복습하기: 투어 '${ts.tour.title}' ${ts.i + 1}단계 — 퀴즈가 끝나면 오답 노트에서 바로 갈 수 있어요.</p>` : "";
+    fb.innerHTML = `<b>${ok ? "정답!" : "아쉬워요" + pickedTxt}</b>${q.explain}${legend}${more}`;
     if (!keepView) reveal(q.type === "click" ? q.target : q.show);
     const btn = $("quizNext");
     btn.textContent = i === qs.length - 1 ? "결과 보기" : "다음 문제";
@@ -197,7 +201,7 @@
     App.progress.sessionDone();
     const pct = Math.round((score / qs.length) * 100);
     const left = App.progress.wrongList().length;
-    const msg = review
+    const msg = dueMode ? `오늘 복습 끝! ${left ? `오답 노트에 ${left}문항이 있어요.` : "다음 복습 날짜는 '오늘의 복습'에 나와요."}` : review
       ? (left ? `오답 노트에 ${left}문항이 남았어요.` : "오답 노트를 모두 비웠어요!")
       : pct >= 90 ? "지형 박사!" : pct >= 70 ? "잘했어요. 틀린 문제는 오답 노트에 모였어요." : "투어로 복습한 뒤 오답 노트로 다시 도전해 보세요.";
     $("quizHistory").innerHTML = `<div class="result"><b>${score} / ${qs.length}</b> · ${msg}` +

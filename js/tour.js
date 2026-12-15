@@ -28,10 +28,10 @@
     App.map.flyTo(Object.assign({ duration: 2600, essential: true }, s.cam));
   }
 
-  App.startTour = function (id) {
+  App.startTour = function (id, at) {
     if (App.endFollow) App.endFollow();
     tour = G.tours.find(t => t.id === id);
-    step = 0;
+    step = Math.max(0, Math.min((at | 0), tour.steps.length - 1));
     App.hideInfo();
     card.classList.remove("hidden");
     if (window.innerWidth <= 820) $("sidebar").classList.add("collapsed");

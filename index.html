@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261216b">
+<link rel="stylesheet" href="css/style.css?v=20261216d">
 </head>
 <body>
 <header class="topbar">
@@ -127,6 +127,11 @@
       <button class="primary" id="quizStart">10문제 시작</button>
       <div id="quizHistory" class="quiz-history"></div>
 
+      <h2>오늘의 복습</h2>
+      <p class="hint" id="dueInfo"></p>
+      <button class="primary wide" id="dueStart">오늘의 복습 시작</button>
+      <p class="hint">맞힌 문제는 1일 → 3일 → 7일 → 14일 → 30일 뒤에 다시 나오고, 틀리면 다음 날 다시 나와요. 잊을 때쯤 다시 풀어야 오래 기억합니다.</p>
+
       <h2>오답 노트 <output id="wrongCount"></output></h2>
       <button class="primary wide" id="reviewStart">오답만 다시 풀기</button>
       <div id="wrongList" class="wrong-list"></div>
@@ -214,32 +219,32 @@
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261216b"></script>
-<script src="js/data/ranges.js?v=20261216b"></script>
-<script src="js/data/rivers.js?v=20261216b"></script>
-<script src="js/data/points.js?v=20261216b"></script>
-<script src="js/data/regions.js?v=20261216b"></script>
-<script src="js/data/sites.js?v=20261216b"></script>
-<script src="js/data/basins.js?v=20261216b"></script>
-<script src="js/data/sido.js?v=20261216b"></script>
-<script src="js/data/borders.js?v=20261216b"></script>
-<script src="js/data/terms.js?v=20261216b"></script>
-<script src="js/data/official.js?v=20261216b"></script>
-<script src="js/data/climate.js?v=20261216b"></script>
-<script src="js/data/tours.js?v=20261216b"></script>
-<script src="js/data/quiz.js?v=20261216b"></script>
-<script src="js/data/follow.js?v=20261216b"></script>
-<script src="js/map.js?v=20261216b"></script>
-<script src="js/explore.js?v=20261216b"></script>
-<script src="js/tour.js?v=20261216b"></script>
-<script src="js/quiz.js?v=20261216b"></script>
-<script src="js/profile.js?v=20261216b"></script>
-<script src="js/follow.js?v=20261216b"></script>
-<script src="js/progress.js?v=20261216b"></script>
-<script src="js/view.js?v=20261216b"></script>
-<script src="js/climate.js?v=20261216b"></script>
-<script src="js/app.js?v=20261216b"></script>
-<script src="js/share.js?v=20261216b"></script>
-<script src="js/search.js?v=20261216b"></script>
+<script src="js/data/peaks.js?v=20261216d"></script>
+<script src="js/data/ranges.js?v=20261216d"></script>
+<script src="js/data/rivers.js?v=20261216d"></script>
+<script src="js/data/points.js?v=20261216d"></script>
+<script src="js/data/regions.js?v=20261216d"></script>
+<script src="js/data/sites.js?v=20261216d"></script>
+<script src="js/data/basins.js?v=20261216d"></script>
+<script src="js/data/sido.js?v=20261216d"></script>
+<script src="js/data/borders.js?v=20261216d"></script>
+<script src="js/data/terms.js?v=20261216d"></script>
+<script src="js/data/official.js?v=20261216d"></script>
+<script src="js/data/climate.js?v=20261216d"></script>
+<script src="js/data/tours.js?v=20261216d"></script>
+<script src="js/data/quiz.js?v=20261216d"></script>
+<script src="js/data/follow.js?v=20261216d"></script>
+<script src="js/map.js?v=20261216d"></script>
+<script src="js/explore.js?v=20261216d"></script>
+<script src="js/tour.js?v=20261216d"></script>
+<script src="js/quiz.js?v=20261216d"></script>
+<script src="js/profile.js?v=20261216d"></script>
+<script src="js/follow.js?v=20261216d"></script>
+<script src="js/progress.js?v=20261216d"></script>
+<script src="js/view.js?v=20261216d"></script>
+<script src="js/climate.js?v=20261216d"></script>
+<script src="js/app.js?v=20261216d"></script>
+<script src="js/share.js?v=20261216d"></script>
+<script src="js/search.js?v=20261216d"></script>
 </body>
 </html>
