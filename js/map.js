@@ -114,6 +114,17 @@
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 9, 4.5], "circle-color": "#fff", "circle-stroke-color": "#0b2f5c", "circle-stroke-width": 1.6 } });
     groups.seas.push("law-hatch", "law-base", "law-strait", "law-bp");
   }
+  // 영공 기둥을 세울 바다: 내수·영해·독도 영해. 대한 해협은 영해가 3해리뿐이라, 영해는 빗금 친 바다를 뺀 모양(빨간 선까지)을 쓴다
+  function airSeaFeatures(features) {
+    return features.filter(f => ["ts12", "inner", "dokdo12"].includes(f.properties.z)).map(f => {
+      if (f.properties.z !== "ts12") return f;
+      let cut = null;
+      try { cut = G.cutStraitBand ? G.cutStraitBand(f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) : null; }
+      catch (err) { console.error(err); }
+      if (!cut) { console.warn("영공: 대한 해협의 빗금 친 바다를 빼지 못해 영해 그림을 그대로 씁니다."); return f; }
+      return { type: "Feature", properties: f.properties, geometry: { type: "MultiPolygon", coordinates: cut } };
+    });
+  }
   function addSeas() {
     const go = () => {
       if (map.getSource("seas") || App.seasLoading) return;
@@ -132,8 +143,9 @@
           filter: ["in", ["get", "z"], ["literal", ["eez", "joint"]]], paint: { "line-color": color, "line-width": 2, "line-dasharray": [4, 2] } }, before);
         map.addLayer({ id: "seas-hl-line", type: "line", source: "seas", filter: ["in", ["get", "id"], ["literal", App.hlIds || []]],
           paint: { "line-color": "#0b2f5c", "line-width": 3.2 } }, before);
-        // 영공: 영토(시·도) + 내수 + 영해 위로 세운 반투명 하늘 기둥
-        map.addLayer({ id: "air-sea", type: "fill-extrusion", source: "seas", layout: vis(App.layerOn.air),
+        // 영공: 영토(시·도) + 내수 + 영해 위로 세운 반투명 하늘 기둥. 대한 해협은 빨간 선(3해리)까지만 (airSeaFeatures)
+        map.addSource("airSea", { type: "geojson", data: fc(airSeaFeatures(fc0.features)), attribution: "해양 경계: Marine Regions(CC BY 4.0)" });
+        map.addLayer({ id: "air-sea", type: "fill-extrusion", source: "airSea", layout: vis(App.layerOn.air),
           filter: ["in", ["get", "z"], ["literal", ["ts12", "inner", "dokdo12"]]],
           paint: { "fill-extrusion-color": "#7fb8e6", "fill-extrusion-height": 90000, "fill-extrusion-opacity": 0.38 } });
         map.addLayer({ id: "air-land", type: "fill-extrusion", source: "sido", layout: vis(App.layerOn.air),
