@@ -190,12 +190,27 @@ button.ghost { background: transparent; border: 1px solid var(--line); border-ra
 .quiz-opts button:hover:not(:disabled) { border-color: var(--ink); }
 .quiz-opts button.correct { background: #dcefe2; border-color: var(--ok); }
 .quiz-opts button.wrong { background: #f6dcd5; border-color: var(--bad); }
+.quiz-opts button.correct:disabled, .quiz-opts button.wrong:disabled { opacity: 1; }
+.quiz-opts .opt-tag { margin-left: 8px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.quiz-opts .correct .opt-tag { color: #1f5e35; }
+.quiz-opts .wrong .opt-tag { color: #8a2a17; }
 .quiz-click-hint { font-size: 13px; color: var(--ink-2); background: var(--paper-2); padding: 8px 10px; border-radius: 8px; }
-.quiz-feedback:empty { display: none; }
+.quiz-alt { display: flex; flex-wrap: wrap; gap: 6px; }
+.quiz-alt button { flex: 1 1 auto; text-align: center; font-size: 13px; padding: 7px 10px; }
+.quiz-feedback:empty { margin: 0; padding: 0; } /* 숨기지 않아야(display: none) 화면 읽기 프로그램이 새 내용을 읽어 준다 */
 .quiz-feedback { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; }
 .quiz-feedback.ok { background: #dcefe2; }
 .quiz-feedback.bad { background: #f6dcd5; }
 .quiz-feedback b { display: block; margin-bottom: 2px; }
+.quiz-feedback.tip { background: var(--paper-2); }
+.quiz-feedback .fb-dist { margin: 0 0 6px; font-weight: 700; }
+/* 답한 뒤 지도 표시: 정답·고른 곳 이름표, 누른 자리(✕) */
+.quiz-tag { pointer-events: none; white-space: nowrap; font-size: 12.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: #fffdf7; border: 2px solid var(--ok); color: #1f5e35; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.quiz-tag.bad { border-color: var(--bad); color: #8a2a17; }
+.quiz-x { pointer-events: none; font-size: 22px; font-weight: 900; line-height: 1; color: var(--bad); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
+/* 휴대폰: 지도에서 찾는 문제를 푸는 동안 지도 왼쪽 버튼(확대·회전·공유·도움말)이 답 자리를 가리지 않게 숨긴다. 답하면 다시 보인다 */
+@media (max-width: 820px) { body.quiz-click .maplibregl-ctrl-top-left, body.quiz-click .view-ctrl { display: none; } }
 
 /* 지도 위 이름표 */
 .lbl { pointer-events: none; white-space: nowrap; font-weight: 700; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
@@ -442,6 +457,7 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
 #quizScope .sc-wide { grid-column: 1 / -1; font-weight: 700; }
 .abc-opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
 .abc-opts button { text-align: center !important; font-weight: 800; font-size: 16px; padding: 8px 0 !important; }
+.abc-opts .opt-tag { display: block; margin: 1px 0 0; font-size: 11px; }
 .abc-mark { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; }
 .abc-mark b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fffaf0; color: #1d2a20;
   border: 2px solid #1d2a20; font: 800 14px/1 var(--sans, sans-serif); box-shadow: 0 2px 6px rgba(0,0,0,.35); }

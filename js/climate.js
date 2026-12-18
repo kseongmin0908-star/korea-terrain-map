@@ -89,7 +89,7 @@
   };
 
   // ---------- 기후 그래프 카드 ----------
-  function graph(s) {
+  function graph(s, label) { // label: 이름을 밝히지 않을 때(퀴즈) 화면 읽기 프로그램용 이름
     const W = 300, H = 170, L = 34, R = 30, T = 10, B = 22, w = W - L - R, h = H - T - B;
     const pmax = Math.max(300, Math.ceil(Math.max(...s.pm, ...(SEOUL ? SEOUL.pm : [])) / 150) * 150);
     const tmin = Math.min(-10, Math.floor(Math.min(...s.tm) / 10) * 10), tmax = 30;
@@ -103,10 +103,10 @@
     s.tm.forEach((t, i) => (g += `<circle cx="${x(i)}" cy="${yt(t)}" r="2.4" class="cg-dot"><title>${i + 1}월 ${t}℃</title></circle>`));
     for (let i = 0; i < 12; i++) g += `<text x="${x(i)}" y="${H - 6}" class="cg-m" text-anchor="middle">${i + 1}</text>`;
     g += `<text x="4" y="${T + 6}" class="cg-p">mm</text><text x="${W - 4}" y="${T + 6}" class="cg-t" text-anchor="end">℃</text>`;
-    return `<svg viewBox="0 0 ${W} ${H}" class="climograph" role="img" aria-label="${esc(s.name)} 월별 기온과 강수량">${g}</svg>
+    return `<svg viewBox="0 0 ${W} ${H}" class="climograph" role="img" aria-label="${esc(label || `${s.name} 월별 기온과 강수량`)}">${g}</svg>
       <div class="cg-key"><span class="k-bar"></span>월 강수량 <span class="k-line"></span>월 평균기온${SEOUL && SEOUL !== s ? ` <span class="k-ref"></span>서울 기온(비교)` : ""}</div>`;
   }
-  App.climateGraph = id => (App.index[id] ? graph(App.index[id].item) : "");
+  App.climateGraph = (id, label) => (App.index[id] ? graph(App.index[id].item, label) : "");
   App.setClimateVar = setVar;
   App.climateCard = function (s) {
     let h = `<div class="kind">기후 관측 지점 · ${s.north ? "북한" : "남한"} · 1991~2020 평년값</div><h3>${esc(s.name)}<small>해발 ${s.el.toLocaleString("ko-KR")}m</small></h3>`;

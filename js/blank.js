@@ -10,12 +10,36 @@
     points: { name: "고개·발원지", layers: ["points", "ranges", "rivers"], ids: ["cheollyeong", "daegwallyeong", "jukryeong", "joryeong", "chupungnyeong", "yuksimnyeong", "geomryongso", "hwangji", "tteunbong", "dumulmeori", "uirimji", "byeokgolje"] }
   };
   const norm = s => String(s).replace(/[\s·()\-]/g, "").toLowerCase();
-  // 맞게 볼 답: 원래 이름, 괄호 안팎, '산맥·산·강' 없이 쓴 것
+  const strip = x => x.replace(/(산맥|산|강)$/, "");
+  // 이름의 형태: 원래 이름과 괄호 안팎 (조령(문경새재) → 조령문경새재 · 조령 · 문경새재)
+  function forms(name) {
+    const a = [norm(name)];
+    const m = String(name).match(/^(.*?)\s*\((.*)\)\s*$/);
+    if (m) a.push(norm(m[1]), norm(m[2]));
+    return a.filter(Boolean);
+  }
+  // 지도에 있는 모든 곳(용어 풀이 제외)의 이름 형태와, 끝의 '산맥·산·강'을 뗀 형태 → 그 이름들
+  let owners = null;
+  function ownersOf(x) {
+    if (!owners) {
+      owners = {};
+      Object.values(App.index || {}).forEach(e => {
+        const nm = e && e.type !== "term" && e.item && e.item.name;
+        if (nm) forms(nm).forEach(f => [f, strip(f)].forEach(y => (owners[y] = owners[y] || new Set()).add(norm(nm))));
+      });
+    }
+    return owners[x] || new Set();
+  }
+  // 맞게 볼 답: 원래 이름, 괄호 안팎, 끝의 '산맥·산·강'을 뗀 것.
+  // 뗀 것은 두 글자 이상이고, 나라 이름(남한·북한)이 아니고, 다른 곳의 이름과 겹치지 않을 때만 맞게 본다
+  // (예: '낙동'·'설악'은 맞음 / '한'(한강)·'금강'(금강산)·'태백'(태백산·태백산맥)은 틀림)
   function accepts(name) {
-    const a = new Set([norm(name)]);
-    const m = name.match(/^(.*?)\s*\((.*)\)\s*$/);
-    if (m) { a.add(norm(m[1])); a.add(norm(m[2])); }
-    [...a].forEach(x => { const y = x.replace(/(산맥|산|강)$/, ""); if (y.length >= 1 && y !== x) a.add(y); });
+    const a = new Set(forms(name)), me = norm(name);
+    forms(name).forEach(x => {
+      const y = strip(x);
+      if (y === x || y.length < 2 || y === "남한" || y === "북한") return;
+      if ([...ownersOf(y)].every(o => o === me)) a.add(y);
+    });
     return a;
   }
   function pos(id) {
@@ -72,7 +96,7 @@
       const el = document.createElement("button");
       el.type = "button"; el.className = "abc-mark blank-mark"; el.dataset.n = i;
       el.innerHTML = `<b>${i + 1}</b><span></span>`;
-      el.addEventListener("click", () => focusN(i, false));
+      el.addEventListener("click", ev => { ev.stopPropagation(); focusN(i, false); }); // 지도 클릭(퀴즈 채점 등)으로 이어지지 않게
       marks.push(new maplibregl.Marker({ element: el }).setLngLat(p).addTo(App.map));
     });
     card.classList.remove("hidden");
