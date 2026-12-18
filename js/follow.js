@@ -68,7 +68,7 @@
     let target = bearingOf(behind, ahead);
     let diff = ((target - S.bearing + 540) % 360) - 180;
     S.bearing = jump ? target : S.bearing + diff * 0.04;
-    App.map.jumpTo({ center: p, bearing: S.bearing, pitch: 62, zoom: 9.4 });
+    App.camTo({ center: p, bearing: S.bearing, pitch: 62, zoom: 9.4 }, "jump");
     drop.setLngLat(p);
   }
   function frame(t) {
@@ -140,11 +140,14 @@
     if (window.innerWidth <= 820) $("sidebar").classList.add("collapsed");
     drop.setLngLat(S.P.pts[0]).addTo(App.map);
     setTrail(0);
-    App.map.flyTo({ center: S.P.pts[0], zoom: 9.4, pitch: 62, bearing: bearingOf(S.P.pts[0], pointAt(S.P, 8)), duration: 2200, essential: true });
+    App.camTo({ center: S.P.pts[0], zoom: 9.4, pitch: 62, bearing: bearingOf(S.P.pts[0], pointAt(S.P, 8)), duration: 2200 });
     S.bearing = bearingOf(S.P.pts[0], pointAt(S.P, 8));
-    App.map.once("moveend", () => { if (S.f === f) arrive(0); });
+    // '동작 줄이기'를 켜면 날지 않고 바로 옮겨지므로, 그때는 moveend를 기다리지 않고 곧바로 첫 정류장에 도착한다
+    const flying = App.map.isMoving();
+    if (flying) App.map.once("moveend", () => { if (S.f === f) arrive(0); });
     App.highlight(f.hl);
     updateBar();
+    if (!flying) arrive(0);
   };
   App.endFollow = function () {
     if (!S.f) return;

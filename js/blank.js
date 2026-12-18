@@ -78,10 +78,8 @@
     card.classList.remove("hidden");
     $("blankCheck").textContent = "채점하기";
     if (window.innerWidth <= 820) $("sidebar").classList.add("collapsed");
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    const narrow = window.innerWidth <= 820;
-    App.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {
-      padding: narrow ? { top: window.innerHeight * 0.5, bottom: 40, left: 30, right: 30 } : { top: 60, bottom: 60, left: 60, right: 480 }, pitch: 15, bearing: 0, duration: 1200 });
+    // 번호가 모두 카드에 가리지 않는 곳에 들어오게(카드 크기는 App.fitCam이 직접 잰다)
+    App.fitCam(pts, { padding: window.innerWidth <= 820 ? 30 : 60, pitch: 15, bearing: 0, duration: 1200 });
     setTimeout(() => focusN(0, true), 50);
   }
   function focusN(i, noFly) {
@@ -89,7 +87,7 @@
     if (!li) return;
     marks.forEach((m, j) => m.getElement().classList.toggle("on", j === i));
     if (!checked) li.querySelector("input").focus();
-    if (!noFly) App.map.easeTo({ center: marks[i].getLngLat(), duration: 600 });
+    if (!noFly) App.camTo({ center: marks[i].getLngLat(), duration: 600 }, "ease");
   }
   function check() {
     if (checked) { start(cur); return; }
@@ -130,10 +128,11 @@
     if (!w) { alert("새 창이 막혀 있어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요."); return; }
     w.document.write("<p style='font:16px sans-serif;padding:20px'>학습지를 만드는 중…</p>");
     const map = App.map, set = SETS[cur];
-    const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+    const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), padding: Object.assign({}, map.getPadding()) };
     const pts = marks.map(m => m.getLngLat().toArray());
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     marks.forEach(m => (m.getElement().style.visibility = "hidden"));
+    map.jumpTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 } }); // 학습지 그림은 카드 여백 없이 지도 전체에 고르게
     map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 50, pitch: 0, bearing: 0, animate: false });
     map.once("idle", () => {
       map.once("render", () => {
