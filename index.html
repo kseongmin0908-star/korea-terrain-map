@@ -62,13 +62,13 @@
     </div>
   </div>
   <div class="search" role="search">
-    <input type="search" id="searchIn" placeholder="지명·용어 찾기 (예: 추풍령, 석호)" aria-label="지명이나 용어 찾기" autocomplete="off">
-    <div id="searchList" class="search-list hidden" role="listbox"></div>
+    <input type="search" id="searchIn" placeholder="지명·용어 찾기 (예: 추풍령, 석호)" aria-label="지명이나 용어 찾기" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchList">
+    <div id="searchList" class="search-list hidden" role="listbox" aria-label="검색 결과"></div>
   </div>
-  <nav class="modes" role="tablist">
-    <button class="mode-btn active" data-mode="explore" role="tab">탐색</button>
-    <button class="mode-btn" data-mode="tour" role="tab">주제 투어</button>
-    <button class="mode-btn" data-mode="quiz" role="tab">지도 퀴즈</button>
+  <nav class="modes" role="tablist" aria-label="공부 방법">
+    <button type="button" class="mode-btn active" data-mode="explore" role="tab" id="tab-explore" aria-selected="true" aria-controls="panel-explore">탐색</button>
+    <button type="button" class="mode-btn" data-mode="tour" role="tab" id="tab-tour" aria-selected="false" aria-controls="panel-tour" tabindex="-1">주제 투어</button>
+    <button type="button" class="mode-btn" data-mode="quiz" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz" tabindex="-1">지도 퀴즈</button>
   </nav>
   <div class="top-right">
     <button type="button" class="install-btn hidden" id="installBtn" title="이 기기에 앱으로 설치">📲 앱 설치</button>
@@ -78,7 +78,7 @@
 
 <main class="layout">
   <aside class="sidebar" id="sidebar">
-    <button class="sheet-handle" id="sheetHandle" aria-label="패널 펼치기/접기"></button>
+    <button type="button" class="sheet-handle" id="sheetHandle" aria-expanded="true" aria-controls="panel-explore panel-tour panel-quiz"><span class="sh-t">메뉴</span><span class="sh-sub"></span><span class="sh-arrow" aria-hidden="true"></span></button>
 
     <!-- 탐색 -->
     <section class="panel" id="panel-explore">
