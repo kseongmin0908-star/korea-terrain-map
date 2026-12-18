@@ -148,12 +148,18 @@
     <!-- 투어 -->
     <section class="panel hidden" id="panel-tour">
       <h2>주제를 고르세요</h2>
-      <p class="hint">지도가 스스로 움직이며 단계별로 설명합니다.</p>
-      <div id="tourList" class="tour-list"></div>
-
-      <h2>강 따라가기</h2>
-      <p class="hint">물방울이 되어 발원지에서 하구까지 물길을 따라 내려갑니다. 정류장마다 멈춰 설명합니다.</p>
-      <div id="followList" class="tour-list"></div>
+      <div class="seg tour-seg" id="tourSeg" role="group" aria-label="투어 종류 고르기">
+        <button type="button" class="active" data-tpane="tours" aria-pressed="true" aria-controls="tourPane">주제 투어 <small></small></button>
+        <button type="button" data-tpane="follow" aria-pressed="false" aria-controls="followPane">강 따라가기 <small></small></button>
+      </div>
+      <div id="tourPane">
+        <p class="hint">한 주제를 지도가 스스로 움직이며 단계별로 설명합니다.</p>
+        <div id="tourList" class="tour-list"></div>
+      </div>
+      <div id="followPane">
+        <p class="hint">물방울이 되어 발원지에서 하구까지 물길을 따라 내려갑니다. 정류장마다 멈춰 설명합니다.</p>
+        <div id="followList" class="tour-list"></div>
+      </div>
     </section>
 
     <!-- 퀴즈 -->
@@ -175,7 +181,7 @@
       <h2>오늘의 복습</h2>
       <p class="hint" id="dueInfo"></p>
       <button class="primary wide" id="dueStart">오늘의 복습 시작</button>
-      <p class="hint">맞힌 문제는 1일 → 3일 → 7일 → 14일 → 30일 뒤에 다시 나오고, 틀리면 다음 날 다시 나와요. 잊을 때쯤 다시 풀어야 오래 기억합니다.</p>
+      <p class="hint">맞힌 문제는 1일 → 3일 → 7일 → 14일 → 30일 뒤에, 틀린 문제는 다음 날 다시 나와요. 시각이 아니라 날짜로 세서, 밤 12시가 지나면 그날 복습할 문제가 열려요. 잊을 때쯤 다시 풀어야 오래 기억합니다.</p>
 
       <h2>오답 노트 <output id="wrongCount"></output></h2>
       <button class="primary wide" id="reviewStart">오답만 다시 풀기</button>
