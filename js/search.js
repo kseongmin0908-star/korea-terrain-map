@@ -7,7 +7,7 @@
   const norm = s => String(s).toLowerCase().replace(/[\s·()\-·,]/g, "");
   const items = Object.entries(App.index).map(([id, e]) => {
     const it = e.item;
-    const names = [it.name].concat(it.alias || []);
+    const names = [it.name].concat(it.alias || [], it.kw || []); // kw: 용어의 검색용 관련어
     return { id, type: e.type, name: it.name, keys: names.map(norm) };
   });
   const ORDER = ["term", "river", "peak", "range", "point", "site", "region", "sido", "basin", "baekdu", "mdl", "parallel", "station", "subbasin"];
@@ -65,7 +65,9 @@
 
   // 설명 카드 속 용어에 뜻풀이 연결 (카드마다 용어당 한 번)
   const TERMS = [];
-  (G.terms || []).forEach(t => [t.name].concat(t.alias || []).forEach(w => { if (w.length >= 2 && !/[ ]/.test(w) || w === t.name) TERMS.push([w, t.id]); }));
+  // 같은 뜻의 말(alias)만 잇는다. 검색용 관련어(kw)는 뜻이 달라 잇지 않는다. notIn 안에 든 경우(예: 충북 영동군)는 건너뛴다
+  (G.terms || []).forEach(t => [t.name].concat(t.alias || []).forEach(w => { if (w.length >= 2 && !/[ ]/.test(w) || w === t.name) TERMS.push([w, t.id, t.notIn || []]); }));
+  const inside = (text, i, w, notIn) => notIn.some(c => { for (let j = text.indexOf(c); j >= 0; j = text.indexOf(c, j + 1)) if (j <= i && i + w.length <= j + c.length) return true; return false; });
   TERMS.sort((a, b) => b[0].length - a[0].length);
   function linkTerms(root, selfId) {
     const used = new Set();
@@ -75,9 +77,10 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node => {
       let text = node.nodeValue, hit = null;
-      for (const [w, id] of TERMS) {
+      for (const [w, id, notIn] of TERMS) {
         if (id === selfId || used.has(id)) continue;
-        const i = text.indexOf(w);
+        let i = text.indexOf(w);
+        while (i >= 0 && notIn.length && inside(text, i, w, notIn)) i = text.indexOf(w, i + 1);
         if (i >= 0 && (!hit || i < hit.i)) hit = { i, w, id };
       }
       if (!hit) return;
@@ -90,6 +93,7 @@
       node.parentNode.insertBefore(a, after);
     });
   }
+  App.linkTerms = linkTerms; // 설명 페이지 생성기(tools/build-pages.js)도 같은 규칙으로 용어를 잇는다
   const show = App.showInfo;
   App.showInfo = function (id) {
     const r = show.apply(this, arguments);

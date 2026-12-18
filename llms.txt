@@ -1,0 +1,148 @@
+# 한반도 지형 학습 지도
+
+> 중·고등학생과 수능 한국지리 수험생을 위한 무료 3D 지형 학습 사이트. 강의 발원지·하구와 이름이 바뀌는 곳, 산맥과 산의 높이, 고개·강으로 나뉜 지역 이름, 시험에 나오는 지형을 3D 지도와 글로 설명한다. 강·산·고개·지형·영역 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 적고, 바뀔 수 있는 자료(하천일람 수치·행정 구역·국립공원·바다 경계·기후 평년값)에는 기준 시점도 적는다. 주제 투어 글에는 정확도 표시가 따로 없다. 내용 확인: 2026년 12월 16일.
+
+## 시작
+- [3D 지형 지도](https://kseongmin0908-star.github.io/korea-terrain-map/): 탐색·주제 투어·지도 퀴즈
+- [강·산·지형 설명 모아 보기](https://kseongmin0908-star.github.io/korea-terrain-map/learn/): 모든 설명 페이지 목록
+- [만든 이유와 자료 출처·정확도](https://kseongmin0908-star.github.io/korea-terrain-map/learn/about.html)
+
+## 한눈에 보기
+- [우리나라 강 지도와 길이](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/): 주요 강의 발원지·하구·길이 표
+- [우리나라 높은 산](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/): 주요 산 26곳 높이 순서
+- [우리나라 산맥 지도](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/): 1차 산맥·2차 산맥 종류와 위치
+- [주요 고개 높이와 위치](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/): 고개·발원지·합류점·저수지와 지역 이름의 기준
+- [시험에 나오는 지형 사례](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/): 하천·해안·화산·카르스트·산지 지형 사례 22곳의 위치
+- [우리나라의 영역](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/): 영해·접속 수역·배타적 경제 수역·영공과 영토의 4극
+- [지역 이름의 기준](https://kseongmin0908-star.github.io/korea-terrain-map/learn/regions.html): 관북·관서·관동·호서·호남·영남
+- [도 이름의 유래](https://kseongmin0908-star.github.io/korea-terrain-map/learn/sido.html)
+- [강의 유역과 분수계](https://kseongmin0908-star.github.io/korea-terrain-map/learn/basins.html)
+- [국립공원 24곳](https://kseongmin0908-star.github.io/korea-terrain-map/learn/parks.html)
+- [한국지리 지형 용어 사전](https://kseongmin0908-star.github.io/korea-terrain-map/learn/terms.html)
+
+## 주제 투어
+- [동고서저와 1·2차 산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t1.html): 한반도는 왜 동쪽이 높고 서쪽이 낮을까? 산맥이 생긴 방식에 따라 1차·2차 산맥으로 나눠 봅니다.
+- [강의 흐름과 이름이 바뀌는 곳](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t2.html): 물줄기는 어디서 시작해 어디서 이름이 바뀔까? 한강·낙동강·금강을 따라가 봅니다.
+- [고개와 강으로 나눈 지역 이름](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t3.html): 관북·관서·관동, 영동·영서, 영남, 호서·호남은 고개·관문·저수지·강을 기준으로 붙은 이름입니다(관북·관서·관동과 호서·호남은 기준에 여러 설이 있습니다).
+- [백두대간과 물을 가르는 산줄기](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t4.html): '산맥'과 '산줄기(백두대간)'는 무엇이 다를까? 물이 갈라지는 선, 분수계로 이해합니다.
+- [시험에 나오는 지형 한 바퀴](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t5.html): 하천·해안·화산·카르스트·산지 지형의 대표 사례를 직접 찾아가 봅니다.
+- [지형이 만든 기후](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t6.html): 산맥과 바다, 높이가 기온과 강수를 어떻게 바꾸는지 기상청 평년값으로 확인합니다.
+- [세 바다, 세 가지 해안](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t7.html): 동해안·서해안·남해안은 왜 모습이 다를까? 해안선 모양, 조차, 수심으로 비교합니다.
+- [우리나라는 어디까지인가: 땅·바다·하늘](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t8.html): 영토·영해·영공(주권이 미치는 영역)과 그 바깥에서 일부 권리만 갖는 접속 수역·배타적 경제 수역(EEZ)을 차례로 넓혀 가며 봅니다.
+
+## 강
+- [한강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/hangang.html): 발원지 검룡소 (강원 태백), 하구 경기 김포·파주 → 강화 앞바다, 유로연장 489.7km(2022년 하천일람)
+- [남한강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/namhan.html): 발원지 검룡소 (태백 금대봉 기슭), 끝 두물머리(북한강과 합류)
+- [북한강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/bukhan.html): 발원지 금강산 부근 (북한 강원도), 끝 두물머리(남한강과 합류), 유로연장 306.34km(2022년 하천일람)
+- [임진강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/imjin.html): 발원지 마식령산맥 남동쪽 (북한 강원도), 끝 파주 오두산 앞에서 한강과 합류, 유로연장 273.5km(2022년 하천일람)
+- [낙동강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/nakdong.html): 발원지 황지 (강원 태백 시내의 연못), 하구 부산 을숙도 앞, 유로연장 510.36km(2022년 하천일람)
+- [남강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/namgang.html): 발원지 남덕유산 부근, 끝 의령·함안 경계에서 낙동강과 합류, 유로연장 189.83km(2022년 하천일람)
+- [형산강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/hyeongsan.html): 유로연장 61.95km(2022년 하천일람)
+- [금강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/geumgang.html): 발원지 뜬봉샘 (전북 장수 신무산), 하구 군산·서천 (금강 하굿둑), 유로연장 397.79km(2021년 하천일람)
+- [만경강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/mangyeong.html): 유로연장 78.08km(2022년 하천일람)
+- [동진강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/dongjin.html): 유로연장 51.03km(2022년 하천일람)
+- [영산강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/yeongsan.html): 발원지 용소 (담양 가마골), 하구 목포 (영산강 하굿둑), 유로연장 129.5km(2022년 하천일람)
+- [섬진강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/seomjin.html): 발원지 데미샘 (전북 진안), 하구 광양만, 유로연장 222.14km(2022년 하천일람)
+- [압록강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/amnok.html): 발원지 백두산, 하구 신의주 앞 (황해)
+- [두만강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/duman.html): 발원지 백두산 동쪽, 하구 동해 (러시아와 접하는 곳)
+- [대동강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/daedong.html): 발원지 낭림산맥 (평안남도), 하구 남포 (서해 갑문)
+- [청천강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/cheongcheon.html): 발원지 낭림산맥 서쪽
+
+## 산맥과 산
+- [태백산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/taebaek.html): 1차 산맥
+- [함경산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/hamgyeong.html): 1차 산맥
+- [마천령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/macheollyeong.html): 1차 산맥
+- [낭림산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/nangnim.html): 1차 산맥
+- [강남산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/gangnam.html): 2차 산맥
+- [적유령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/jeogyuryeong.html): 2차 산맥
+- [묘향산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/myohyang.html): 2차 산맥
+- [언진산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/eonjin.html): 2차 산맥
+- [멸악산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/myeorak.html): 2차 산맥
+- [마식령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/masikryeong.html): 2차 산맥
+- [광주산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/gwangju.html): 2차 산맥
+- [차령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/charyeong.html): 2차 산맥
+- [소백산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/sobaek.html): 2차 산맥
+- [노령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/noryeong.html): 2차 산맥
+- [백두대간](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/baekdudaegan.html): 산경표의 산줄기
+- [백두산 2,744m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/baekdu.html): 높이는 문헌값(북한 자료 2,750m)
+- [관모봉 2,541m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/gwanmo.html): 높이는 문헌값
+- [낭림산 2,186m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/nangnimsan.html): 높이는 문헌값
+- [한라산 1,947m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/halla.html): 국토지리정보원 표고(반올림)
+- [지리산 1,915m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/jiri.html): 국토지리정보원 표고(반올림)
+- [묘향산 1,909m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/myohyangsan.html): 높이는 문헌값
+- [설악산 1,708m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/seorak.html): 국토지리정보원 표고(반올림)
+- [금강산 1,638m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/geumgangsan.html): 높이는 문헌값
+- [덕유산 1,614m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/deogyu.html): 국토지리정보원 표고(반올림)
+- [계방산 1,577m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/gyebang.html): 국토지리정보원 표고(반올림)
+- [함백산 1,573m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/hambaek.html): 국토지리정보원 표고(반올림)
+- [태백산 1,567m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/taebaeksan.html): 국토지리정보원 표고(반올림)
+- [오대산 1,563m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/odae.html): 국토지리정보원 표고(반올림)
+- [가리왕산 1,561m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/gariwang.html): 국토지리정보원 표고(반올림)
+- [소백산 1,439m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/sobaeksan.html): 국토지리정보원 표고(반올림)
+- [가야산 1,430m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/gaya.html): 국토지리정보원 표고(반올림)
+- [치악산 1,288m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/chiak.html): 국토지리정보원 표고(반올림)
+- [가지산 1,241m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/gaji.html): 국토지리정보원 표고(반올림)
+- [팔공산 1,192m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/palgong.html): 국토지리정보원 표고(반올림)
+- [무등산 1,187m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/mudeung.html): 국토지리정보원 표고(반올림)
+- [월악산 1,097m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/worak.html): 국토지리정보원 표고(반올림)
+- [속리산 1,058m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/songni.html): 국토지리정보원 표고(반올림)
+- [성인봉 987m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/seongin.html): 국토지리정보원 표고(반올림)
+- [계룡산 845m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/gyeryong.html): 국토지리정보원 표고(반올림)
+- [북한산 836m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/bukhansan.html): 높이는 흔히 쓰는 값(문헌값, 자료에 따라 다름)
+- [내장산 763m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/naejang.html): 국토지리정보원 표고(반올림)
+
+## 고개·발원지·지형 사례
+- [철령](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/cheollyeong.html): 고개 685m(문헌값)
+- [대관령](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/daegwallyeong.html): 고개 832m(문헌값)
+- [죽령](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/jukryeong.html): 고개 689m(문헌값)
+- [조령(문경새재)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/joryeong.html): 고개 642m(문헌값)
+- [추풍령](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/chupungnyeong.html): 고개 221m(문헌값)
+- [육십령](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/yuksimnyeong.html): 고개 734m(문헌값)
+- [검룡소](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/geomryongso.html): 발원지
+- [황지](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/hwangji.html): 발원지
+- [뜬봉샘](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/tteunbong.html): 발원지
+- [두물머리](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/dumulmeori.html): 합류점
+- [아우라지](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/auraji.html): 합류점
+- [영월 합수머리](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/yeongwol.html): 합류점
+- [의림지](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/uirimji.html): 저수지
+- [벽골제](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/byeokgolje.html): 저수지
+- [한반도 지형](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/hanbando.html): 감입 곡류 · 강원 영월 (서강)
+- [우포늪](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/upo.html): 배후 습지 · 경남 창녕 (낙동강 지류)
+- [낙동강 삼각주 (을숙도)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/delta.html): 삼각주 · 부산 (낙동강 하구)
+- [경포호](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/gyeongpo.html): 석호 · 강원 강릉
+- [화진포](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/hwajinpo.html): 석호 · 강원 고성
+- [신두리 해안사구](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/sinduri.html): 해안 사구 · 충남 태안
+- [순천만](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/suncheon.html): 갯벌·염습지 · 순천 (전남광주통합특별시)
+- [채석강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/chaeseok.html): 해식애·파식대 · 전북 부안 변산반도
+- [철원 용암대지 · 한탄강](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/cheorwon.html): 용암대지 · 강원 철원 (고석정)
+- [성산 일출봉](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/seongsan.html): 응회구 · 육계도 · 제주 서귀포
+- [만장굴](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/manjang.html): 용암동굴 · 제주 제주시
+- [다랑쉬오름](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/darangshi.html): 기생 화산(오름) · 제주 구좌
+- [대포 주상절리](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/daepo.html): 주상절리 · 제주 서귀포 중문
+- [산방산](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/sanbang.html): 종상 화산 · 제주 서귀포 안덕
+- [나리분지](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/nari.html): 칼데라 분지 · 경북 울릉
+- [독도](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/dokdo.html): 화산섬 · 경북 울릉
+- [고수동굴](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/gosu.html): 석회동굴 · 충북 단양
+- [도담삼봉](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/dodam.html): 석회암 봉우리 · 충북 단양 (남한강)
+- [양구 해안분지 (펀치볼)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/punchbowl.html): 침식 분지 · 강원 양구
+- [안반데기](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/anbandegi.html): 고위 평탄면 · 강원 강릉 (대관령 일대)
+- [정동진 해안 단구](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/jeongdongjin.html): 해안 단구 · 강원 강릉
+- [강화 갯벌](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/ganghwa.html): 갯벌 · 인천 강화
+
+## 우리 영역
+- [내수](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/inner.html)
+- [영해 (12해리)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/ts12.html)
+- [접속 수역 (24해리)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/cz24.html)
+- [배타적 경제 수역 (EEZ)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/eez.html)
+- [독도 영해 (12해리)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/dokdo12.html)
+- [한·일 대륙붕 공동 개발 구역](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/joint.html)
+- [영공](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/air.html)
+- [직선 기선 (법령 기점 23개)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/baseline.html)
+- [대한 해협의 영해 (3해리)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/strait.html)
+- [독도 (극동)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/end-east.html)
+- [비단섬 (극서)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/end-west.html)
+- [마라도 (극남)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/end-south.html)
+- [풍서리 (극북)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/end-north.html)
+- [이어도 (해양 과학 기지)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/ieodo.html)
+- [38선](https://kseongmin0908-star.github.io/korea-terrain-map/learn/border/p38.html)
+- [휴전선](https://kseongmin0908-star.github.io/korea-terrain-map/learn/border/mdl.html)

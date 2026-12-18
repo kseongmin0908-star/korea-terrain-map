@@ -66,9 +66,34 @@
     return [it.id];
   }
 
-  App.showInfo = function (id, fly) {
+  // 설명 페이지(learn/) 주소. 관측소처럼 따로 페이지가 없는 것은 null
+  const LEARN_EX = { "ex-east": "end-east", "ex-west": "end-west", "ex-south": "end-south", "ex-north": "end-north", "ex-ieodo": "ieodo" };
+  App.learnPath = function (id) {
     const e = App.index[id];
-    if (!e) return;
+    if (!e) return null;
+    const t = e.type, it = e.item;
+    switch (t) {
+      case "river": case "peak": case "point": return `learn/${t}/${id}.html`;
+      case "range": case "baekdu": return `learn/range/${id}.html`;
+      case "site": return `learn/landform/${id.replace(/^s-/, "")}.html`;
+      case "zone": return `learn/territory/${id.replace(/^sea-/, "")}.html`;
+      case "extreme": return `learn/territory/${LEARN_EX[id] || id}.html`;
+      case "parallel": return "learn/border/p38.html";
+      case "mdl": return "learn/border/mdl.html";
+      case "region": return `learn/regions.html#${id}`;
+      case "sido": return `learn/sido.html#${id}`;
+      case "basin": return `learn/basins.html#${id}`;
+      case "subbasin": return it.parent ? `learn/basins.html#${it.parent}` : null;
+      case "park": return `learn/parks.html#${id}`;
+      case "term": return `learn/terms.html#${id}`;
+    }
+    return null;
+  };
+
+  // 설명 카드의 HTML만 만든다(지도는 건드리지 않음). 설명 페이지 생성기(tools/build-pages.js)도 이 함수를 쓴다.
+  App.cardHTML = function (id) {
+    const e = App.index[id];
+    if (!e) return "";
     const { type, item: it } = e;
     let h = "";
     if (type === "peak") {
@@ -151,7 +176,7 @@
       h += `<div class="kind">${it.id === "ex-ieodo" ? "바다 속 암초" : "우리 영토의 끝"}</div><h3>${esc(it.name)}<small>${esc(it.key)}</small></h3>`;
       h += `<dl class="facts"><dt>위치</dt><dd>${esc(it.place)}</dd></dl><p>${esc(it.desc)}</p>`;
       if (it.id !== "ex-ieodo") h += `<p>우리나라 영토는 대략 <b>북위 33°~43°, 동경 124°~132°</b> 사이에 있습니다. 남북으로 약 10°, 동서로 약 8° 펼쳐져 있어 남북 사이의 기온 차이가 큽니다.</p>`;
-      h += `<p class="src-note">좌표: 국토교통부(국토지리정보원) 자료. 지도의 점 위치는 대략입니다.</p>`;
+      h += `<p class="src-note">${it.id === "ex-ieodo" ? "위치: 국토교통부 이어도 해양과학기지 자료." : "좌표: 국토교통부(국토지리정보원) 자료."} 지도의 점 위치는 대략입니다.</p>`;
       h += examBox(it.id === "ex-ieodo" ? ["이어도는 섬이 아닌 수중 암초 → 영토·영해가 될 수 없다", "이어도 해양 과학 기지(2003): 기상·해양 관측", "2013년 방공 식별 구역(KADIZ)을 이어도 상공까지 넓힘"] : ["4극: 극동 독도, 극서 비단섬(마안도), 극남 마라도, 극북 풍서리(유원진)", "위도 차 약 10° → 남북의 기후 차이", "경도 차 약 8° → 동서 일출·일몰 시각 차이 약 30분"]);
       const rel = (it.see || []).filter(id => App.index[id]);
       if (rel.length) h += `<div class="kind" style="margin-top:10px">함께 보기</div><div class="related">${rel.map(chip).join("")}</div>`;
@@ -173,7 +198,7 @@
       h += `<p>${esc(d.basis)}</p>`;
       h += `<p>지금의 시·도 경계도 상당 부분 옛 도의 경계를 이어받았고, 옛 도의 경계는 산줄기·고개·강을 따라 그어진 곳이 많습니다. 경계선을 따라가며 어떤 산줄기나 강과 겹치는지 찾아보세요.</p>`;
       h += `<p class="src-note">경계: ${esc(G.sidoSource.name)}. 이름과 경계는 자료 기준이며, 화면용으로 조금 단순화했습니다.</p>`;
-      h += examBox(["도 이름 = 그 도의 큰 고을 두 곳의 첫 글자: 충청(충주+청주), 전라(전주+나주), 경상(경주+상주), 강원(강릉+원주), 황해(황주+해주), 평안(평양+안주), 함경(함흥+경성)", "전통 지역 이름은 고개·저수지·강 기준: 영남(조령 남쪽), 호남(벽골제 남쪽), 호서(의림지 서쪽), 관동(철령관 동쪽), 관서(철령관 서쪽), 관북(철령관 북쪽)"]);
+      h += examBox(["도 이름 = 그 도의 큰 고을 두 곳의 첫 글자: 충청(충주+청주), 전라(전주+나주), 경상(경주+상주), 강원(강릉+원주), 황해(황주+해주), 평안(평양+안주), 함경(함흥+경성)", "전통 지역 이름은 고개·저수지·강 기준(여러 설이 있는 이름도 있음): 영남(조령·죽령의 남쪽), 호남(금강=호강 또는 벽골제의 남쪽), 호서(의림지 또는 호강의 서쪽), 관동·관서·관북(교과서 풀이: 철령관의 동·서·북쪽)"]);
       h += `<div class="kind" style="margin-top:10px">함께 보기</div><div class="related">${[d.region].concat(same.map(x => x.id)).map(chip).join("")}</div>`;
     } else if (type === "parallel") {
       h += `<div class="kind">경계선 · 위선</div><h3>38선<small>북위 38°</small></h3>`;
@@ -198,7 +223,14 @@
     h += accBox(type, it);
     const rel = related(type, it).filter((v, i, a) => a.indexOf(v) === i && v !== it.id);
     if (rel.length) h += `<div class="kind" style="margin-top:10px">${type === "site" ? "같은 종류의 지형" : "함께 보기"}</div><div class="related">${rel.map(chip).join("")}</div>`;
-    body.innerHTML = h;
+    return h;
+  };
+
+  App.showInfo = function (id, fly) {
+    const e = App.index[id];
+    if (!e) return;
+    const { type, item: it } = e;
+    body.innerHTML = App.cardHTML(id);
     card.classList.remove("hidden");
     if (App.progress) App.progress.seen(id);
     card.scrollTop = 0;

@@ -8,10 +8,10 @@
   ov.innerHTML = `<div class="src-box" role="dialog" aria-modal="true" aria-labelledby="srcTitle">
     <button type="button" class="src-x" aria-label="닫기">×</button>
     <h2 id="srcTitle">자료 출처 · 정확도 · 기준 시점</h2>
-    <p>이 사이트는 <b>정확도</b>를 가장 중요하게 여깁니다. 모든 설명 카드 아래에 그 자료가 얼마나 정확한지, 언제 기준인지 적어 두었습니다. 자료는 <b>${esc(G.checkedAt)}</b>에 마지막으로 점검했습니다.</p>
+    <p>이 사이트는 <b>정확도</b>를 가장 중요하게 여깁니다. 모든 설명 카드 아래에 그 자료가 얼마나 정확한지 적어 두었고, 바뀔 수 있는 자료에는 언제 기준인지도 적었습니다. 자료는 <b>${esc(G.checkedAt)}</b>에 마지막으로 점검했습니다.</p>
     <div class="src-levels">${Object.entries(G.accLevels).map(([k, v]) => `<div><span class="acc-badge acc-${k}">${esc(v.name)}</span> ${esc(v.desc)}</div>`).join("")}</div>
     <div class="src-scroll"><table class="src-table"><thead><tr><th>자료</th><th>출처</th><th>정확도</th><th>얼마나 자주 바뀌나</th><th>참고</th></tr></thead><tbody>
-    ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td><span class="acc-badge acc-${CLS[r[2]] || "approx"}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
+    ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${G.datasetUrl && G.datasetUrl(r) ? `<a href="${esc(G.datasetUrl(r))}" target="_blank" rel="noopener">${esc(r[1])}</a>` : esc(r[1])}</td><td><span class="acc-badge acc-${CLS[r[2]] || "approx"}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
     </tbody></table></div>
     <p class="src-foot">잘 바뀌는 자료(행정 구역·국립공원·바다 경계·기후 평년값)는 바뀌면 고칩니다. 산·강의 모양처럼 거의 바뀌지 않는 자료는 기준 시점을 따로 적지 않았습니다. 틀린 곳을 발견하면 알려 주세요.</p>
   </div>`;

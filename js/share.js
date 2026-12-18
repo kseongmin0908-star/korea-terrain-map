@@ -70,11 +70,29 @@
   };
 
   // 이미 열린 탭에 공유 링크를 붙여 넣으면 #만 바뀌므로 새로 연다
-  window.addEventListener("hashchange", () => { if (/(^|[#&])v=/.test(location.hash)) location.reload(); });
+  window.addEventListener("hashchange", () => { if (/(^|[#&])(v|s|tour)=/.test(location.hash)) location.reload(); });
 
   // 주소에 장면이 담겨 있으면 그대로 연다
   const hp = new URLSearchParams(location.hash.slice(1));
-  App.sharedScene = hp.has("v");
+  // 설명 페이지(learn/)에서 오는 짧은 주소: #s=<항목> 그 설명 카드 열기, #tour=<투어>&step=<n> 투어 n단계부터
+  const tours = (window.GEO && window.GEO.tours) || [];
+  const qs = hp.get("s"), qt = tours.find(t => t.id === hp.get("tour"));
+  const quick = !hp.has("v") && (qt || (qs && App.index[qs]));
+  App.sharedScene = hp.has("v") || !!quick; // 처음 온 사람 안내 창이 장면을 가리지 않게
+  if (quick) {
+    const go = () => {
+      if (qt) {
+        const n = Math.max(1, parseInt(hp.get("step"), 10) || 1);
+        App.setMode("tour"); App.startTour(qt.id, Math.min(n, qt.steps.length) - 1);
+      } else {
+        App.setMode("explore"); App.showInfo(qs, true);
+      }
+      history.replaceState(null, "", location.pathname + location.search);
+      say("처음이라면 오른쪽 위 <b>?</b> 버튼으로 사용 안내를 볼 수 있어요.", 4500);
+    };
+    App.ready ? go() : document.addEventListener("app:ready", go, { once: true });
+    return;
+  }
   if (!App.sharedScene) return;
   function apply() {
     const v = hp.get("v").split(",").map(Number);

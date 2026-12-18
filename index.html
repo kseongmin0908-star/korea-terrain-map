@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한반도 지형 학습 지도</title>
 <meta name="description" content="3D 지형 지도로 강의 흐름, 산맥과 산의 높이, 고개와 강으로 나뉜 지역 이름을 익혀요. 주제 투어, 지도 퀴즈, 수능형 A~E 문항까지. 중·고등 한국지리와 수능 대비, 로그인 없이 무료.">
+<meta name="robots" content="max-image-preview:large">
 <meta name="theme-color" content="#1d2830">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -30,9 +31,26 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261216z2">
+<link rel="stylesheet" href="css/style.css?v=20261217a">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://kseongmin0908-star.github.io/korea-terrain-map/#website","url":"https://kseongmin0908-star.github.io/korea-terrain-map/","name":"한반도 지형 학습 지도","inLanguage":"ko-KR"},
+{"@type":["WebPage","LearningResource"],"@id":"https://kseongmin0908-star.github.io/korea-terrain-map/#page","url":"https://kseongmin0908-star.github.io/korea-terrain-map/","name":"한반도 지형 학습 지도","description":"3D 지형 지도로 강의 흐름, 산맥과 산의 높이, 고개와 강으로 나뉜 지역 이름을 익혀요. 주제 투어, 지도 퀴즈, 수능형 A~E 문항까지. 중·고등 한국지리와 수능 대비, 로그인 없이 무료.","inLanguage":"ko-KR","isPartOf":{"@id":"https://kseongmin0908-star.github.io/korea-terrain-map/#website"},"image":"https://kseongmin0908-star.github.io/korea-terrain-map/img/og.jpg","isAccessibleForFree":true,"educationalLevel":"중학교·고등학교 한국지리","audience":{"@type":"EducationalAudience","educationalRole":"student"},"learningResourceType":["3D 지도","퀴즈"],"teaches":["강의 발원지·하구와 이름이 바뀌는 곳","산맥과 주요 산의 높이","고개·강으로 나뉜 전통 지역 이름","우리나라의 영해와 배타적 경제 수역"],
+"hasPart":[
+{"@type":"WebPage","name":"강·산·지형 설명 모아 보기","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/"},
+{"@type":"WebPage","name":"우리나라 강 길이 순서와 지도","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/"},
+{"@type":"WebPage","name":"우리나라 높은 산 높이 순서","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/"},
+{"@type":"WebPage","name":"우리나라 산맥 지도","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/"},
+{"@type":"WebPage","name":"우리나라 주요 고개 높이와 위치","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/"},
+{"@type":"WebPage","name":"지역 이름의 기준","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/regions.html"},
+{"@type":"WebPage","name":"시험에 나오는 지형 사례","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/"},
+{"@type":"WebPage","name":"우리나라의 영역","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/"},
+{"@type":"WebPage","name":"한국지리 지형 용어 사전","url":"https://kseongmin0908-star.github.io/korea-terrain-map/learn/terms.html"}]}
+]}
+</script>
 </head>
 <body>
+<noscript><p class="noscript">이 3D 지도는 자바스크립트가 켜져 있어야 보입니다. 같은 내용을 글로 읽으려면 <a href="learn/">강·산·지형 설명 모아 보기</a>를 여세요.</p></noscript>
 <header class="topbar">
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">▲</span>
@@ -110,6 +128,20 @@
 
       <h2>목록에서 찾기</h2>
       <div id="featureList" class="feature-list"></div>
+
+      <h2>글로 읽는 설명</h2>
+      <p class="hint">지도 속 설명을 표와 글로 정리한 페이지입니다. 인쇄해 볼 수도 있어요.</p>
+      <nav class="learn-links" aria-label="글로 읽는 설명">
+        <a class="chip" href="learn/river/">강 길이·발원지</a>
+        <a class="chip" href="learn/peak/">높은 산 순서</a>
+        <a class="chip" href="learn/range/">산맥 지도</a>
+        <a class="chip" href="learn/point/">고개·발원지</a>
+        <a class="chip" href="learn/regions.html">지역 이름의 기준</a>
+        <a class="chip" href="learn/landform/">지형 사례</a>
+        <a class="chip" href="learn/territory/">영해·EEZ·4극</a>
+        <a class="chip" href="learn/terms.html">용어 사전</a>
+        <a class="chip" href="learn/">전체 보기</a>
+      </nav>
     </section>
 
     <!-- 투어 -->
@@ -236,39 +268,39 @@
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261216z2"></script>
-<script src="js/data/ranges.js?v=20261216z2"></script>
-<script src="js/data/rivers.js?v=20261216z2"></script>
-<script src="js/data/points.js?v=20261216z2"></script>
-<script src="js/data/regions.js?v=20261216z2"></script>
-<script src="js/data/sites.js?v=20261216z2"></script>
-<script src="js/data/basins.js?v=20261216z2"></script>
-<script src="js/data/sido.js?v=20261216z2"></script>
-<script src="js/data/parks.js?v=20261216z2"></script>
-<script src="js/data/seas.js?v=20261216z2"></script>
-<script src="js/data/accuracy.js?v=20261216z2"></script>
-<script src="js/data/borders.js?v=20261216z2"></script>
-<script src="js/data/terms.js?v=20261216z2"></script>
-<script src="js/data/official.js?v=20261216z2"></script>
-<script src="js/data/climate.js?v=20261216z2"></script>
-<script src="js/data/tours.js?v=20261216z2"></script>
-<script src="js/data/quiz.js?v=20261216z2"></script>
-<script src="js/data/follow.js?v=20261216z2"></script>
-<script src="js/map.js?v=20261216z2"></script>
-<script src="js/explore.js?v=20261216z2"></script>
-<script src="js/tour.js?v=20261216z2"></script>
-<script src="js/quiz.js?v=20261216z2"></script>
-<script src="js/profile.js?v=20261216z2"></script>
-<script src="js/follow.js?v=20261216z2"></script>
-<script src="js/progress.js?v=20261216z2"></script>
-<script src="js/view.js?v=20261216z2"></script>
-<script src="js/climate.js?v=20261216z2"></script>
-<script src="js/app.js?v=20261216z2"></script>
-<script src="js/share.js?v=20261216z2"></script>
-<script src="js/search.js?v=20261216z2"></script>
-<script src="js/blank.js?v=20261216z2"></script>
-<script src="js/pwa.js?v=20261216z2"></script>
-<script src="js/sources.js?v=20261216z2"></script>
-<script src="js/sfx.js?v=20261216z2"></script>
+<script src="js/data/peaks.js?v=20261217a"></script>
+<script src="js/data/ranges.js?v=20261217a"></script>
+<script src="js/data/rivers.js?v=20261217a"></script>
+<script src="js/data/points.js?v=20261217a"></script>
+<script src="js/data/regions.js?v=20261217a"></script>
+<script src="js/data/sites.js?v=20261217a"></script>
+<script src="js/data/basins.js?v=20261217a"></script>
+<script src="js/data/sido.js?v=20261217a"></script>
+<script src="js/data/parks.js?v=20261217a"></script>
+<script src="js/data/seas.js?v=20261217a"></script>
+<script src="js/data/accuracy.js?v=20261217a"></script>
+<script src="js/data/borders.js?v=20261217a"></script>
+<script src="js/data/terms.js?v=20261217a"></script>
+<script src="js/data/official.js?v=20261217a"></script>
+<script src="js/data/climate.js?v=20261217a"></script>
+<script src="js/data/tours.js?v=20261217a"></script>
+<script src="js/data/quiz.js?v=20261217a"></script>
+<script src="js/data/follow.js?v=20261217a"></script>
+<script src="js/map.js?v=20261217a"></script>
+<script src="js/explore.js?v=20261217a"></script>
+<script src="js/tour.js?v=20261217a"></script>
+<script src="js/quiz.js?v=20261217a"></script>
+<script src="js/profile.js?v=20261217a"></script>
+<script src="js/follow.js?v=20261217a"></script>
+<script src="js/progress.js?v=20261217a"></script>
+<script src="js/view.js?v=20261217a"></script>
+<script src="js/climate.js?v=20261217a"></script>
+<script src="js/app.js?v=20261217a"></script>
+<script src="js/share.js?v=20261217a"></script>
+<script src="js/search.js?v=20261217a"></script>
+<script src="js/blank.js?v=20261217a"></script>
+<script src="js/pwa.js?v=20261217a"></script>
+<script src="js/sources.js?v=20261217a"></script>
+<script src="js/sfx.js?v=20261217a"></script>
 </body>
 </html>
