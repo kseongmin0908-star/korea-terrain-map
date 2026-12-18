@@ -343,7 +343,8 @@
       return new maplibregl.Map({
         container: "map", style,
         center: HOME.center, zoom: HOME.zoom, pitch: HOME.pitch, bearing: HOME.bearing, maxPitch: 80,
-        maxBounds: [[118, 30], [138, 45.5]],
+        // 지도를 옮길 수 있는 범위. 폰에서 위쪽 카드가 화면의 절반 가까이 덮을 때도 압록강·두만강까지 카드 아래로 내려 보일 수 있게 북쪽·남쪽을 넉넉히 둔다
+        maxBounds: [[112, 24], [146, 54]],
         attributionControl: { compact: true }
       });
     } catch (err) {
@@ -681,7 +682,7 @@
   // 폰(폭 820px 이하)은 위쪽 카드 → 위 여백(+ 아래 메뉴 시트), 넓은 화면은 오른쪽 카드 → 오른쪽 여백,
   // 단면도처럼 가로로 넓은 띠 카드 → 아래 여백. 떠 있는 카드가 없으면 0.
   const CARD_IDS = ["infoCard", "tourCard", "followCard", "quizCard", "blankCard", "profileCard"];
-  const GAP = 12, SHEET_PEEK = 34;
+  const GAP = 12, SHEET_PEEK = 45; // 접힌 아래 메뉴 띠: 위 테두리 1px + 손잡이 44px (css .sidebar.collapsed)
   const isNarrow = () => window.innerWidth <= 820;
   const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const toLL = p => {

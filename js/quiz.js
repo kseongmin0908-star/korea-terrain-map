@@ -251,31 +251,13 @@
     if (src) src.setData({ type: "FeatureCollection", features: [] });
     document.querySelectorAll(".lbl-keep").forEach(el => el.classList.remove("lbl-keep"));
   }
-  // 카드에 가리지 않는 쪽으로 여백을 둔다. 지도에 이미 여백(setPadding)이 있으면 그만큼 뺀다
-  function camPad() {
-    const map = App.map, box = map.getContainer().getBoundingClientRect(), r = card.getBoundingClientRect();
-    const pad = { top: 60, bottom: 50, left: 50, right: 50 };
-    if (r.width && r.height) {
-      if (window.innerWidth <= 820) pad.top = Math.max(pad.top, r.bottom - box.top + 20);
-      else pad.right = Math.max(pad.right, box.right - r.left + 20);
-    }
-    const mp = (map.getPadding && map.getPadding()) || {};
-    ["top", "bottom", "left", "right"].forEach(k => (pad[k] = Math.max(0, pad[k] - (mp[k] || 0))));
-    // 남는 칸이 120px보다 좁아지면 여백을 줄인다
-    const fit = (a, b, size) => {
-      const free = Math.max(0, size - 120);
-      if (pad[a] + pad[b] > free) { const s = free / (pad[a] + pad[b]); pad[a] *= s; pad[b] *= s; }
-    };
-    fit("top", "bottom", box.height - (mp.top || 0) - (mp.bottom || 0));
-    fit("left", "right", box.width - (mp.left || 0) - (mp.right || 0));
-    return pad;
-  }
-  // 두 곳이 함께 보이게 맞추되 너무 당기지 않는다 (줌 7 안팎)
+  // 두 곳이 함께 보이게 맞추되 너무 당기지 않는다 (줌 7 안팎).
+  // 카드·아래 메뉴가 가리는 만큼의 여백은 App.fitCam이 직접 재고, 해설이 붙어 카드가 커져도 이 지점들이 계속 보이게 지켜 준다
+  // (지도를 바로 움직이면 카드 크기가 바뀔 때 문제 시작 때의 넓은 화면으로 되돌아갔다)
   function frame(pts) {
     pts = pts.filter(p => p && isFinite(p[0]) && isFinite(p[1]));
     if (!pts.length) return;
-    const b = pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]));
-    App.map.fitBounds(b, { padding: camPad(), maxZoom: 7, pitch: 30, bearing: 0, duration: 1400 });
+    App.fitCam(pts, { padding: window.innerWidth <= 820 ? 30 : { top: 60, bottom: 50, left: 50, right: 50 }, maxZoom: 7, pitch: 30, bearing: 0, duration: 1400 });
   }
   function markAnswer(id, ex) {
     const e = App.index[id], pts = App.coordsOf(id).slice();
