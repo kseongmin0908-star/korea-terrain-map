@@ -346,6 +346,12 @@
   // 직선 기선·대한 해협을 함께 그리는 바다 그림(독도 영해·공동 개발 구역은 그림 범위 밖이라 뺀다)
   const zoneCtx = it => !["dokdo12", "joint", "baseline", "strait"].includes(it.z);
   const seaPolys = z => (SEAS ? SEAS.features.filter(f => z.includes(f.properties.z)) : []).flatMap(f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates);
+  // 영공 그림의 바다(내수·영해·독도 영해): 3D 지도의 하늘 기둥과 같은 범위. 대한 해협은 빗금 친 바다를 뺀 영해(빨간 선까지)를 쓴다
+  const airPolys = () => {
+    const ts = seaPolys(["ts12"]), cut = G.cutStraitBand ? G.cutStraitBand(ts) : null;
+    if (!cut) warn("영공 그림에서 대한 해협의 빗금 친 바다를 빼지 못함(seas.json 또는 GEO.straitLimit·straitHatch 가 바뀜)");
+    return (cut || ts).concat(seaPolys(["inner", "dokdo12"]));
+  };
   // Marine Regions 의 EEZ 그림은 독도 둘레(독도 영해 그림과 같은 범위)를 구멍으로 비워 두었다. 다른 섬 둘레처럼 채워 그린다
   const fillDokdo = poly => poly.filter((r, i) => i === 0 || !r.every(q => Math.hypot(q[0] - 131.87, q[1] - 37.24) < 0.3));
   function shapesFor(type, it) {
@@ -385,10 +391,12 @@
         S.push({ k: "line", c: G.straitLimit, color: "#c0392b", w: 2.6 });
       } else {
         // 영해 그림(Marine Regions)에는 독도 둘레가 빠져 있다(따로 '독도 영해' 그림). 영해 페이지에서는 함께 칠한다
-        const zs = it.z === "air" ? ["ts12", "inner", "dokdo12"] : it.z === "ts12" ? ["ts12", "dokdo12"] : [it.z];
+        const zs = it.z === "ts12" ? ["ts12", "dokdo12"] : [it.z];
         // 영공은 영토 위 하늘도 포함한다: 휴전선 남쪽의 시·도(땅)도 같은 색으로 칠한다
         if (it.z === "air") (G.sido || []).forEach(s => s.mp.forEach(poly => S.push({ k: "poly", c: poly, color: col, fo: 0.26, w: 0.4, ctx: true })));
-        seaPolys(zs).map(p => it.z === "eez" ? fillDokdo(p) : p).forEach(poly => S.push({ k: "poly", c: poly, color: col, fo: it.z === "eez" ? 0.14 : 0.26, w: 1.6, dash: it.z === "eez" || it.z === "joint" ? "5 3" : null }));
+        // 영공의 바다는 내수·영해·독도 영해이고, 대한 해협은 빨간 선(3해리)까지만 칠한다(airPolys, 3D 지도의 하늘 기둥과 같은 범위)
+        const polys = it.z === "air" ? airPolys() : seaPolys(zs);
+        polys.map(p => it.z === "eez" ? fillDokdo(p) : p).forEach(poly => S.push({ k: "poly", c: poly, color: col, fo: it.z === "eez" ? 0.14 : 0.26, w: 1.6, dash: it.z === "eez" || it.z === "joint" ? "5 3" : null }));
         // 설명이 가리키는 직선 기선(검은 선·점)과 대한 해협의 영해 한계(빨간 선·빗금)를 함께 그린다(독도 영해 그림은 범위 밖이라 뺀다)
         if (zoneCtx(it)) {
           if (G.straitHatch) S.push({ k: "poly", c: [G.straitHatch], color: "#c0392b", fo: 0.1, w: 0.6, hatch: true, ctx: true });
@@ -430,7 +438,7 @@
     let airDone = false;
     root.querySelectorAll("p").forEach(p => {
       if (p.textContent.startsWith("지도의 하늘 기둥은 휴전선 남쪽의 영토(시·도)와 내수·영해 그림 위에 세웠습니다.")) {
-        p.textContent = "그림에는 휴전선 남쪽의 영토(시·도)와 내수·영해를 칠했습니다(빗금 친 대한 해협 바다는 칠해져 있어도 영공이 아닙니다). 3D 지도의 하늘 기둥도 같은 범위에 서 있으며, 기둥 높이는 보기 쉽게 정한 것으로 실제 영공의 높이를 뜻하지 않습니다.";
+        p.textContent = "그림에는 휴전선 남쪽의 영토(시·도)와 내수·영해를 칠했습니다. 다만 대한 해협은 영해가 3해리뿐이라 빨간 선(3해리)까지만 칠했고, 빨간 선 바깥의 빗금 친 바다는 영해가 아니므로 영공도 아닙니다. 3D 지도의 하늘 기둥도 같은 범위에 서 있으며, 기둥 높이는 보기 쉽게 정한 것으로 실제 영공의 높이를 뜻하지 않습니다.";
         airDone = true;
       }
     });
@@ -676,7 +684,7 @@ ${o.body}
     const wide = type === "zone" || id === "ex-ieodo"; // 바다 영역·이어도는 넓은 바탕 그림에 그린다
     const ZONE_NOTE = " 검은 선과 점은 직선 기선과 기점이고, 빨간 선은 대한 해협의 영해 한계(3해리)입니다. 그 바깥의 빗금은 12해리였다면 영해였을 곳으로, 실제로는 영해가 아니며 접속 수역(배타적 경제 수역의 일부)입니다.";
     const caption = type !== "zone" ? `${plain(it.name)}의 위치.`
-      : it.z === "air" ? "영공(영토와 영해 위 하늘)의 위치. 휴전선 남쪽의 영토(시·도)와 내수·영해를 칠했습니다. 검은 선은 직선 기선이고, 대한 해협의 빨간 선 바깥(빗금)은 영해가 아니므로 영공도 아닙니다."
+      : it.z === "air" ? "영공(영토와 영해 위 하늘)의 위치. 휴전선 남쪽의 영토(시·도)와 내수·영해를 칠했고, 대한 해협은 영해 한계인 빨간 선(3해리)까지만 칠했습니다. 검은 선은 직선 기선이고, 빨간 선 바깥(빗금)은 영해가 아니므로 영공도 아닙니다."
       : it.z === "strait" ? "빨간 선이 법령이 정한 대한 해협의 영해 한계(3해리)이고, 빗금은 12해리였다면 영해였을 곳으로, 실제로는 영해가 아니며 접속 수역(배타적 경제 수역의 일부)입니다."
       : it.z === "baseline" ? `${plain(it.name)}의 위치. 점은 기점 23개입니다.`
       : `${plain(it.name)}의 위치.` + (zoneCtx(it) ? ZONE_NOTE : "");
