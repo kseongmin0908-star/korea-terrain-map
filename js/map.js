@@ -360,45 +360,68 @@
   });
 
   // ---- 이름표(HTML 마커) ----
-  function addLabel(group, lngLat, html, cls, anchor) {
+  // o.id: 설명 카드가 있는 이름표는 마우스·터치로 누를 수 있다(lbl-hit). 누르면 지도에서 그 항목을 누른 것과 같은 길(App.onMapClick)로 열린다.
+  //       Tab 순서에는 넣지 않는다(키보드는 검색·목록에서 찾기로).
+  // o.offset: 점과 이름표 사이 간격(px). 이름표 바깥 상자의 transform은 MapLibre가 화면 위치를 넣는 자리라 CSS로 주면 덮어써진다.
+  // o.tier: 겹칠 때 남길 순서(작을수록 먼저, cullLabels. 안 주면 1 = 켜 둔 층의 이름 상자로 늘 보임).
+  // o.ids: 이 항목들이 강조(App.hlIds)되면 늘 보이게 할 id(기본: o.id)
+  const LBLS = [];
+  function addLabel(group, lngLat, html, cls, anchor, o) {
+    o = o || {};
     const el = document.createElement("div");
-    el.className = "lbl " + cls;
+    el.className = "lbl " + cls + (o.id ? " lbl-hit" : "");
     el.innerHTML = html;
-    const m = new maplibregl.Marker({ element: el, anchor: anchor || "center" }).setLngLat(lngLat).addTo(map);
+    if (o.id) el.dataset.id = o.id;
+    const m = new maplibregl.Marker({ element: el, anchor: anchor || "center", offset: o.offset || [0, 0] }).setLngLat(lngLat).addTo(map);
     (App.markers[group] = App.markers[group] || []).push(m);
+    LBLS.push({ el, ids: o.ids || (o.id ? [o.id] : []), tier: o.tier == null ? 1 : o.tier, sub: o.sub || 0, n: LBLS.length });
     return el;
   }
   const fmt = n => n.toLocaleString("ko-KR");
   const MAJOR_PEAKS = ["baekdu", "gwanmo", "geumgangsan", "seorak", "taebaeksan", "sobaeksan", "songni", "deogyu", "jiri", "halla", "bukhansan", "nangnimsan"];
+  // 겹칠 때 남길 순서(tier, cullLabels): 고른 것(강조)과 1 켜 둔 층의 이름 상자(지역 구분·옛 도·국립공원·바다·휴전선·38선)는 늘 보인다.
+  //   나머지는 2 1차 산맥·큰 강 → 3 주요 산 → 4 2차 산맥·작은 강 → 5 지형 사례 → 6 고개·발원지·합류점·저수지와 작은 산 순서로 남긴다.
+  //   (이름 상자는 사용자가 일부러 켠 층의 이름이라 숨기지 않는다. 첫 화면에서 지역 구분을 켜면 기본 이름표에 밀려 10개 중 9개가 숨는 것을 막음)
+  const MINOR_RIVERS = ["mangyeong", "dongjin", "hyeongsan", "cheongcheon"];
+  // 해안 지형 분류색(#0f9a9a)은 흰 바탕과 대비가 약 3.4:1이라 이름표 글자만 진하게(약 6:1). 지도 위 점은 분류색 그대로
+  const SITE_INK = { coast: "#0b6e6e" };
   function buildLabels() {
-    G.peaks.forEach(p => addLabel("peaks", p.c, `${p.name}<small>${fmt(p.h)}</small>`, "lbl-peak" + (MAJOR_PEAKS.includes(p.id) ? "" : " minor"), "bottom"));
-    G.ranges.forEach(r => addLabel("ranges", r.label, r.name, "lbl-range" + (r.order === 2 ? " o2" : "")));
-    G.rivers.forEach(r => addLabel("rivers", r.label, r.name, "lbl-river" + (r.kind === "trib" ? " trib minor" : "") + (["mangyeong", "dongjin", "hyeongsan", "cheongcheon"].includes(r.id) ? " minor" : "")));
-    G.points.forEach(p => addLabel("points", p.c, p.name, "lbl-point" + (p.kind === "pass" ? "" : " src"), "bottom"));
-    (G.sites || []).forEach(p => {
-      const el = addLabel("sites", p.c, `${p.name}<small>${p.type}</small>`, "lbl-site", "top");
-      el.style.color = G.siteCats[p.cat].color;
+    G.peaks.forEach(p => {
+      const major = MAJOR_PEAKS.includes(p.id);
+      addLabel("peaks", p.c, `${p.name}<small>${fmt(p.h)}</small>`, "lbl-peak" + (major ? "" : " minor"), "bottom", { id: p.id, offset: [0, -12], tier: major ? 3 : 6, sub: -p.h });
     });
-    addLabel("baekdu", G.baekdu.label, "백두대간", "lbl-range lbl-baekdu").style.color = "#2f6b3a";
-    addLabel("p38", [125.3, 38], "38선<small>북위 38°</small>", "lbl-p38", "bottom");
+    G.ranges.forEach(r => addLabel("ranges", r.label, r.name, "lbl-range" + (r.order === 2 ? " o2" : ""), null, { id: r.id, tier: r.order === 2 ? 4 : 2 }));
+    G.rivers.forEach(r => addLabel("rivers", r.label, r.name, "lbl-river" + (r.kind === "trib" ? " trib minor" : "") + (MINOR_RIVERS.includes(r.id) ? " minor" : ""), null,
+      { id: r.id, tier: r.kind === "trib" || MINOR_RIVERS.includes(r.id) ? 4 : 2 }));
+    // 고개·발원지는 같은 순서(6)의 작은 산보다 먼저 남긴다(고개는 지역을 나누는 기준, 발원지는 강 문제에 자주 나옴)
+    G.points.forEach(p => addLabel("points", p.c, p.name, "lbl-point" + (p.kind === "pass" ? "" : " src"), "bottom", { id: p.id, offset: [0, -11], tier: 6, sub: -1e4 }));
+    (G.sites || []).forEach(p => {
+      const el = addLabel("sites", p.c, `${p.name}<small>${p.type}</small>`, "lbl-site", "top", { id: p.id, offset: [0, 10], tier: 5 });
+      el.style.color = SITE_INK[p.cat] || G.siteCats[p.cat].color;
+    });
+    addLabel("baekdu", G.baekdu.label, "백두대간", "lbl-range lbl-baekdu", null, { id: G.baekdu.id, tier: 2 }).style.color = "#2f6b3a";
+    addLabel("p38", [125.3, 38], "38선<small>북위 38°</small>", "lbl-p38", "bottom", { id: "p38" });
     if (G.mdl) {
-      addLabel("mdl", [127.62, 38.37], "휴전선<small>군사 분계선</small>", "lbl-mdl", "bottom");
-      addLabel("mdl", [126.677, 37.956], "판문점", "lbl-pmj", "bottom");
-      addLabel("mdl", [128.33, 38.17], "38선 북쪽 → 지금 남한<small>속초 · 양양 · 철원 · 인제</small>", "lbl-gain");
-      addLabel("mdl", [126.25, 37.9], "38선 남쪽 → 지금 북한<small>개성 · 옹진 · 연백</small>", "lbl-loss");
+      addLabel("mdl", [127.62, 38.37], "휴전선<small>군사 분계선</small>", "lbl-mdl", "bottom", { id: "mdl" });
+      addLabel("mdl", [126.677, 37.956], "판문점", "lbl-pmj", "bottom", { id: "mdl" }); // 판문점은 휴전선 위에 있어 지도에서 눌러도 휴전선 카드가 열린다
+      // 38선·휴전선 비교 메모는 따로 설명 카드가 없어 누르지 않는다(누르면 그 자리의 지도를 누른 것과 같다)
+      addLabel("mdl", [128.33, 38.17], "38선 북쪽 → 지금 남한<small>속초 · 양양 · 철원 · 인제</small>", "lbl-gain", null, { ids: ["mdl", "p38"] });
+      addLabel("mdl", [126.25, 37.9], "38선 남쪽 → 지금 북한<small>개성 · 옹진 · 연백</small>", "lbl-loss", null, { ids: ["mdl", "p38"] });
     }
     // 옛 도 이름표: 이름의 유래를 함께
     const DO_LBL = { gyeonggi: [127.25, 37.5], chungcheong: [127.25, 36.55], jeolla: [127.05, 35.3], gyeongsang: [128.65, 35.95], gangwon: [128.35, 37.75], jeju: [126.55, 33.36] };
+    // 옛 도 이름표는 여러 시·도를 묶은 이름이라 누르지 않는다(누르면 그 자리의 시·도가 열린다)
     Object.entries(G.doGroups || {}).forEach(([k, d]) => {
       if (!DO_LBL[k]) return;
-      const el = addLabel("sido", DO_LBL[k], `${d.name}<small>${d.origin.length < 12 ? d.origin : k === "jeju" ? "옛 이름 탐라" : "도읍 둘레의 땅"}</small>`, "lbl-do");
+      const el = addLabel("sido", DO_LBL[k], `${d.name}<small>${d.origin.length < 12 ? d.origin : k === "jeju" ? "옛 이름 탐라" : "도읍 둘레의 땅"}</small>`, "lbl-do", null,
+        { ids: (G.sido || []).filter(s => s.group === k).map(s => s.id) });
       el.style.borderColor = DO_COLOR[k];
     });
-    (G.extremes || []).forEach(x => addLabel("seas", x.c, `${x.name}<small>${x.key}</small>`, "lbl-ext", "left"));
-    [["seas", [130.6, 36.55], "동해 EEZ"], ["seas", [124.4, 35.6], "황해 EEZ"], ["seas", [127.3, 32.3], "남해·동중국해 EEZ"]].forEach(([g, c, t]) => addLabel(g, c, t, "lbl-zone"));
-    (G.parks || []).forEach(p => addLabel("parks", p.label, `${p.short}<small>${p.year}${p.noShape ? " · 위치만 대략" : ""}</small>`, "lbl-park" + (p.noShape ? " lbl-approx" : "")));
+    (G.extremes || []).forEach(x => addLabel("seas", x.c, `${x.name}<small>${x.key}</small>`, "lbl-ext", "left", { id: x.id }));
+    [["seas", [130.6, 36.55], "동해 EEZ"], ["seas", [124.4, 35.6], "황해 EEZ"], ["seas", [127.3, 32.3], "남해·동중국해 EEZ"]].forEach(([g, c, t]) => addLabel(g, c, t, "lbl-zone", null, { ids: ["sea-eez"] }));
+    (G.parks || []).forEach(p => addLabel("parks", p.label, `${p.short}<small>${p.year}${p.noShape ? " · 위치만 대략" : ""}</small>`, "lbl-park" + (p.noShape ? " lbl-approx" : ""), null, { id: p.id }));
     G.regions.forEach(r => {
-      const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region");
+      const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region", null, { id: r.id });
       el.style.background = r.color + "e6";
       App.regionEls[r.id] = el;
     });
@@ -406,9 +429,70 @@
     const zoomClass = () => map.getContainer().classList.toggle("z-low", map.getZoom() < 7);
     map.on("zoomend", zoomClass);
     zoomClass();
+    // 겹침 정리: 지도를 옮기거나 확대·축소한 뒤(확대·축소는 작은 이름 숨김 z-low가 바뀌므로 바로), 크기가 바뀐 뒤, 글꼴을 다 불러온 뒤
+    ["moveend", "resize"].forEach(ev => map.on(ev, () => scheduleCull(90)));
+    map.on("zoomend", () => scheduleCull());
+    map.on("idle", () => scheduleCull());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scheduleCull());
+    scheduleCull();
   }
   function setLabelsVisible(group, on) {
     (App.markers[group] || []).forEach(m => (m.getElement().style.display = on ? "" : "none"));
+    scheduleCull();
+  }
+
+  // ---- 이름표 겹침 정리 ----
+  // 겹치는 이름표는 순서(tier)가 앞선 것만 남기고 나머지는 잠시 숨긴다(lbl-cull: 투명하게, 누를 수 없게).
+  // 지도를 옮기거나 확대해 자리가 나면 다시 보인다. .minor·z-low·퀴즈 숨김·레이어 끄기(display:none)로
+  // 이미 안 보이는 이름표는 건너뛰므로 그 규칙들과 부딪히지 않는다. 지형에 가려 흐린 이름표는 맨 뒤로 한다.
+  // 위치를 모두 먼저 읽고 그다음에 class를 쓴다(읽기·쓰기를 섞으면 브라우저가 화면 배치를 여러 번 다시 계산한다).
+  const isQuiet = () => App.mode === "quiz" || document.body.classList.contains("quiz-mode"); // 퀴즈·백지도: 이름표는 누를 수 없고 미리보기도 없다
+  let cullRaf = 0, cullTimer = 0, cullWait = 0;
+  function scheduleCull(delay) {
+    clearTimeout(cullTimer);
+    if (delay) {
+      // 강 따라가기·회전처럼 화면이 계속 움직이면 moveend가 매 프레임 오므로, 그래도 0.4초에 한 번은 정리한다
+      const now = performance.now();
+      if (!cullWait) cullWait = now;
+      if (now - cullWait < 400) { cullTimer = setTimeout(() => scheduleCull(0), delay); return; }
+    }
+    cullWait = 0;
+    if (!cullRaf) cullRaf = requestAnimationFrame(cullLabels);
+  }
+  function cullLabels() {
+    cullRaf = 0;
+    const box = map.getContainer();
+    box.classList.toggle("lbl-quiet", isQuiet());
+    const cr = box.getBoundingClientRect();
+    const hl = new Set(App.hlIds || []);
+    const live = [], off = [];
+    // 읽기
+    LBLS.forEach(L => {
+      const el = L.el;
+      let r = null;
+      if (el.style.display !== "none") {
+        const cs = getComputedStyle(el);
+        if (cs.display !== "none" && cs.visibility !== "hidden") {
+          r = el.getBoundingClientRect();
+          if (!r.width || !r.height || r.right < cr.left || r.left > cr.right || r.bottom < cr.top || r.top > cr.bottom) r = null;
+        }
+      }
+      if (!r) { off.push(el); return; }
+      // 고른 것(강조) → tier 순 → 지형에 가려 흐린 이름표(MapLibre가 opacity 0.2로 둠)는 맨 뒤
+      const chosen = L.ids.some(id => hl.has(id)), faint = parseFloat(el.style.opacity) < 0.5;
+      live.push({ el, r, rank: chosen ? 0 : L.tier + (faint ? 100 : 0), pin: chosen || (L.tier === 1 && !faint), sub: L.sub, n: L.n });
+    });
+    live.sort((a, b) => a.rank - b.rank || a.sub - b.sub || a.n - b.n);
+    // 늘 보이는 것(pin)부터 자리를 잡고, 나머지는 앞선 이름표와 겹치면 숨긴다
+    const kept = [], P = 2;
+    live.forEach(x => {
+      const r = x.r;
+      x.cull = !x.pin && kept.some(k => r.left < k.right + P && r.right > k.left - P && r.top < k.bottom + P && r.bottom > k.top - P);
+      if (!x.cull) kept.push(r);
+    });
+    // 쓰기
+    off.forEach(el => el.classList.remove("lbl-cull"));
+    live.forEach(x => x.el.classList.toggle("lbl-cull", x.cull));
   }
 
   // ---- 레이어 켜고 끄기 ----
@@ -457,10 +541,10 @@
     App.hlIds = ids;
     const f = ["in", ["get", "id"], ["literal", ids]];
     ["rivers-hl", "ranges-hl", "peaks-hl", "points-hl", "baekdu-hl", "sites-hl", "p38-hl", "mdl-hl", "sido-hl-fill", "sido-hl-line", "parks-hl-line", "seas-hl-line", "extremes-hl", "basins-hl-fill", "basins-hl-line", "subbasins-hl-fill", "subbasins-hl-line"].forEach(l => map.getLayer(l) && map.setFilter(l, f));
-    Object.entries(App.regionEls).forEach(([id, el]) => {
-      el.style.outline = ids.includes(id) ? "3px solid #ffd23f" : "";
-      el.style.transform = ids.includes(id) ? "scale(1.12)" : "";
-    });
+    // 지역 이름표는 class로 강조한다. 이름표 바깥 상자의 transform·위치는 MapLibre가 화면 자리를 넣는 곳이라 건드리면 이름표가 엉뚱한 곳으로 튄다
+    Object.entries(App.regionEls).forEach(([id, el]) => el.classList.toggle("lbl-hl", ids.includes(id)));
+    hideTip();
+    scheduleCull(); // 고른 것의 이름표를 겹침 정리에서 맨 먼저 남긴다
   };
 
   // ---- 바탕 · 과장 ----
@@ -502,21 +586,177 @@
 
   // ---- 클릭 · 호버 ----
   const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "extremes-pt", "law-bp", "law-strait", "law-base", "law-hatch", "mdl-hit", "p38-hit", "sido-fill", "parks-fill", "subbasins-fill", "basins-fill", "seas-fill"];
+  // 누른 자리에서 화면상(px) 가장 가까운 것부터 돌려준다(예전에는 종류 순서로만 골라, 산 점 옆의 강을 눌러도 산이 먼저 열렸다).
+  //  · 점: 화면에 찍힌 중심까지 거리 − 그려진 반지름(테두리 포함)
+  //  · 선: 화면에 그려진 가장 가까운 선분까지 거리
+  //  · 면(시·도·국립공원·유역·바다): 누른 자리가 그 안일 때만, 허용 범위 안의 점·선보다 뒤에
+  //  거리 차가 2px보다 작으면 예전 종류 순서(HIT)로 정하되, 기후 관측 지점은 맨 뒤로 한다. 돌려주는 값은 예전과 같은 지도 feature 배열이다.
+  const TIE = HIT.filter(l => l !== "climate-pt").concat("climate-pt");
+  const POLY = 1e6, FAR = 1e5;
+  function segDist(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+    let t = L ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / L : 0;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  }
+  function inPoly(g, ll) {
+    const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : null;
+    if (!polys || !ll) return true; // 모양을 알 수 없으면 예전처럼 남긴다
+    const x = ll.lng, y = ll.lat;
+    let inside = false;
+    polys.forEach(rings => rings.forEach(ring => {
+      for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) {
+        const xi = ring[k][0], yi = ring[k][1], xj = ring[j][0], yj = ring[j][1];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+    }));
+    return inside;
+  }
+  // 화면 거리(px). 면인데 누른 자리가 밖이면 null(빼기)
+  function hitDist(f, p, ll) {
+    const g = f.geometry, type = f.layer && f.layer.type;
+    if (!g || !g.coordinates) return FAR;
+    if (type === "fill" || type === "fill-extrusion") return inPoly(g, ll) ? POLY : null;
+    const c = g.coordinates;
+    if (type === "circle") {
+      const pts = g.type === "Point" ? [c] : g.type === "MultiPoint" ? c : [];
+      const paint = f.layer.paint || {};
+      const r = (typeof paint["circle-radius"] === "number" ? paint["circle-radius"] : 5) + (typeof paint["circle-stroke-width"] === "number" ? paint["circle-stroke-width"] : 0);
+      let d = Infinity;
+      pts.forEach(q => { const s = map.project(q); d = Math.min(d, Math.hypot(s.x - p.x, s.y - p.y)); });
+      return isFinite(d) ? d - r : FAR;
+    }
+    // 선(면의 테두리를 선으로 그린 층이면 그 테두리). 지형 위에 걸친 선이라 꼭짓점 사이는 화면의 곧은 선분으로 어림한다
+    const lines = g.type === "LineString" ? [c] : g.type === "MultiLineString" || g.type === "Polygon" ? c : g.type === "MultiPolygon" ? c.flat() : [];
+    let d = Infinity;
+    lines.forEach(ln => {
+      let a = null;
+      ln.forEach(q => {
+        const b = map.project(q);
+        d = Math.min(d, a ? segDist(p, a, b) : Math.hypot(b.x - p.x, b.y - p.y));
+        a = b;
+      });
+    });
+    return isFinite(d) ? d : FAR;
+  }
   function pick(e, pad) {
     pad = pad || 6;
-    const bbox = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
+    const p = e.point;
+    const bbox = [[p.x - pad, p.y - pad], [p.x + pad, p.y + pad]];
     const layers = HIT.filter(l => map.getLayer(l) && map.getLayoutProperty(l, "visibility") !== "none");
     const fs = map.queryRenderedFeatures(bbox, { layers });
-    fs.sort((a, b) => HIT.indexOf(a.layer.id) - HIT.indexOf(b.layer.id));
-    return fs;
+    if (!fs.length) return fs;
+    const ll = e.lngLat || map.unproject(p);
+    const items = [];
+    fs.forEach((f, i) => {
+      const d = hitDist(f, p, ll);
+      if (d !== null) items.push({ f, d, t: TIE.indexOf(f.layer.id), i });
+    });
+    // 가장 가까운 것과 2px 안쪽이면 종류 순서(TIE)로, 그다음 거리, 그다음 원래 순서
+    const out = [];
+    while (items.length) {
+      let dmin = Infinity, best = null;
+      items.forEach(x => { if (x.d < dmin) dmin = x.d; });
+      items.forEach(x => {
+        if (x.d > dmin + 2) return;
+        if (!best || x.t < best.t || (x.t === best.t && (x.d < best.d || (x.d === best.d && x.i < best.i)))) best = x;
+      });
+      out.push(best.f);
+      items.splice(items.indexOf(best), 1);
+    }
+    return out;
   }
   App.pick = pick;
+
+  // 손가락·펜으로 누를 때는 허용 범위를 넓힌다(지도 위에서 마지막으로 쓴 포인터 종류 기준)
+  let lastPointer = "mouse";
+  ["pointerdown", "pointermove"].forEach(t => map.getContainer().addEventListener(t, ev => { lastPointer = ev.pointerType || "mouse"; }, true));
+  const coarse = () => lastPointer === "touch" || lastPointer === "pen";
+  const clickPad = () => (App.mode === "quiz" ? (coarse() ? 22 : 10) : coarse() ? 12 : 6);
+
+  // 이름표를 누르면(마우스·터치) 지도에서 그 항목을 누른 것과 같은 길로 연다. 퀴즈·백지도에서는 이름표를 쓰지 않는다(정답이 드러나지 않게)
+  function labelAt(ev) {
+    const t = ev && ev.target;
+    const el = t && t.closest ? t.closest(".lbl-hit") : null;
+    if (!el || isQuiet() || el.classList.contains("lbl-cull") || !map.getContainer().contains(el)) return null;
+    const id = el.dataset.id;
+    return id && App.index[id] ? id : null;
+  }
+  const labelFeature = id => ({ type: "Feature", properties: { id }, geometry: null, layer: { id: "label" }, source: "label" });
+
+  // ---- 마우스 미리보기(데스크톱) ----
+  // 마우스를 올리면 커서 옆에 '이름 · 종류'를 보여 준다. 터치·펜, 퀴즈·백지도, 단면도 고르기 중에는 보이지 않는다.
+  const fineHover = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : null;
+  const tip = document.createElement("div");
+  tip.className = "map-tip hidden";
+  tip.setAttribute("aria-hidden", "true"); // 화면 읽기 프로그램에는 이름표·설명 카드가 같은 내용을 전한다
+  tip.innerHTML = "<b></b><span></span>";
+  map.getContainer().appendChild(tip);
+  let tipOn = false, autoMoveAt = 0;
+  function hideTip() {
+    if (!tipOn) return;
+    tipOn = false;
+    tip.classList.add("hidden");
+  }
+  const TIP_KIND = { peak: "산", baekdu: "산줄기", river: "강", region: "지역 이름", basin: "유역", subbasin: "중권역", station: "기후 관측 지점", sido: "시·도",
+    park: "국립공원", zone: "우리 바다·하늘", extreme: "영토의 끝", parallel: "경계선", mdl: "경계선", term: "용어" };
+  const TIP_PKIND = { pass: "고개", source: "발원지", confluence: "합류점", reservoir: "저수지" };
+  function tipText(id) {
+    const e = App.index[id], it = e && e.item;
+    if (!it || !it.name) return null;
+    let kind = e.type === "range" ? (it.order === 2 ? "2차 산맥" : "1차 산맥")
+      : e.type === "point" ? TIP_PKIND[it.kind]
+      : e.type === "site" ? (G.siteCats[it.cat] || {}).name
+      : TIP_KIND[e.type];
+    if (kind && (it.name === kind || it.name.endsWith(" " + kind))) kind = ""; // 예: '금정산 국립공원'
+    return [it.name, kind || ""];
+  }
+  function showTip(id, pt) {
+    const txt = id && fineHover && fineHover.matches && lastPointer === "mouse" ? tipText(id) : null;
+    if (!txt) { hideTip(); return; }
+    tip.firstChild.textContent = txt[0];
+    tip.lastChild.textContent = txt[1] ? " · " + txt[1] : "";
+    tip.classList.remove("hidden");
+    tipOn = true;
+    const box = map.getContainer(), W = box.clientWidth, H = box.clientHeight, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = pt.x + 14, y = pt.y + 18;
+    if (x + w > W - 4) x = pt.x - 14 - w; // 오른쪽·아래 끝에서는 커서 반대편으로
+    if (y + h > H - 4) y = pt.y - 12 - h;
+    tip.style.left = Math.max(4, x) + "px";
+    tip.style.top = Math.max(4, y) + "px";
+  }
+  // mousemove는 한 프레임에 한 번만 처리한다
+  let hoverEv = null, hoverRaf = 0;
+  function hover() {
+    hoverRaf = 0;
+    const e = hoverEv;
+    hoverEv = null;
+    if (!e) return;
+    const cv = map.getCanvas();
+    if (isQuiet()) { cv.style.cursor = "crosshair"; hideTip(); return; }
+    if (App.profile && App.profile.armed) { hideTip(); return; } // 단면도 고르기: 십자 커서는 CSS가 맡는다
+    const lid = labelAt(e.originalEvent);
+    const fs = lid ? [] : pick(e, clickPad());
+    const id = lid || (fs.length && fs[0].properties ? fs[0].properties.id : null);
+    cv.style.cursor = lid || fs.length ? "pointer" : "";
+    if (performance.now() - autoMoveAt < 300) { hideTip(); return; } // 투어·강 따라가기처럼 지도가 스스로 움직이는 동안은 미리보기를 쉰다
+    if (map.getContainer().querySelector(".stream-tip")) { hideTip(); return; } // 공식 하천망 위에서는 하천망 이름 풍선이 따로 뜨므로 겹쳐 띄우지 않는다
+    showTip(id, e.point);
+  }
   map.on("mousemove", e => {
-    if (App.mode === "quiz") { map.getCanvas().style.cursor = "crosshair"; return; }
-    map.getCanvas().style.cursor = pick(e).length ? "pointer" : "";
+    hoverEv = e;
+    if (!hoverRaf) hoverRaf = requestAnimationFrame(hover);
   });
+  map.on("movestart", hideTip);
+  map.on("move", e => { if (!e.originalEvent) { autoMoveAt = performance.now(); hideTip(); } });
+  map.getContainer().addEventListener("mouseleave", () => { hoverEv = null; hideTip(); });
+  // 퀴즈·백지도 시작과 끝(body.quiz-mode), 단면도 고르기(pf-armed)처럼 화면 상태가 바뀌면 미리보기를 닫고 이름표를 다시 정리한다
+  if (window.MutationObserver) new MutationObserver(() => { hideTip(); scheduleCull(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
   map.on("click", e => {
-    const fs = pick(e, App.mode === "quiz" ? 10 : 6);
+    hideTip();
+    const id = labelAt(e.originalEvent);
+    const fs = id ? [labelFeature(id)] : pick(e, clickPad());
     if (App.onMapClick) App.onMapClick(fs, e);
   });
 })();
