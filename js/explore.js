@@ -259,6 +259,49 @@
     if (b) App.showInfo(b.dataset.goto, true);
   });
 
+  // ---------- 포커스: 키보드로 카드를 열면 제목으로 옮기고, 닫으면 연 자리로 돌려준다 ----------
+  // 마지막 조작이 키보드(또는 화면 읽기 프로그램의 누르기)였는지 기억한다. 마우스·터치로 열고 닫을 때는 포커스를 옮기지 않는다
+  let viaKeys = false, opener = null;
+  document.addEventListener("keydown", () => (viaKeys = true), true);
+  document.addEventListener("pointerdown", () => (viaKeys = false), true);
+  document.addEventListener("click", e => { if (e.detail === 0) viaKeys = true; }, true);
+  function focusTitle() {
+    if (card.classList.contains("hidden")) return;
+    const t = body.querySelector("h3") || card;
+    t.setAttribute("tabindex", "-1");
+    t.focus({ preventScroll: true });
+  }
+  // from: 카드를 연 요소(검색창·목록 버튼 등). 카드 속 버튼으로 다른 카드를 열 때는 처음 연 요소를 계속 기억한다
+  App.focusInfo = function (from) {
+    if (card.classList.contains("hidden")) return;
+    if (from && from !== document.body && !card.contains(from)) opener = from;
+    focusTitle();
+  };
+  const showInfo0 = App.showInfo, hideInfo0 = App.hideInfo;
+  App.showInfo = function () {
+    const from = document.activeElement, inCard = card.contains(from);
+    const r = showInfo0.apply(this, arguments);
+    if (viaKeys) App.focusInfo(inCard ? null : from);
+    return r;
+  };
+  App.hideInfo = function () {
+    const back = viaKeys && !card.classList.contains("hidden") && card.contains(document.activeElement);
+    const to = opener;
+    opener = null;
+    const r = hideInfo0.apply(this, arguments);
+    // 포커스가 카드 안에 있었으면 연 자리로 돌려준다. 그곳이 없어졌거나 접힌 메뉴 속이면 메뉴 손잡이, 그다음 지도로
+    if (back) [to, document.getElementById("sheetHandle"), App.map && App.map.getCanvas()].some(el => {
+      if (!el || !el.isConnected || !el.getClientRects().length) return false;
+      el.focus({ preventScroll: true });
+      return document.activeElement === el;
+    });
+    return r;
+  };
+  document.getElementById("infoClose").onclick = App.hideInfo;
+  card.addEventListener("keydown", e => { if (e.key === "Escape" && !card.classList.contains("hidden")) App.hideInfo(); });
+  // 카드 속 버튼으로 다른 카드를 열면 누른 버튼이 사라지므로, 마우스로 눌렀어도 새 카드 제목에 포커스를 둔다
+  card.addEventListener("click", e => { if (e.target.closest("[data-goto]")) focusTitle(); });
+
   // 목록
   const list = document.getElementById("featureList");
   const sections = [

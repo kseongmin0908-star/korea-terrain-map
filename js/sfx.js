@@ -160,10 +160,11 @@
     btn.type = "button";
     btn.id = "sfxBtn";
     btn.className = "guide-btn sfx-btn";
+    // 화면 읽기 프로그램에는 이름을 '효과음'으로 고정하고 켜짐·꺼짐은 aria-pressed로 알린다(보이는 그림만 바뀜)
+    btn.setAttribute("aria-label", "효과음");
     const upd = () => {
       btn.textContent = on ? "🔊" : "🔇";
       btn.title = on ? "효과음 끄기" : "효과음 켜기";
-      btn.setAttribute("aria-label", btn.title);
       btn.setAttribute("aria-pressed", String(on));
     };
     btn.onclick = () => {

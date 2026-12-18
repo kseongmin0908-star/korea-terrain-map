@@ -29,36 +29,70 @@
     return out.slice(0, 8).map(o => o[2]);
   }
 
-  const inp = $("searchIn"), list = $("searchList");
-  let res = [], sel = 0;
+  const inp = $("searchIn"), list = $("searchList"), box = inp.closest(".search") || inp.parentNode;
+  // 화면 읽기 프로그램에 찾은 결과를 알려 주는 칸(눈에는 보이지 않음)
+  const status = document.createElement("div");
+  status.className = "s-status";
+  status.setAttribute("role", "status");
+  box.appendChild(status);
+  let res = [], sel = 0, moved = false, sayT = 0;
+  function say(t) { clearTimeout(sayT); sayT = setTimeout(() => (status.textContent = t), 500); }
+  // 콤보 상자: 목록이 열렸는지(aria-expanded), ↑↓로 고른 결과(aria-activedescendant)를 검색창에 적는다
+  function close() {
+    list.classList.add("hidden");
+    inp.setAttribute("aria-expanded", "false");
+    inp.removeAttribute("aria-activedescendant");
+  }
   function draw() {
     if (!res.length) {
       list.innerHTML = inp.value.trim() ? `<div class="s-empty">찾는 이름이 없어요. 다른 낱말로 찾아보세요.</div>` : "";
       list.classList.toggle("hidden", !inp.value.trim());
+      inp.setAttribute("aria-expanded", "false");
+      inp.removeAttribute("aria-activedescendant");
       return;
     }
-    list.innerHTML = res.map((x, i) => `<button type="button" role="option" class="s-item${i === sel ? " on" : ""}" data-i="${i}"><b>${x.name}</b><small>${TYPE[x.type] || ""}</small></button>`).join("");
+    list.innerHTML = res.map((x, i) => `<button type="button" role="option" id="s-opt-${i}" aria-selected="${i === sel}" class="s-item${i === sel ? " on" : ""}" data-i="${i}"><b>${x.name}</b><small>${TYPE[x.type] || ""}</small></button>`).join("");
     list.classList.remove("hidden");
+    inp.setAttribute("aria-expanded", "true");
+    if (moved) inp.setAttribute("aria-activedescendant", "s-opt-" + sel);
+    else inp.removeAttribute("aria-activedescendant");
   }
-  function go(x) {
+  // byKey: 키보드로 골랐으면 카드 제목으로 포커스를 옮기고, 카드를 닫으면 검색창으로 돌아오게 한다
+  function go(x, byKey) {
     if (!x) return;
-    list.classList.add("hidden");
+    close();
+    say("");
     inp.value = "";
-    inp.blur();
+    res = []; sel = 0; moved = false;
+    if (!byKey) inp.blur();
     if (App.mode !== "explore") App.setMode("explore");
     App.showInfo(x.id, true);
     if (window.innerWidth <= 820) $("sidebar").classList.add("collapsed");
+    if (byKey && App.focusInfo) App.focusInfo(inp);
   }
-  inp.addEventListener("input", () => { res = find(inp.value); sel = 0; draw(); });
+  inp.addEventListener("input", () => {
+    res = find(inp.value); sel = 0; moved = false; draw();
+    const x = res[0];
+    say(!inp.value.trim() ? "" : x ? `검색 결과 ${res.length}개. 첫째: ${x.name}${TYPE[x.type] ? ", " + TYPE[x.type] : ""}. 위아래 화살표 키로 고를 수 있어요.` : "찾는 이름이 없어요.");
+  });
   inp.addEventListener("keydown", e => {
-    if (e.key === "ArrowDown") { sel = Math.min(sel + 1, res.length - 1); draw(); e.preventDefault(); }
-    else if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
-    else if (e.key === "Enter") { go(res[sel]); e.preventDefault(); }
-    else if (e.key === "Escape") { list.classList.add("hidden"); inp.blur(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!res.length) return;
+      sel = e.key === "ArrowDown" ? Math.min(sel + 1, res.length - 1) : Math.max(sel - 1, 0);
+      moved = true; draw(); e.preventDefault();
+    }
+    else if (e.key === "Enter") { go(res[sel], true); e.preventDefault(); }
+    else if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.stopPropagation(); // 글자 사이를 움직일 때 투어 단계가 넘어가지 않게
   });
   inp.addEventListener("focus", () => { if (inp.value.trim()) draw(); });
-  list.addEventListener("mousedown", e => { const b = e.target.closest("[data-i]"); if (b) { e.preventDefault(); go(res[+b.dataset.i]); } });
-  document.addEventListener("click", e => { if (!e.target.closest(".search")) list.classList.add("hidden"); });
+  // 마우스·터치로 누르는 동안 검색창 포커스를 지켜 목록이 닫히지 않게 하고, 고르기는 click에서 한다(결과 버튼에서 누른 Enter도 click으로 온다)
+  list.addEventListener("mousedown", e => { if (e.target.closest("[data-i]")) e.preventDefault(); });
+  list.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) go(res[+b.dataset.i], e.detail === 0); });
+  list.addEventListener("keydown", e => { if (e.key === "Escape") { inp.focus(); close(); } }); // 검색창으로 돌아가며 목록을 닫는다
+  // 포커스가 검색창과 결과 목록 밖으로 나가면 목록을 닫는다(누르는 동작이 먼저 처리되도록 조금 기다린다)
+  box.addEventListener("focusout", () => setTimeout(() => { if (!box.contains(document.activeElement)) close(); }, 200));
+  document.addEventListener("click", e => { if (!e.target.closest(".search")) close(); });
   document.addEventListener("keydown", e => {
     if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); inp.focus(); }
   });

@@ -16,10 +16,34 @@
     <p class="src-foot">잘 바뀌는 자료(행정 구역·국립공원·바다 경계·기후 평년값)는 바뀌면 고칩니다. 산·강의 모양처럼 거의 바뀌지 않는 자료는 기준 시점을 따로 적지 않았습니다. 틀린 곳을 발견하면 알려 주세요.</p>
   </div>`;
   document.body.appendChild(ov);
-  const open = () => ov.classList.remove("hidden"), close = () => ov.classList.add("hidden");
-  ov.querySelector(".src-x").onclick = close;
+  const box = ov.querySelector(".src-box"), xBtn = ov.querySelector(".src-x");
+  const isOpen = () => !ov.classList.contains("hidden");
+  let back = null; // 창을 열기 전에 포커스가 있던 곳(닫으면 그리로 돌려준다)
+  function open() {
+    if (isOpen()) return;
+    back = document.activeElement;
+    ov.classList.remove("hidden");
+    xBtn.focus();
+  }
+  function close() {
+    if (!isOpen()) return;
+    ov.classList.add("hidden");
+    if (back && back !== document.body && back.isConnected) back.focus({ preventScroll: true });
+    back = null;
+  }
+  xBtn.onclick = close;
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.addEventListener("keydown", e => {
+    if (!isOpen()) return;
+    if (e.key === "Escape") { close(); return; }
+    if (e.key !== "Tab") return;
+    // 창이 열려 있는 동안 Tab은 창 안에서만 돈다
+    const f = [...box.querySelectorAll("a[href], button")].filter(el => el.getClientRects().length);
+    if (!f.length) return;
+    const a = document.activeElement, inside = box.contains(a), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (a === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (a === last || !inside)) { e.preventDefault(); first.focus(); }
+  });
   document.addEventListener("click", e => { if (e.target.closest("[data-open-sources]")) open(); });
   window.App.showSources = open;
 })();
