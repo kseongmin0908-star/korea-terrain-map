@@ -84,8 +84,8 @@
     });
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const narrow = window.innerWidth <= 820;
-    App.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {
-      padding: narrow ? { top: window.innerHeight * 0.5, bottom: 60, left: 40, right: 40 } : { top: 90, bottom: 90, left: 80, right: 500 },
+    App.fitCam([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { // 카드 크기는 App.fitCam이 직접 잰다
+      padding: narrow ? 40 : { top: 90, bottom: 90, left: 80, right: 80 },
       maxZoom: 9, pitch: 20, bearing: 0, duration: 1400 });
   }
   function pickAbc(k) {
@@ -139,7 +139,8 @@
       $("quizOpts").innerHTML = `<div class="quiz-click-hint">지도에서 위치를 찾아 클릭하세요. 확대·회전해도 됩니다.</div>`;
       const c = App.coordsOf(q.target);
       const north = c.some(p => p[1] > 38.6);
-      App.map.flyTo(Object.assign({ duration: 1400 }, north ? VIEW_NORTH : VIEW_SOUTH));
+      // 남한(또는 북한) 전체가 카드 밖 보이는 곳에 들어오게: 화면이 좁으면 그만큼 더 멀리서 본다
+      App.camTo(Object.assign({ duration: 1400, fit: north ? [[124.2, 37.4], [130.9, 43.05]] : [[125.6, 34.2], [130.95, 38.65]] }, north ? VIEW_NORTH : VIEW_SOUTH));
     }
   }
 

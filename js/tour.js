@@ -25,7 +25,8 @@
     if (s.clim && App.setClimateVar) App.setClimateVar(s.clim);
     ALL.forEach(k => App.setLayer(k, s.show.includes(k)));
     App.highlight(s.hl);
-    App.map.flyTo(Object.assign({ duration: 2600, essential: true }, s.cam));
+    card.scrollTop = 0; // 새 단계는 카드 맨 위부터
+    App.camTo(Object.assign({ duration: 2600 }, s.cam)); // 카드에 가리지 않는 곳을 가운데로
   }
 
   App.startTour = function (id, at) {

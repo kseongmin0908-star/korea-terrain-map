@@ -487,18 +487,204 @@
     if (it.mp && it.mp.length) return it.mp.flatMap(p => p[0]);
     return Array.isArray(it.c[0]) ? it.c : [it.c];
   };
+
+  // 카드가 지도를 가리는 만큼 카메라에 여백(padding)을 둔다. 정해 둔 숫자 대신 지금 떠 있는 카드를 직접 잰다.
+  // 폰(폭 820px 이하)은 위쪽 카드 → 위 여백(+ 아래 메뉴 시트), 넓은 화면은 오른쪽 카드 → 오른쪽 여백,
+  // 단면도처럼 가로로 넓은 띠 카드 → 아래 여백. 떠 있는 카드가 없으면 0.
+  const CARD_IDS = ["infoCard", "tourCard", "followCard", "quizCard", "blankCard", "profileCard"];
+  const GAP = 12, SHEET_PEEK = 34;
+  const isNarrow = () => window.innerWidth <= 820;
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const toLL = p => {
+    if (!p) return null;
+    const a = Array.isArray(p) ? [+p[0], +p[1]] : [+p.lng, +p.lat];
+    return isFinite(a[0]) && isFinite(a[1]) ? a : null;
+  };
+  // 값이 빈 키는 뺀다(MapLibre에 undefined가 들어가면 NaN이 됨). essential도 빼서 '동작 줄이기' 설정을 따르게 한다
+  const clean = o => {
+    const r = {};
+    Object.keys(o || {}).forEach(k => { if (o[k] != null && k !== "essential") r[k] = o[k]; });
+    return r;
+  };
+  // 폰: 아래 메뉴 시트가 지도를 덮는 높이(접혀 있으면 손잡이 띠만). 넓은 화면은 0
+  function sheetCover() {
+    if (!isNarrow()) return 0;
+    const sb = document.getElementById("sidebar");
+    return sb && !sb.classList.contains("collapsed") ? sb.offsetHeight : SHEET_PEEK;
+  }
+  function cardBoxes() {
+    const out = [];
+    CARD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || el.classList.contains("hidden")) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.push(r);
+    });
+    return out;
+  }
+  App.cardPadding = function () {
+    const p = { top: 0, bottom: 0, left: 0, right: 0 };
+    const box = map.getContainer().getBoundingClientRect(), W = box.width, H = box.height;
+    const cards = cardBoxes();
+    if (!W || !H || !cards.length) return p;
+    cards.forEach(r => {
+      const l = Math.max(r.left, box.left) - box.left, rt = Math.min(r.right, box.right) - box.left;
+      const t = Math.max(r.top, box.top) - box.top, b = Math.min(r.bottom, box.bottom) - box.top;
+      if (rt <= l || b <= t) return;
+      const w = rt - l, h = b - t;
+      if (w >= W * 0.6 || (w >= 600 && w >= h * 2.5)) { // 가로로 넓은 카드: 위 또는 아래
+        if (t + b < H) p.top = Math.max(p.top, b + GAP);
+        else p.bottom = Math.max(p.bottom, H - t + GAP);
+      } else if (l + rt > W) p.right = Math.max(p.right, W - l + GAP); // 옆 카드
+      else p.left = Math.max(p.left, rt + GAP);
+    });
+    if (isNarrow()) p.bottom = Math.max(p.bottom, sheetCover() + GAP); // 폰: 아래 메뉴 시트
+    // 지도는 가로·세로로 적어도 35%씩 남긴다
+    [["top", "bottom", H], ["left", "right", W]].forEach(([a, z, size]) => {
+      const s = p[a] + p[z], max = size * 0.65;
+      if (s > max) { p[a] *= max / s; p[z] *= max / s; }
+    });
+    Object.keys(p).forEach(k => (p[k] = Math.round(p[k])));
+    return p;
+  };
+  // 지점이 카드·화면 밖·(폰) 아래 메뉴 시트에 가려 안 보이는지 판정하는 함수
+  function coverTest() {
+    const box = map.getContainer().getBoundingClientRect(), W = box.width, H = box.height;
+    const rs = cardBoxes().map(r => [r.left - box.left - 6, r.right - box.left + 6, r.top - box.top - 6, r.bottom - box.top + 6]);
+    const bottom = H - Math.max(6, rs.length ? sheetCover() : 0);
+    return p => {
+      const q = map.project(p);
+      if (!isFinite(q.x) || !isFinite(q.y)) return false;
+      if (q.x < 6 || q.y < 6 || q.x > W - 6 || q.y > bottom) return true;
+      return rs.some(r => q.x >= r[0] && q.x <= r[1] && q.y >= r[2] && q.y <= r[3]);
+    };
+  }
+  // '동작 줄이기'면 날지 않고 바로 옮긴다(MapLibre flyTo는 이때 여백을 빼고 옮기므로 jumpTo를 직접 쓴다)
+  function moveCam(o, how) {
+    if (how === "jump" || o.animate === false || reduceMotion()) map.jumpTo(o);
+    else if (how === "ease") map.easeTo(o);
+    else map.flyTo(o);
+  }
+  // 지금 보여야 할 곳: 앱이 마지막으로 보여 준 지점들. 처음엔 지도 가운데("center"), 사용자가 지도를 직접 움직이면 없음(null)
+  let focus = "center", clickAt = null;
+
+  // 카메라 이동은 모두 여기나 App.fitCam을 거친다: 카드 여백을 붙이고 '동작 줄이기'를 따른다.
+  // how: "fly"(기본)·"ease"·"jump". o.fit = [[서, 남], [동, 북]]이면 그 범위가 카드 밖에 다 들어오게, 필요할 때만 더 멀리서 본다
+  App.camTo = function (o, how) {
+    o = clean(o);
+    if (o.fit) {
+      const box = o.fit;
+      delete o.fit;
+      return App.fitCam(box, Object.assign(o, { maxZoom: o.zoom, padding: 20 }), how);
+    }
+    const c = toLL(o.center);
+    if (c) o.center = c; else delete o.center;
+    o.padding = App.cardPadding();
+    focus = c ? [c] : "center";
+    clickAt = null;
+    moveCam(o, how);
+  };
+  // 여러 지점이 카드에 가리지 않는 곳에 모두 들어오게. o.padding은 그 안에서 더 띄울 바깥 여백(px), o.maxZoom은 최대 확대
+  App.fitCam = function (pts, o, how) {
+    const ll = (pts || []).map(toLL).filter(Boolean);
+    if (!ll.length) return;
+    o = clean(o);
+    const m0 = o.padding == null ? 40 : o.padding, maxZoom = o.maxZoom;
+    delete o.padding; delete o.maxZoom;
+    const m = typeof m0 === "number" ? { top: m0, bottom: m0, left: m0, right: m0 } : m0;
+    const b = ll.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(ll[0], ll[0]));
+    const el = map.getContainer(), pc = App.cardPadding(), ps = map.getPadding();
+    const fw = Math.max(0, el.clientWidth - pc.left - pc.right) / 4, fh = Math.max(0, el.clientHeight - pc.top - pc.bottom) / 4;
+    const f = { top: Math.min(m.top || 0, fh), bottom: Math.min(m.bottom || 0, fh), left: Math.min(m.left || 0, fw), right: Math.min(m.right || 0, fw) };
+    // cameraForBounds는 지금 걸린 여백(ps)에 주어진 여백을 더해 계산하므로, 새 카드 여백(pc) 기준이 되게 차이만큼 보정한다
+    const dx = (pc.left + pc.right - (ps.left || 0) - (ps.right || 0)) / 2, dy = (pc.top + pc.bottom - (ps.top || 0) - (ps.bottom || 0)) / 2;
+    const cam = map.cameraForBounds(b, clean({ bearing: o.bearing != null ? o.bearing : map.getBearing(), maxZoom,
+      padding: { top: f.top + dy, bottom: f.bottom + dy, left: f.left + dx, right: f.right + dx } }));
+    if (!cam || !isFinite(cam.zoom)) return App.camTo(Object.assign(o, { center: b.getCenter() }), how); // 너무 좁으면 가운데로만
+    Object.assign(o, { center: toLL(cam.center), zoom: cam.zoom, bearing: cam.bearing, padding: pc });
+    focus = ll;
+    clickAt = null;
+    moveCam(o, how);
+  };
+  // 지점들이 카드에 가려 있을 때만 카메라를 옮긴다(다 보이면 그대로 둔다)
+  App.keepInView = function (pts) {
+    const ll = (pts || []).map(toLL).filter(Boolean);
+    if (!ll.length) return;
+    focus = ll;
+    clickAt = null;
+    if (ll.some(coverTest())) reveal(ll);
+  };
+  function reveal(ll) {
+    if (ll.length === 1) App.camTo({ center: ll[0], duration: 700 }, "ease");
+    else App.fitCam(ll, { padding: 40, maxZoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), duration: 900 }, "ease");
+  }
   App.flyToIds = function (ids, opts) {
     const pts = ids.flatMap(App.coordsOf);
     if (!pts.length) return;
     opts = Object.assign({ pitch: 55, bearing: map.getBearing(), duration: 1600 }, opts);
-    if (pts.length === 1) {
-      map.flyTo({ center: pts[0], zoom: opts.zoom || 9.3, pitch: 62, bearing: opts.bearing, duration: opts.duration, essential: true });
-      return;
-    }
-    const b = pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]));
-    const card = window.innerWidth > 820 ? 380 : 0;
-    map.fitBounds(b, { padding: { top: 80, bottom: 80, left: 60, right: 60 + card }, pitch: opts.pitch, bearing: opts.bearing, duration: opts.duration, maxZoom: 9.5 });
+    // 공유 줄·용어 연결처럼 카드에 뒤이어 붙는 내용까지 들어간 뒤에 카드를 재도록 한 박자 늦춘다
+    Promise.resolve().then(() => {
+      if (pts.length === 1) App.camTo({ center: pts[0], zoom: opts.zoom || 9.3, pitch: 62, bearing: opts.bearing, duration: opts.duration });
+      else App.fitCam(pts, { padding: isNarrow() ? 30 : { top: 80, bottom: 80, left: 60, right: 60 }, pitch: opts.pitch, bearing: opts.bearing, duration: opts.duration, maxZoom: opts.maxZoom || 9.5 });
+    });
   };
+
+  // 카드가 열리고 닫히거나 크기가 바뀔 때, 화면 크기가 바뀔 때: 여백을 다시 맞추고, 보여야 할 곳이 가려졌으면 꺼낸다.
+  // 지도를 눌러 카드를 연 경우에는 누른 곳이 가렸을 때만 옮긴다(보이면 지도를 움직이지 않음).
+  map.on("click", e => { clickAt = { ll: e.lngLat, t: Date.now() }; });
+  map.on("movestart", e => { if (e.originalEvent) { focus = null; clickAt = null; } }); // 사용자가 직접 움직이면 그대로 둔다
+  let syncTimer = 0, syncResized = false;
+  function queueSync(resized) {
+    if (resized) syncResized = true;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncCards, resized ? 160 : 40);
+  }
+  function syncCards() {
+    if (map.isMoving()) { syncTimer = setTimeout(syncCards, 250); return; } // 움직이는 중이면 끝난 뒤에
+    const resized = syncResized;
+    syncResized = false;
+    watchCards();
+    const pc = App.cardPadding(), cur = map.getPadding();
+    const same = ["top", "bottom", "left", "right"].every(k => Math.abs((cur[k] || 0) - pc[k]) < 2);
+    const click = clickAt && Date.now() - clickAt.t < 1500 ? toLL(clickAt.ll) : null;
+    clickAt = null;
+    if (!cardBoxes().length) { if (!same) moveCam({ padding: pc, duration: 450 }, "ease"); return; } // 카드가 없으면 여백 0으로
+    if (resized && !same) moveCam({ padding: pc }, "jump");
+    if (click) focus = [click];
+    if (!focus || (same && !resized && !click)) return;
+    const covered = coverTest();
+    if (focus === "center") { if (covered(map.getCenter())) moveCam({ padding: pc, duration: 500 }, "ease"); return; }
+    if (focus.some(covered)) reveal(focus);
+  }
+  const watched = new Set();
+  let cardObserver = null;
+  function watchCards() {
+    if (!window.ResizeObserver) return;
+    if (!cardObserver) cardObserver = new ResizeObserver(es => queueSync(es.some(en => en.target === map.getContainer())));
+    [map.getContainer()].concat(CARD_IDS.map(id => document.getElementById(id))).forEach(el => {
+      if (el && !watched.has(el)) { watched.add(el); cardObserver.observe(el); }
+    });
+  }
+  watchCards();
+  document.addEventListener("app:ready", watchCards);
+  window.addEventListener("resize", () => queueSync(true));
+  window.addEventListener("orientationchange", () => queueSync(true));
+
+  // 퀴즈: 답한 뒤에는 해설과 '다음 문제'가 카드 안에서 보이게 내려 주고, 새 문제는 맨 위부터 보여 준다(폰처럼 카드가 작을 때)
+  const qCard = document.getElementById("quizCard"), qFb = document.getElementById("quizFeedback");
+  if (qCard && qFb && window.MutationObserver) new MutationObserver(() => {
+    if (!qFb.childNodes.length) { qCard.scrollTop = 0; return; }
+    requestAnimationFrame(() => {
+      if (qCard.classList.contains("hidden") || !qFb.offsetHeight) return;
+      const nav = qCard.querySelector(".tour-nav");
+      const navH = nav && getComputedStyle(nav).position === "sticky" ? nav.offsetHeight : 0;
+      const view = qCard.clientHeight - navH, top = qFb.offsetTop - 8, bottom = qFb.offsetTop + qFb.offsetHeight + 8;
+      if (top >= qCard.scrollTop && bottom <= qCard.scrollTop + view) return; // 이미 다 보임
+      const y = Math.max(0, Math.min(top, bottom - view));
+      if (qCard.scrollTo) qCard.scrollTo({ top: y, behavior: reduceMotion() ? "auto" : "smooth" });
+      else qCard.scrollTop = y;
+    });
+  }).observe(qFb, { childList: true });
 
   // ---- 클릭 · 호버 ----
   const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "extremes-pt", "law-bp", "law-strait", "law-base", "law-hatch", "mdl-hit", "p38-hit", "sido-fill", "parks-fill", "subbasins-fill", "basins-fill", "seas-fill"];

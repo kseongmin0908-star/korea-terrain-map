@@ -296,14 +296,16 @@
       document.body.classList.remove("pf-armed");
       $("profileHint").textContent = "A·B 핀을 끌어 옮기면 단면이 다시 그려집니다.";
       run();
+      App.keepInView([P.a, P.b]); // 열린 단면도 카드가 A·B를 가리면 보이는 곳으로 옮긴다
     }
   };
   P.show = function (a, b, cam) {
     P.clear();
     P.a = a; P.b = b;
     $("profileHint").textContent = "A·B 핀을 끌어 옮기면 단면이 다시 그려집니다.";
-    if (cam) App.map.flyTo(Object.assign({ duration: 1800, essential: true }, cam));
     run();
+    // 단면도 카드가 열린 뒤에 재서, 단면선 A–B가 카드에 가리지 않는 곳에 들어오게(대표 구간의 확대 정도는 넘지 않게)
+    if (cam) App.fitCam([a, b], { padding: 50, maxZoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing, duration: 1800 });
   };
   P.clear = function () {
     P.armed = false; P.a = P.b = null; P.samples = null;
