@@ -16,7 +16,7 @@
   --ok: #2f7d4a;
   --bad: #b0402a;
   --serif: "Noto Serif KR", "Batang", serif;
-  --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -436,6 +436,36 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
 .toast.hidden { display: none; }
 .toast-url { display: block; width: 100%; margin-top: 6px; font-size: 12px; padding: 5px 6px; border-radius: 6px; border: 0; }
 @media (max-width: 820px) { .toast { bottom: auto; top: 70px; } }
+
+/* 지도 불러오는 중 · 지도를 열 수 없을 때 · 인터넷 연결 알림 (js/map.js, js/pwa.js) */
+.map-status { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4; width: max-content; max-width: calc(100% - 32px);
+  text-align: center; pointer-events: none; }
+.map-status-msg { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 10px 18px; border-radius: 999px;
+  background: rgba(244,239,228,.95); color: var(--ink); font-size: 15px; font-weight: 700; box-shadow: 0 6px 20px rgba(20,30,40,.2); }
+.map-spin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: map-spin .9s linear infinite; }
+@keyframes map-spin { to { transform: rotate(360deg); } }
+/* 15초가 지나도 준비되지 않으면 느린 인터넷 안내와 글 설명 링크를 보인다 */
+.map-status-slow { margin: 10px auto 0; max-width: 320px; padding: 8px 12px; border-radius: 10px; background: rgba(244,239,228,.95);
+  color: var(--ink-2); font-size: 13px; line-height: 1.5; visibility: hidden; animation: map-slow 0s 15s forwards; }
+.map-status-slow a { color: var(--accent); font-weight: 700; pointer-events: auto; }
+@keyframes map-slow { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .map-spin { animation: none; } }
+.map-status.fail { inset: 0; transform: none; width: auto; max-width: none; z-index: 8; display: flex; padding: 16px; overflow-y: auto;
+  background: var(--paper); text-align: left; pointer-events: auto; }
+.map-fail { margin: auto; max-width: 540px; background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px;
+  box-shadow: 0 10px 30px rgba(20,30,40,.15); font-size: 14.5px; line-height: 1.6; }
+.map-fail h2 { font-family: var(--serif); font-size: 19px; line-height: 1.4; margin: 0 0 8px; }
+.map-fail p { margin: 0 0 8px; }
+.map-fail-act { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+.map-fail-act a { background: var(--accent); color: #fff; border-radius: 8px; padding: 9px 16px; font-weight: 700; text-decoration: none; }
+.map-fail .learn-links { padding-bottom: 0; }
+/* 지도를 열 수 없으면 지도가 있어야 쓰는 메뉴는 숨기고 위 안내만 보인다 */
+body.no-map .sidebar, body.no-map .modes, body.no-map .search, body.no-map #guideBtn, body.no-map .net-note { display: none; }
+.net-note { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 7; width: max-content; max-width: min(460px, calc(100% - 110px));
+  display: flex; align-items: flex-start; gap: 4px; padding: 6px 4px 6px 12px; border: 1px solid #e0c48a; border-radius: 10px;
+  background: #fff3d6; color: var(--ink); font-size: 13px; line-height: 1.5; box-shadow: 0 6px 18px rgba(20,30,40,.18); }
+.net-note > span { padding: 2px 0; }
+.net-note-x { flex: none; min-width: 28px; min-height: 28px; border: 0; border-radius: 6px; background: none; padding: 0 4px; font-size: 20px; line-height: 1; color: var(--ink-2); }
 
 /* 시·도 */
 .sw-sido { height: 12px; background: linear-gradient(90deg, rgba(79,127,194,.35), rgba(63,154,90,.35), rgba(200,80,60,.35), rgba(217,130,43,.35)); border: 1.5px solid #5a4632; }

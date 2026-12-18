@@ -311,15 +311,99 @@
     ]
   };
 
-  const map = new maplibregl.Map({
-    container: "map", style,
-    center: [127.7, 37.3], zoom: 5.9, pitch: 50, bearing: 0, maxPitch: 80,
-    maxBounds: [[118, 30], [138, 45.5]],
-    attributionControl: { compact: true }
-  });
+  // ---- 첫 화면 카메라 ----
+  // 한반도 전체와 남한의 섬(제주·백령도·울릉도·독도)이 한눈에 들어오게 한다. 1280×800·1024×768(왼쪽 메뉴를 편 상태)에서
+  // 제주가 화면 아래로 잘리거나 아래 안내문에 가리지 않도록 가운데를 북위 35.9°에 둔다.
+  // 폭이 좁은 화면(휴대폰)은 울릉도·독도 대신 본토와 제주를 크게 보이고, 그래도 넘치면 fitHome에서 조금씩 멀리 본다.
+  const mapEl = document.getElementById("map");
+  const WIDE = !mapEl || mapEl.clientWidth >= 600;
+  const HOME = WIDE ? { center: [128.0, 35.9], zoom: 5.95, pitch: 50, bearing: 0 } : { center: [126.9, 35.3], zoom: 5.5, pitch: 50, bearing: 0 };
+  // 첫 화면에 꼭 들어와야 할 곳: 국토의 끝(비단섬·풍서리·마라도), 제주 서·동쪽 끝, 백령도 +
+  // 넓은 화면은 독도·울릉도, 좁은 화면은 본토 동해안 끝(두만강 하구·호미곶)
+  const HOME_PTS = [[124.18, 39.79], [129.95, 43.0], [126.27, 33.11], [126.16, 33.3], [126.95, 33.46], [124.71, 37.97]]
+    .concat(WIDE ? [[131.87, 37.24], [130.87, 37.5]] : [[130.7, 42.29], [129.57, 36.08]]);
+
+  // 지도 만들기. 지도 프로그램(MapLibre)을 못 받았거나(학교망 차단·끊긴 인터넷) WebGL을 쓸 수 없으면 안내를 띄우고 null
+  function makeMap() {
+    const why = !window.maplibregl ? "lib" : !window.WebGLRenderingContext ? "webgl" : "";
+    if (why) { mapFailed(why); return null; }
+    try {
+      return new maplibregl.Map({
+        container: "map", style,
+        center: HOME.center, zoom: HOME.zoom, pitch: HOME.pitch, bearing: HOME.bearing, maxPitch: 80,
+        maxBounds: [[118, 30], [138, 45.5]],
+        attributionControl: { compact: true }
+      });
+    } catch (err) {
+      console.error("[지도 만들기 실패]", err);
+      mapFailed(/webgl/i.test(String(err && err.message)) ? "webgl" : "error");
+      return null;
+    }
+  }
+  // 3D 지도를 열 수 없을 때: '불러오는 중' 자리에 까닭과 글로 읽는 설명(learn/) 링크를 보인다.
+  // 지도가 있어야 쓰는 메뉴는 CSS(body.no-map)로 숨기고, 다른 모듈은 App.map이 없으면 시작하지 않는다.
+  function mapFailed(why) {
+    App.noMap = why;
+    document.body.classList.add("no-map");
+    const el = document.getElementById("mapStatus");
+    if (!el) return;
+    const reason = why === "webgl"
+      ? "이 기기나 브라우저에서 3D 그래픽(WebGL)을 쓸 수 없어요. 브라우저 설정에서 '하드웨어 가속'을 켜거나, 브라우저를 최신으로 업데이트하거나, 다른 기기에서 열어 보세요."
+      : why === "lib"
+        ? (navigator.onLine === false
+          ? "인터넷 연결이 끊겨 3D 지도 프로그램을 내려받지 못했어요. 인터넷에 연결한 뒤 '다시 시도'를 눌러 주세요."
+          : "3D 지도 프로그램(MapLibre)을 내려받지 못했어요. 인터넷이 불안정하거나, 학교·회사 인터넷에서 지도 프로그램 주소(unpkg.com)를 막고 있을 수 있어요.")
+        : "지도를 만드는 중에 문제가 생겼어요. '다시 시도'를 눌러 보세요.";
+    el.className = "map-status fail";
+    el.innerHTML = `<div class="map-fail">
+        <h2>이 기기나 인터넷 환경에서는 3D 지도를 열 수 없어요</h2>
+        <p>${reason}</p>
+        <p>지도 없이도 강·산·지형 설명을 글과 표로 읽을 수 있어요.</p>
+        <div class="map-fail-act"><a href="learn/">글로 읽는 설명 모아 보기</a><button type="button" class="ghost" data-retry>다시 시도</button></div>
+      </div>`;
+    const links = document.querySelector(".learn-links");
+    if (links) el.firstElementChild.appendChild(links.cloneNode(true));
+    el.querySelector("[data-retry]").onclick = () => location.reload();
+  }
+
+  const map = makeMap();
+  if (!map) return;
   App.map = map;
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+  fitHome();
+  foldAttribution();
+
+  // 화면이 예상보다 좁거나 낮으면(작은 노트북·휴대폰 가로 화면 등) HOME_PTS가 다 들어올 때까지 조금씩 멀리 본다.
+  // 왼쪽 위 조작 버튼 줄(폭 약 40px, 높이 약 320px)과 아래쪽 안내문·휴대폰 아래 메뉴 자리는 비워 둔다.
+  function fitHome() {
+    const W = mapEl ? mapEl.clientWidth : 0, H = mapEl ? mapEl.clientHeight : 0, bottom = WIDE ? 70 : 46;
+    // 왼쪽 아래 안내문(.disclaimer)이 보이면 그 상자에 가려지는 곳도 비운다(글이 길어 여러 줄이 되는 좁은 화면)
+    const dis = document.querySelector(".map-wrap .disclaimer");
+    const dr = dis && dis.offsetParent && mapEl ? dis.getBoundingClientRect() : null, mr = dr && mapEl.getBoundingClientRect();
+    const under = q => dr && q.x >= dr.left - mr.left - 8 && q.x <= dr.right - mr.left + 8 && q.y >= dr.top - mr.top - 8;
+    const fits = () => HOME_PTS.every(p => {
+      const q = map.project(p);
+      return q.y >= 10 && q.y <= H - bottom && q.x <= W - 10 && q.x >= (q.y < 330 ? 48 : 10) && !under(q);
+    });
+    for (let i = 0; W && H && i < 30 && !fits(); i++) map.setZoom(map.getZoom() - 0.05);
+    App.homeView = { center: HOME.center.slice(), zoom: map.getZoom(), pitch: HOME.pitch, bearing: HOME.bearing }; // '처음 화면으로' 같은 버튼이 쓸 값
+  }
+  // 출처 표기(ⓘ)는 처음부터 접어 둔다. MapLibre의 compact 표기는 처음에 한 번 펼쳐졌다가 지도를 끌어야 접히는데,
+  // 펼친 상자가 지도 아래 안내문과 제주를 가린다. 저절로 펼쳐지는 첫 순간만 접고, 그 뒤로는 ⓘ 버튼으로 펼친다.
+  function foldAttribution() {
+    const el = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+    if (!el) return;
+    const fold = () => {
+      if (!el.classList.contains("maplibregl-compact-show")) return false;
+      el.classList.remove("maplibregl-compact-show"); // MapLibre가 지도를 끌 때 접는 방식과 같다
+      return true;
+    };
+    if (fold() || !window.MutationObserver) return;
+    const mo = new MutationObserver(() => { if (fold()) mo.disconnect(); });
+    mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+    el.addEventListener("click", () => mo.disconnect(), { capture: true, once: true }); // 학생이 먼저 ⓘ를 누르면 그대로 둔다
+  }
 
   // 흐름 방향 화살표 아이콘(선 방향 = 발원지 → 하구)
   function addArrowImage() {
@@ -346,11 +430,20 @@
   }
 
   App.exaggeration = 1.8;
+  // 바탕 지도·높이(지형) 타일을 30초 안에 4번 이상 못 받으면 '자료 일부를 받지 못했어요' 알림을 한 번 띄운다(js/pwa.js의 App.netNote)
+  const TILE_SRC = ["base-map", "base-sat", "dem-terrain", "dem-hill"];
+  let tileErrs = [];
   map.on("error", e => {
     if (e.sourceId && e.sourceId.startsWith("vw-")) return; // 범위 밖·실패 타일: 아래 Esri 타일이 대신 보임
     console.error(e.error || e);
+    if (!TILE_SRC.includes(e.sourceId)) return;
+    const now = Date.now();
+    tileErrs = tileErrs.filter(t => now - t < 30000).concat(now);
+    if (tileErrs.length >= 4 && App.netNote) App.netNote("tiles");
   });
   map.on("load", () => {
+    const st = document.getElementById("mapStatus");
+    if (st) st.remove(); // '지도를 불러오는 중…' 안내 걷기
     addArrowImage();
     map.setTerrain({ source: "dem-terrain", exaggeration: App.exaggeration });
     map.setSky && map.setSky({ "sky-color": "#bcd3e6", "horizon-color": "#efe9da", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-color": "#efe9da", "fog-ground-blend": 0.2 });

@@ -1,6 +1,7 @@
 // 지형 단면도: 두 점 사이의 높낮이 그래프
 (function () {
   const G = window.GEO, App = window.App;
+  if (!App.map) return; // 3D 지도를 열 수 없는 환경(js/map.js의 안내 참고)
   const $ = id => document.getElementById(id);
   const card = $("profileCard"), svg = $("profileSvg"), tip = $("profileTip");
   const P = (App.profile = { armed: false, a: null, b: null, samples: null });
@@ -24,7 +25,7 @@
           g.drawImage(img, 0, 0);
           return g.getImageData(0, 0, 256, 256).data;
         })
-        .catch(() => null));
+        .catch(() => { tiles.delete(k); return null; })); // 실패는 기억하지 않는다: 다음에 그릴 때 다시 받는다
     }
     return tiles.get(k);
   }
@@ -120,7 +121,12 @@
     const pts = Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
     const el = await elevations(pts);
     if (P.a !== a || P.b !== b) return; // 그 사이 다른 단면을 골랐음
-    if (el.every(v => v === null)) { $("profileStats").textContent = "고도 자료를 불러오지 못했습니다. 인터넷 연결을 확인하세요."; return; }
+    if (el.some(v => v === null)) { // 고도 타일을 하나라도 못 받으면 빈 구간을 평평하게 채워 그리지 않고, 다시 받을 수 있게 한다
+      P.samples = null; $("profileRain").innerHTML = ""; $("profileRainNote").textContent = "";
+      $("profileStats").innerHTML = `고도 자료${el.every(v => v === null) ? "를" : " 일부를"} 불러오지 못했습니다. 인터넷 연결을 확인하세요. <button type="button" class="chip" id="profileRetry">다시 불러오기</button>`;
+      $("profileRetry").onclick = run;
+      return;
+    }
     for (let i = 0; i < el.length; i++) if (el[i] === null) el[i] = i ? el[i - 1] : 0;
 
     // 단면선이 지나는 강·산맥, 가까운 산·고개

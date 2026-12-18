@@ -1,6 +1,7 @@
 // 기후 레이어: 평년값 색칠 지도 + 관측 지점 + 기후 그래프 카드
 (function () {
   const G = window.GEO, App = window.App, map = App.map;
+  if (!map) return; // 3D 지도를 열 수 없는 환경(js/map.js의 안내 참고)
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const V = G.climateVars;

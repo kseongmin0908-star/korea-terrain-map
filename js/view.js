@@ -1,6 +1,7 @@
 // 시점 조작: 회전·기울기 버튼, 자동 회전, 첫 방문 조작 안내
 (function () {
   const App = window.App, map = App.map;
+  if (!map) return; // 3D 지도를 열 수 없는 환경(js/map.js의 안내 참고)
   const $ = id => document.getElementById(id);
   const touch = matchMedia("(pointer: coarse)").matches;
 
