@@ -6,25 +6,78 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   let st = { q: {}, seen: {}, tours: {}, follow: {}, sessions: 0, days: {} };
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) st = Object.assign(st, JSON.parse(raw));
-  } catch (e) { /* 저장소를 쓸 수 없으면 이번 방문 동안만 기록 */ }
+  // 저장이 막힌 브라우저(시크릿 창, 저장 공간 꽉 참, 쿠키·사이트 데이터 차단 등)에서는 이번 방문 동안만 기록하고, 한 번 알려 준다
+  let saveOk = true, warned = false, raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { saveOk = false; }
+  try { if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { /* 망가진 기록은 버리고 새로 시작 */ }
+  ["q", "seen", "tours", "follow", "days"].forEach(k => { if (!st[k] || typeof st[k] !== "object") st[k] = {}; });
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); saveOk = true; }
+    catch (e) { saveOk = false; warnOnce(); }
+  }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ }
+    persist();
     render();
   }
+  // 알림 띠(한 번만): 공유 알림과 같은 모양
+  const toast = document.createElement("div");
+  toast.className = "toast hidden";
+  toast.setAttribute("role", "status");
+  document.body.appendChild(toast);
+  function warnOnce() {
+    if (warned) return;
+    warned = true;
+    toast.innerHTML = "<b>이 브라우저에서는 학습 기록이 저장되지 않아요.</b> 이 창을 닫으면 푼 문제와 진도가 사라져요.";
+    toast.classList.remove("hidden");
+    setTimeout(() => toast.classList.add("hidden"), 8000);
+  }
 
-  const qKey = q => q.q; // 문항 문장을 그대로 키로 사용
+  // 기록의 열쇠: 문항마다 바뀌지 않는 번호(id). 문장을 고쳐도 기록이 그대로 이어진다 (번호가 없는 문항만 문장을 쓴다)
+  const qKey = q => q.id || q.q;
+  // 예전에는 문항 문장을 열쇠로 썼다. 그 기록을 번호로 옮긴다. 문장이 바뀐 문항은 예전 문장도 함께 찾는다.
+  const OLD_TEXT = {
+    "지리산 서쪽·남쪽을 감싸 흐르며 하류가 전남·경남 경계가 되는 강을 클릭하세요.": "q004",
+    "전라북도와 전라남도를 가르는 노령산맥을 클릭하세요.": "q011"
+  };
+  // 같은 문항의 기록이 둘이면 푼 횟수는 더하고, 복습 단계·날짜는 더 최근에 푼 기록을 따른다
+  function mergeRec(a, b) {
+    const recent = (b.t || 0) > (a.t || 0) ? b : a;
+    return Object.assign({}, recent, { n: (a.n || 0) + (b.n || 0), ok: (a.ok || 0) + (b.ok || 0) });
+  }
+  function migrateKeys() {
+    const toId = {}, has = {};
+    G.quiz.forEach(q => { if (q.id) { toId[q.q] = q.id; has[q.id] = true; } });
+    Object.keys(OLD_TEXT).forEach(s => { if (has[OLD_TEXT[s]] && !toId[s]) toId[s] = OLD_TEXT[s]; });
+    let moved = false;
+    Object.keys(st.q).forEach(k => {
+      const id = toId[k];
+      if (!id || id === k) return;
+      const r = st.q[k];
+      delete st.q[k];
+      st.q[id] = st.q[id] ? mergeRec(st.q[id], r) : r;
+      moved = true;
+    });
+    return moved;
+  }
+
   // 간격 복습: 맞힐수록 다음 복습까지 간격이 길어진다 (틀리면 1단계로)
+  // 복습일은 시각이 아니라 날짜로 센다: 푼 날로부터 N일 뒤 0시(이 기기의 시각 기준)부터 복습할 때가 된다
   const DAY = 864e5, GAP = [0, 1, 3, 7, 14, 30];
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  Object.values(st.q).forEach(r => { // 예전 기록에 복습 단계 채우기
-    if (r.box) return;
-    r.box = r.wrong ? 1 : Math.min(3, Math.max(1, r.ok));
-    r.due = (r.t || Date.now()) + GAP[r.box] * DAY;
+  const dayStart = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const dueAt = (t, box) => {
+    const d = new Date(t), gap = GAP[Math.max(0, Math.min(GAP.length - 1, box | 0))];
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + gap).getTime();
+  };
+  let changed = migrateKeys();
+  Object.values(st.q).forEach(r => {
+    if (!r || typeof r !== "object") return;
+    if (!r.box) r.box = r.wrong ? 1 : Math.min(3, Math.max(1, r.ok || 0)); // 예전 기록에 복습 단계 채우기
+    // 예전 복습일(푼 시각 + N×24시간)은 그날 0시로 맞춘다
+    const due = typeof r.due === "number" && isFinite(r.due) ? dayStart(r.due) : dueAt(r.t || Date.now(), r.box);
+    if (due !== r.due) { r.due = due; changed = true; }
   });
-  st.days = st.days || {};
+  if (changed && saveOk) persist();
   function streak() {
     let n = 0; const d = new Date();
     if (!st.days[today()]) d.setDate(d.getDate() - 1); // 오늘 아직 안 했으면 어제부터 센다
@@ -51,7 +104,7 @@
       r.last = ok; r.t = Date.now();
       r.wrong = !ok ? true : false;
       r.box = ok ? Math.min(5, (r.box || 0) + 1) : 1;
-      r.due = Date.now() + GAP[r.box] * DAY;
+      r.due = dueAt(r.t, r.box); // 1·3·7·14·30일 뒤 그날 0시
       st.days[today()] = (st.days[today()] || 0) + 1;
       save();
     },
@@ -75,6 +128,11 @@
   });
 
   // ---------- 화면 ----------
+  // '내 학습 진도' 아래 안내: 저장이 막혀 있는 동안만 보인다
+  const warnEl = document.createElement("p");
+  warnEl.className = "hint pg-warn hidden";
+  warnEl.textContent = "이 브라우저에서는 학습 기록이 저장되지 않아요(시크릿 창이거나 사이트 데이터 저장이 막혀 있을 수 있어요). 이 창을 닫으면 기록이 사라져요.";
+  if ($("progressBox")) $("progressBox").before(warnEl);
   function bar(label, done, total, pct, sub) {
     const w = total ? Math.round((100 * done) / total) : 0;
     return `<div class="pg-row"><div class="pg-top"><span>${label}</span><span>${sub}</span></div>
@@ -99,13 +157,20 @@
     h += bar("강 따라가기 완주", fN, G.follow.length, null, `${fN}/${G.follow.length}`);
     $("progressBox").innerHTML = h;
 
-    // 오늘의 복습 · 연속 학습
+    // 오늘의 복습 · 연속 학습 (지금 있는 문항의 기록만 센다)
     const due = P.dueList(), sk = streak();
+    const recs = G.quiz.map(q => st.q[qKey(q)]).filter(r => r && isFinite(r.due));
     $("dueStart").disabled = !due.length;
-    $("dueStart").textContent = due.length ? `오늘의 복습 시작 (${Math.min(10, due.length)}문제)` : "오늘 복습할 문제를 다 풀었어요";
-    const next = Object.values(st.q).filter(r => r.due > Date.now()).sort((a, b) => a.due - b.due)[0];
-    $("dueInfo").innerHTML = (sk ? `<b class="streak">${sk}일 연속 공부 중</b> · ` : "") +
-      (due.length ? `복습할 때가 된 문제 <b>${due.length}개</b>` : next ? `다음 복습: ${Math.max(1, Math.ceil((next.due - Date.now()) / DAY))}일 뒤` : "퀴즈를 풀면 복습 일정이 생겨요");
+    $("dueStart").textContent = due.length ? `오늘의 복습 시작 (${Math.min(10, due.length)}문제)`
+      : recs.length ? "오늘은 복습할 문제가 없어요" : "아직 복습할 문제가 없어요 — 퀴즈를 먼저 풀어 보세요";
+    let info = "퀴즈에서 푼 문제가 날짜에 맞춰 여기에 다시 나와요.";
+    if (due.length) info = `복습할 때가 된 문제 <b>${due.length}개</b>`;
+    else if (recs.length) { // 복습일은 0시로 맞춰져 있으므로 날짜 차이로 센다
+      const next = Math.min(...recs.map(r => r.due)), d = Math.round((next - dayStart(Date.now())) / DAY);
+      info = `다음 복습: <b>${d <= 1 ? "내일" : d + "일 뒤"}</b> (${recs.filter(r => r.due === next).length}문제)`;
+    }
+    $("dueInfo").innerHTML = (sk ? `<b class="streak">${sk}일 연속 공부 중</b> · ` : "") + info;
+    warnEl.classList.toggle("hidden", saveOk);
 
     // 오답 노트
     const wl = P.wrongList();
