@@ -84,22 +84,37 @@
     <section class="panel" id="panel-explore">
       <h2>지도에 보일 것</h2>
       <div class="toggles">
-        <label><input type="checkbox" data-layer="rivers" checked><span class="sw sw-river"></span>강 <em class="tag-approx">선은 근사</em></label>
-        <label class="sub"><input type="checkbox" data-layer="flow" checked><span class="sw-arrow">›</span>흐르는 방향 화살표</label>
-        <label class="sub"><input type="checkbox" data-layer="streams"><span class="sw sw-streams"></span>공식 하천망 (국가·지방하천, 3,900여 개)</label>
-        <label><input type="checkbox" data-layer="ranges" checked><span class="sw sw-range1"></span>산맥 <em class="tag-approx">근사</em></label>
-        <label><input type="checkbox" data-layer="peaks" checked><span class="sw sw-peak"></span>산</label>
-        <label><input type="checkbox" data-layer="points" checked><span class="sw sw-point"></span>고개·발원지·합류점</label>
-        <label><input type="checkbox" data-layer="sites" checked><span class="sw sw-site"></span>시험에 나오는 지형 사례</label>
-        <label><input type="checkbox" data-layer="basins"><span class="sw sw-basin"></span>유역 · 분수계</label>
-        <label><input type="checkbox" data-layer="regions"><span class="sw sw-region"></span>지역 이름 <em class="tag-approx">범위 근사</em></label>
-        <label><input type="checkbox" data-layer="sido"><span class="sw sw-sido"></span>시·도 경계 · 도 이름 유래</label>
-        <label><input type="checkbox" data-layer="parks"><span class="sw sw-park"></span>국립공원 24곳</label>
-        <label><input type="checkbox" data-layer="seas"><span class="sw sw-seas"></span>우리 바다: 내수·영해·접속 수역·EEZ <em class="tag-ref">참고용</em></label>
-        <label class="sub"><input type="checkbox" data-layer="air"><span class="sw sw-air"></span>영공 (하늘 기둥으로 보기)</label>
-        <label><input type="checkbox" data-layer="baekdu"><span class="sw sw-baekdu"></span>백두대간</label>
-        <label><input type="checkbox" data-layer="p38"><span class="sw sw-p38"></span>38선 (북위 38°)</label>
-        <label><input type="checkbox" data-layer="mdl"><span class="sw sw-mdl"></span>휴전선 (군사 분계선) <em class="tag-approx">근사</em></label>
+        <h3 class="tg-head" id="tgLand">지형</h3>
+        <div class="tg-group" role="group" aria-labelledby="tgLand">
+          <label><input type="checkbox" data-layer="rivers" checked><span class="sw sw-river"></span>강 <em class="tag-approx" title="근사: 실제 물길을 대략 그린 선이에요(OpenStreetMap 물길을 단순화). 정확한 물길은 '공식 하천망'을 켜서 보세요.">선은 근사</em></label>
+          <label class="sub"><input type="checkbox" data-layer="flow" checked><span class="sw-arrow">›</span>흐르는 방향 화살표</label>
+          <label class="sub"><input type="checkbox" data-layer="streams"><span class="sw sw-streams"></span>공식 하천망 (국가·지방하천, 3,900여 개)</label>
+          <label><input type="checkbox" data-layer="ranges" checked><span class="sw-lines"><span class="ln ln-range1"></span><span class="ln ln-range2"></span></span>산맥 <small class="tg-note">1차 실선 · 2차 점선</small> <em class="tag-approx" title="근사: 고도 자료의 능선에 맞춰 대략 그린 선이에요. 산맥을 나누는 방법은 학설·교과서마다 달라요.">근사</em></label>
+          <label><input type="checkbox" data-layer="baekdu"><span class="sw sw-baekdu"></span>백두대간 <em class="tag-approx" title="근사: 물이 갈라지는 능선(분수계)을 고도 자료와 공식 유역 경계로 따라 그린 선이에요. 대간 위 고개와 대부분 0.3km 안으로 맞지만 실제와 조금 다를 수 있어요.">근사</em></label>
+          <label><input type="checkbox" data-layer="peaks" checked><span class="dot dot-peak"></span>산</label>
+          <label><input type="checkbox" data-layer="points" checked><span class="sw-dots"><span class="dot dot-pass"></span><span class="dot dot-src"></span><span class="dot dot-res"></span></span>고개·발원지·합류점·저수지</label>
+          <label><input type="checkbox" data-layer="sites" checked><span class="sw sw-site"></span>시험에 나오는 지형 사례</label>
+          <label><input type="checkbox" data-layer="basins"><span class="sw sw-basin"></span>유역 · 분수계</label>
+        </div>
+        <h3 class="tg-head" id="tgZone">구역 · 경계</h3>
+        <div class="tg-group" role="group" aria-labelledby="tgZone">
+          <label><input type="checkbox" data-layer="regions"><span class="sw sw-region"></span>전통 지역 이름 <em class="tag-approx" title="근사: 전통 지역 이름은 원래 뚜렷한 경계가 없어서, 색칠한 범위는 대략이에요.">범위 근사</em></label>
+          <label><input type="checkbox" data-layer="sido"><span class="sw sw-sido"></span>시·도 경계 · 도 이름 유래</label>
+          <label><input type="checkbox" data-layer="parks"><span class="sw sw-park"></span>국립공원 24곳</label>
+          <label><input type="checkbox" data-layer="seas"><span class="sw sw-seas"></span>우리 바다: 내수·영해·접속 수역·EEZ <em class="tag-ref" title="참고용: 국제 공개 자료(Marine Regions)를 단순화한 참고 그림이에요. 법령 좌표로 그린 것이 아니고, EEZ 바깥 경계는 아직 확정되지 않았어요. 검은 직선 기선과 대한 해협의 빨간 선은 법령대로 그렸어요.">참고용</em></label>
+          <label class="sub"><input type="checkbox" data-layer="air"><span class="sw sw-air"></span>영공 (하늘 기둥으로 보기)</label>
+          <label><input type="checkbox" data-layer="p38"><span class="sw sw-p38"></span>38선 (북위 38°)</label>
+          <label><input type="checkbox" data-layer="mdl"><span class="sw sw-mdl"></span>휴전선 (군사 분계선) <em class="tag-approx" title="근사: OpenStreetMap 기여자가 그린 남북 경계선을 단순화한 선이라, 실제 군사 분계선 표지와 다를 수 있어요.">근사</em></label>
+        </div>
+      </div>
+
+      <div class="acc-entry">
+        <p class="acc-line"><em class="tag-approx">근사</em>는 위치·모양을 대략 그린 것, <em class="tag-ref">참고용</em>은 법으로 확정된 경계가 아닌 참고 그림이에요. 산·고개 같은 점의 위치도 대략이에요.</p>
+        <button type="button" class="ghost wide" data-open-sources><span aria-hidden="true">📋</span> 자료 출처·정확도 보기</button>
+        <details class="acc-detail">
+          <summary>선과 수치는 어디서 왔나요?</summary>
+          <p>강은 OpenStreetMap 물길을 단순화한 선, 산맥은 고도 자료로 능선에 맞춘 선입니다(산맥 구분은 학설에 따라 다름). 남한 하천의 유로연장·유역면적은 기후에너지환경부 하천일람과 한강홍수통제소 표준유역 정보(공공데이터포털)를 따랐고, 유역 경계는 국토교통부 수자원단위지도(브이월드, 한강홍수통제소 제공)를 화면용으로 단순화했습니다(북한 지역은 고도 자료로 계산한 근사 범위). 수치는 조사 기관·시기에 따라 조금씩 다를 수 있습니다.</p>
+        </details>
       </div>
 
       <h2>지형 단면도</h2>
@@ -108,25 +123,34 @@
       <p class="hint" id="profileHint"></p>
       <div class="chips" id="profilePresets"></div>
 
-      <h2>바탕 지도</h2>
-      <div class="seg" id="baseSeg">
-        <button data-base="map" class="active">지형</button>
-        <button data-base="vmap" title="지명이 표시된 국토교통부 브이월드 지도">지명 지도</button>
-        <button data-base="sat" title="국토교통부 브이월드 항공사진">항공사진</button>
-        <button data-base="relief">음영만</button>
-      </div>
-
-      <h2>높이 과장 <output id="exagOut">1.8배</output></h2>
-      <input type="range" id="exag" min="1" max="3.5" step="0.1" value="1.8">
-      <p class="hint">드래그: 이동 · 오른쪽 드래그(또는 Ctrl+드래그): 회전·기울이기 · 휴대폰은 두 손가락으로 돌리고 기울이기</p>
+      <details class="view-set">
+        <summary>화면 설정 <small>바탕 지도 · 높이 과장 · 조작법</small></summary>
+        <p class="vs-head">바탕 지도</p>
+        <div class="seg" id="baseSeg">
+          <button data-base="map" class="active">지형</button>
+          <button data-base="vmap" title="지명이 표시된 국토교통부 브이월드 지도">지명 지도</button>
+          <button data-base="sat" title="국토교통부 브이월드 항공사진">항공사진</button>
+          <button data-base="relief">음영만</button>
+        </div>
+        <p class="vs-head"><label for="exag">높이 과장</label> <output id="exagOut" for="exag">1.8배</output></p>
+        <input type="range" id="exag" min="1" max="3.5" step="0.1" value="1.8">
+        <p class="vs-head">조작법</p>
+        <p class="hint">드래그: 이동 · 오른쪽 드래그(또는 Ctrl+드래그): 회전·기울이기 · 휴대폰은 두 손가락으로 돌리고 기울이기</p>
+      </details>
 
       <h2>범례</h2>
       <ul class="legend">
         <li><span class="ln ln-range1"></span>1차 산맥 (높고 연속적)</li>
         <li><span class="ln ln-range2"></span>2차 산맥 (낮고 끊어짐)</li>
+        <li><span class="ln ln-baekdu"></span>백두대간</li>
         <li><span class="ln ln-river"></span>본류 <span class="ln ln-trib"></span>지류 <span class="sw-arrow">›</span>흐르는 방향</li>
         <li><span class="dot dot-peak"></span>산 <span class="dot dot-pass"></span>고개 <span class="dot dot-src"></span>발원지·합류점</li>
+        <li><span class="dot dot-res"></span>저수지 <span class="sw-station"></span>기후 관측 지점 <small>(기후 지도를 켜면 보여요)</small></li>
+        <li class="lg-sites">시험에 나오는 지형 사례 <span class="lg-cats" id="legendSites"></span></li>
       </ul>
+
+      <!-- 기후 (js/climate.js가 채움) -->
+      <div id="climateSlot"></div>
 
       <h2>목록에서 찾기</h2>
       <div id="featureList" class="feature-list"></div>
@@ -271,8 +295,7 @@
       </div>
     </article>
 
-    <p class="disclaimer">강은 OpenStreetMap 물길을 단순화한 선, 산맥은 고도 자료로 능선에 맞춘 선입니다(산맥 구분은 학설에 따라 다름). 남한 하천의 유로연장·유역면적은 기후에너지환경부 하천일람과 한강홍수통제소 표준유역 정보(공공데이터포털)를 따랐고, 유역 경계는 국토교통부 수자원단위지도(브이월드, 한강홍수통제소 제공)를 화면용으로 단순화했습니다(북한 지역은 고도 자료로 계산한 근사 범위). 수치는 조사 기관·시기에 따라 조금씩 다를 수 있습니다.</p>
-    <button type="button" class="ghost wide" data-open-sources>📋 자료 출처·정확도·기준 시점 보기</button>
+    <button type="button" class="disclaimer" data-open-sources title="자료 출처·정확도·기준 시점 보기 (선과 점의 위치는 대략 그린 것이 많아요)"><span aria-hidden="true">ⓘ</span> 자료 출처·정확도</button>
   </section>
 </main>
 

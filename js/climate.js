@@ -23,14 +23,17 @@
   box.innerHTML = `
     <h2>기후 <small class="muted">1991~2020 평년값</small></h2>
     <label class="clim-toggle"><input type="checkbox" data-layer="climate"><span class="sw sw-clim"></span>기후 지도 색칠하기</label>
-    <label class="clim-toggle sub"><input type="checkbox" data-layer="stations" checked><span class="sw-dot"></span>관측 지점 표시 (검은 점)</label>
+    <label class="clim-toggle sub"><input type="checkbox" data-layer="stations" checked aria-describedby="climStNote"><span class="sw-station" aria-hidden="true"></span>관측 지점 표시 (흰 네모)</label>
+    <p class="clim-st-note" id="climStNote">기후 지도를 켜면 고를 수 있어요.</p>
     <div class="seg clim-seg" id="climSeg">${Object.entries(V).map(([k, v]) =>
       `<button data-cv="${k}" class="${k === cur ? "active" : ""}">${esc(v.name.replace(" (6~9월)", ""))}</button>`).join("")}</div>
     <div class="clim-legend" id="climLegend"></div>
     <p class="hint" id="climDesc"></p>
-    <p class="hint">점을 누르면 그 지점의 기후 그래프가 나와요. 출처: <a href="${G.climateSource.url}" target="_blank" rel="noopener">${esc(G.climateSource.name)}</a></p>`;
-  const anchor = document.querySelector("#panel-explore .toggles");
-  anchor.after(...box.children);
+    <p class="hint">흰 네모(관측 지점)를 누르면 그 지점의 기후 그래프가 나와요. 출처: <a href="${G.climateSource.url}" target="_blank" rel="noopener">${esc(G.climateSource.name)}</a></p>`;
+  // 탐색 메뉴의 '기후' 자리(범례 아래, index.html #climateSlot). 자리가 없으면 '지도에 보일 것' 바로 아래
+  const slot = $("climateSlot"), anchor = document.querySelector("#panel-explore .toggles");
+  if (slot) slot.append(...box.children);
+  else if (anchor) anchor.after(...box.children);
 
   $("climSeg").addEventListener("click", e => {
     const b = e.target.closest("[data-cv]");
@@ -58,6 +61,22 @@
   }
 
   // ---------- 지도 레이어 ----------
+  // 관측 지점 기호: 흰 네모 + 진한 테두리 + 바깥 흰 테. 산(흰 테두리 검은 점)·발원지(파란 테 흰 점)와 모양으로 구별된다
+  const ST_ICON = "station-sq";
+  function addStationIcon() {
+    if (map.hasImage(ST_ICON)) return true;
+    const R = 2, S = 14 * R; // 화면 14px 네모를 2배 해상도로 그린다
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = S;
+    const g = cv.getContext("2d");
+    if (!g) return false;
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, S, S); // 바깥 흰 테 1px: 진한 색 바탕에서도 보이게
+    g.fillStyle = "#24303a"; g.fillRect(R, R, S - 2 * R, S - 2 * R); // 진한 테두리 2.5px
+    g.fillStyle = "#ffffff"; g.fillRect(3.5 * R, 3.5 * R, S - 7 * R, S - 7 * R); // 흰 속 7px
+    map.addImage(ST_ICON, g.getImageData(0, 0, S, S), { pixelRatio: R });
+    return true;
+  }
+  map.on("styleimagemissing", e => { if (e.id === ST_ICON) addStationIcon(); });
   function addLayers() {
     if (map.getSource("climate-img")) return;
     map.addSource("climate-img", { type: "image", url: V[cur].img, coordinates: G.climateBounds });
@@ -68,15 +87,44 @@
       type: "Feature", properties: { id: s.id, name: s.name }, geometry: { type: "Point", coordinates: s.c } })) } });
     map.addLayer({ id: "climate-hl", type: "circle", source: "climate-st", filter: ["in", ["get", "id"], ["literal", []]],
       paint: { "circle-radius": 11, "circle-color": "#ffd23f", "circle-opacity": 0.85, "circle-blur": 0.3, "circle-pitch-alignment": "viewport" } });
-    map.addLayer({ id: "climate-pt", type: "circle", source: "climate-st", layout: { visibility: "none" },
-      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 9, 4.5], "circle-color": "#24303a",
-        "circle-stroke-color": "#fff", "circle-stroke-width": 1, "circle-pitch-alignment": "viewport" } });
+    let icon = false;
+    try { icon = addStationIcon(); } catch (err) { console.error(err); }
+    if (icon) map.addLayer({ id: "climate-pt", type: "symbol", source: "climate-st",
+      layout: { visibility: "none", "icon-image": ST_ICON, "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 9, 0.9],
+        "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "viewport", "icon-rotation-alignment": "viewport" } });
+    // 네모 그림(또는 그 층)을 못 만들었으면 흰 속 + 진한 테두리의 작은 원으로 대신한다(누르기·켜고 끄기는 같음)
+    if (!map.getLayer("climate-pt")) map.addLayer({ id: "climate-pt", type: "circle", source: "climate-st", layout: { visibility: "none" },
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 1.8, 9, 3.5], "circle-color": "#ffffff",
+        "circle-stroke-color": "#24303a", "circle-stroke-width": 2, "circle-pitch-alignment": "viewport" } });
     App.groups.climate = ["climate-ras"];
     App.setLayer("climate", !!App.layerOn.climate);
   }
   App.groups.climate = [];
   App.layerOn.climate = false;
   App.layerOn.stations = true;
+
+  // '관측 지점 표시'는 기후 지도를 켰을 때만 고를 수 있다(꺼져 있으면 흐리게 + 까닭 한 줄).
+  // 기후 지도는 체크·기후 버튼·투어·퀴즈·공유 링크 어디서든 App.setLayer로 켜고 끄므로 그 뒤에 맞춘다
+  function syncStations() {
+    const cb = document.querySelector('#panel-explore input[data-layer="stations"]');
+    if (!cb) return;
+    const on = !!App.layerOn.climate;
+    cb.disabled = !on;
+    // 숨긴 풀이도 aria-describedby로 이어져 있으면 화면 읽기 프로그램이 읽으므로, 꺼져 있을 때만 잇는다
+    if (on) cb.removeAttribute("aria-describedby");
+    else cb.setAttribute("aria-describedby", "climStNote");
+    const lb = cb.closest("label");
+    if (lb) lb.classList.toggle("off", !on);
+    const note = $("climStNote");
+    if (note) note.hidden = on;
+  }
+  const setLayer0 = App.setLayer;
+  App.setLayer = function (key) {
+    const r = setLayer0.apply(this, arguments);
+    if (key === "climate") syncStations();
+    return r;
+  };
+  syncStations();
   App.ready ? addLayers() : document.addEventListener("app:ready", addLayers, { once: true });
   map.on("styledata", () => { if (App.ready && !map.getSource("climate-img")) addLayers(); });
   legend();

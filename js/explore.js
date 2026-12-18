@@ -20,15 +20,16 @@
     const a = alt ? `, 유역면적: <a href="${alt.url}" target="_blank" rel="noopener">${esc(alt.name)}</a>` : "";
     return `<p class="src-note">출처: <a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a> ${year}년 일람${a} · 자료마다 유역을 잡는 범위가 달라 교과서 수치와 다를 수 있어요.${extra ? " " + esc(extra) : ""}</p>`;
   }
-  // 정확도·기준 시점 상자
-  function accBox(type, it) {
-    if (!G.accuracyOf) return "";
+  // 정확도·기준 시점 상자. extra: 정확도 줄 아래에 붙일 출처 문장(강·유역 카드). 상자를 못 만들어도 출처 문장은 남긴다
+  function accBox(type, it, extra) {
+    extra = extra || "";
+    if (!G.accuracyOf) return extra;
     const { rows, asOf } = G.accuracyOf(type, it);
-    if (!rows.length) return "";
+    if (!rows.length) return extra;
     const L = G.accLevels;
     return `<div class="acc"><div class="acc-head">이 자료의 정확도${asOf ? `<span class="acc-asof">기준: ${esc(asOf)}</span>` : ""}</div>` +
       rows.map(([what, lv, note]) => `<div class="acc-row"><span class="acc-badge acc-${lv}" title="${esc(L[lv].desc)}">${esc(L[lv].name)}</span><b>${esc(what)}</b> ${esc(note)}</div>`).join("") +
-      `<button type="button" class="acc-more" data-open-sources>자료 출처·정확도 전체 보기</button></div>`;
+      extra + `<button type="button" class="acc-more" data-open-sources>자료 출처·정확도 전체 보기</button></div>`;
   }
   function examBox(list) {
     return list && list.length ? `<div class="exam"><b>시험 포인트</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
@@ -96,6 +97,7 @@
     if (!e) return "";
     const { type, item: it } = e;
     let h = "";
+    let accExtra = ""; // 긴 출처 문장: 설명·시험 포인트를 먼저 읽도록 맨 아래 정확도 상자 안에 둔다
     if (type === "peak") {
       h += `<div class="kind">${KIND.peak}${it.rock ? " · " + esc(it.rock) : ""}</div><h3>${esc(it.name)}<small>${fmt(it.h)}m</small></h3>`;
       h += `<dl class="facts"><dt>높이</dt><dd>${fmt(it.h)}m</dd>${it.range ? `<dt>산맥</dt><dd>${esc(App.index[it.range].item.name)}</dd>` : ""}</dl>`;
@@ -113,7 +115,7 @@
       const facts = Object.entries(it.facts || {}).filter(([k]) => !(off && k === "길이"));
       if (off) facts.unshift(["유로연장", `${fmtD(off.len)}km`], ...(off.area ? [["유역면적", `${fmtD(off.area)}km²`]] : []));
       if (facts.length) h += `<dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
-      if (off) h += srcNote(off.year, off.areaNote, off.areaSrc);
+      if (off) accExtra = srcNote(off.year, off.areaNote, off.areaSrc);
       h += `<p>${esc(it.desc)}</p>`;
       if (it.naming) h += `<div class="naming"><b>이름은 어디서, 어떻게 나뉘나</b>${esc(it.naming)}</div>`;
       const bid = App.basinOf[it.id];
@@ -138,8 +140,8 @@
       if (off && off.area) h += `<dt>본류 유역면적</dt><dd>${fmtD(off.area)}km² <small class="muted">(하천일람 등)</small></dd>`;
       if (names) h += `<dt>포함 하천</dt><dd>${esc(names)}</dd>`;
       h += `</dl>`;
-      if (it.computed) h += `<p class="src-note">북한 지역은 공식 경계 자료가 없어, 지도에 칠한 범위는 고도 자료로 계산한 근사 범위입니다.</p>`;
-      else h += `<p class="src-note">경계: ${esc(G.basinSource.name)}. 화면용으로 경계선을 조금 단순화했습니다.${off && off.area ? " 권역에는 본류로 들지 않고 바다로 곧장 가는 주변 하천이나 북한 지역이 함께 들어 있어 본류 유역면적과 다를 수 있습니다." : ""}</p>`;
+      if (it.computed) accExtra = `<p class="src-note">북한 지역은 공식 경계 자료가 없어, 지도에 칠한 범위는 고도 자료로 계산한 근사 범위입니다.</p>`;
+      else accExtra = `<p class="src-note">경계: ${esc(G.basinSource.name)}. 화면용으로 경계선을 조금 단순화했습니다.${off && off.area ? " 권역에는 본류로 들지 않고 바다로 곧장 가는 주변 하천이나 북한 지역이 함께 들어 있어 본류 유역면적과 다를 수 있습니다." : ""}</p>`;
       if (it.coast) h += `<p>${esc(it.coast)}</p>`;
       h += `<p>이 범위에 떨어진 빗물은 모두 같은 물줄기로 모여 빠져나갑니다. 경계선(점선)이 물을 가르는 <b>분수계</b>이며, 대부분 산줄기의 능선을 따라갑니다. 지도를 확대하면 더 작게 나눈 <b>중권역</b>과 <b>표준유역</b> 경계도 보입니다.</p>`;
       if (it.note) h += `<p>${esc(it.note)}</p>`;
@@ -220,7 +222,7 @@
       h += `<div class="kind">${KIND.region}</div><h3>${esc(it.name)}<small>${esc(it.sub)}</small></h3>`;
       h += `<div class="naming"><b>나뉜 기준</b>${esc(it.rule)}</div><p>${esc(it.desc)}</p>`;
     }
-    h += accBox(type, it);
+    h += accBox(type, it, accExtra);
     const rel = related(type, it).filter((v, i, a) => a.indexOf(v) === i && v !== it.id);
     if (rel.length) h += `<div class="kind" style="margin-top:10px">${type === "site" ? "같은 종류의 지형" : "함께 보기"}</div><div class="related">${rel.map(chip).join("")}</div>`;
     return h;
@@ -316,13 +318,28 @@
     ["국립공원 (지정 순)", (G.parks || []).map(x => x.id)],
     ["우리 바다와 하늘 (영역)", (G.zones || []).map(x => x.id).concat((G.extremes || []).map(x => x.id))]
   ];
-  list.innerHTML = sections.map(([t, ids], i) =>
-    `<details${i === 0 ? " open" : ""}><summary>${t} <small>(${ids.length})</small></summary><div class="chips">${ids.map(chip).join("")}</div></details>`).join("");
+  // 모두 접어 두어 메뉴를 짧게 한다(필요한 묶음만 펼쳐 보기)
+  list.innerHTML = sections.map(([t, ids]) =>
+    `<details><summary>${t} <small>(${ids.length})</small></summary><div class="chips">${ids.map(chip).join("")}</div></details>`).join("");
   list.addEventListener("click", e => {
     const b = e.target.closest("[data-goto]");
     if (!b) return;
     App.showInfo(b.dataset.goto, true);
     if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("collapsed");
+  });
+
+  // 범례: 지형 사례 다섯 가지(지도 점과 같은 색 + 옅은 둘레 + 첫 글자, 색만으로 구분하지 않게)
+  const lgSites = document.getElementById("legendSites");
+  if (lgSites && G.siteCats) lgSites.innerHTML = Object.values(G.siteCats).map(c => {
+    const ring = /^#[0-9a-f]{6}$/i.test(c.color) ? c.color + "38" : "transparent"; // 지도의 둘레 원처럼 22% 투명도
+    return `<span class="lg-site"><i class="site-dot" style="--c:${c.color};--r:${ring}" aria-hidden="true">${esc(c.name.charAt(0))}</i>${esc(c.name)}</span>`;
+  }).join("");
+
+  // 메뉴의 정확도 배지(선은 근사·근사·범위 근사·참고용)는 눌러도 체크가 바뀌지 않게 한다.
+  // 뜻은 마우스를 올리면(title) 보이고, 체크 목록 바로 아래 한 줄 풀이에도 적어 두었다.
+  const explorePanel = document.getElementById("panel-explore");
+  if (explorePanel) explorePanel.addEventListener("click", e => {
+    if (e.target.closest && e.target.closest("label .tag-approx, label .tag-ref")) e.preventDefault();
   });
 
   App.exploreClick = function (fs) {

@@ -2,7 +2,7 @@
 window.GEO = window.GEO || {};
 GEO.siteCats = {
   river: { name: "하천 지형", color: "#1b6fb0" },
-  coast: { name: "해안 지형", color: "#0f9a9a" },
+  coast: { name: "해안 지형", color: "#0b7a7a" }, // 흰 글자·흰 바탕 위 글자 모두 4.5:1 넘게(예전 #0f9a9a는 3.4:1). 설명 페이지(learn/)와 같은 색
   volcano: { name: "화산 지형", color: "#c2410c" },
   karst: { name: "카르스트 지형", color: "#7c4dbd" },
   mount: { name: "산지 지형", color: "#5b7a2e" }
