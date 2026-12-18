@@ -29,10 +29,11 @@
 <meta name="twitter:description" content="3D 지형 지도로 강의 흐름, 산맥과 산의 높이, 고개와 강으로 나뉜 지역 이름을 익혀요. 주제 투어, 지도 퀴즈, 수능형 A~E 문항까지. 중·고등 한국지리와 수능 대비, 로그인 없이 무료.">
 <meta name="twitter:image" content="https://kseongmin0908-star.github.io/korea-terrain-map/img/og.jpg">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
 <link rel="stylesheet" href="css/style.css?v=20261217a">
+<noscript><style>.map-status { display: none; }</style></noscript>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://kseongmin0908-star.github.io/korea-terrain-map/#website","url":"https://kseongmin0908-star.github.io/korea-terrain-map/","name":"한반도 지형 학습 지도","inLanguage":"ko-KR"},
@@ -195,6 +196,13 @@
 
   <section class="map-wrap">
     <div id="map"></div>
+    <!-- 지도가 준비될 때까지 보이는 안내 (js/map.js가 지우거나, 지도를 열 수 없으면 안내 상자로 바꿈) -->
+    <div class="map-status" id="mapStatus" role="status" data-nosnippet>
+      <p class="map-status-msg"><span class="map-spin" aria-hidden="true"></span>지도를 불러오는 중…</p>
+      <p class="map-status-slow">인터넷이 느리면 시간이 더 걸려요. 기다리는 동안 <a href="learn/">글로 읽는 설명</a>을 먼저 볼 수 있어요.</p>
+    </div>
+    <!-- 인터넷 연결이 끊기거나 지도 타일을 못 받을 때 지도 위에 뜨는 알림 띠 (js/pwa.js) -->
+    <div id="netNote" role="status" data-nosnippet></div>
 
     <article class="card hidden" id="infoCard" aria-live="polite">
       <button class="card-close" id="infoClose" aria-label="닫기">×</button>

@@ -1,6 +1,7 @@
 // 강 따라가기: 카메라가 발원지에서 하구까지 물길을 따라 날아가며 정류장마다 멈춘다
 (function () {
   const G = window.GEO, App = window.App;
+  if (!App.map) return; // 3D 지도를 열 수 없는 환경(js/map.js의 안내 참고)
   const $ = id => document.getElementById(id);
   const card = $("followCard");
 
