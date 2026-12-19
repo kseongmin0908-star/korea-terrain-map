@@ -100,6 +100,7 @@ table.hub-table small { display: block; color: var(--ink-2); font-size: 12.5px; 
 .acc-head { font-weight: 800; font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .acc-asof { font-weight: 700; color: #6a3a2a; }
 .acc-row { margin: 4px 0; }
+.acc .src-note { margin: 6px 0 2px; } /* 출처 문장이 정확도 상자 안으로 들어간 경우(강 등) */
 .acc-badge { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 800; margin-right: 5px; white-space: nowrap; }
 .acc-official { background: #dcefe2; color: #1f5a2e; }
 .acc-literature { background: #e8e2f5; color: #4a3a7a; }

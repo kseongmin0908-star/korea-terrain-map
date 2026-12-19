@@ -91,7 +91,9 @@
     try { icon = addStationIcon(); } catch (err) { console.error(err); }
     if (icon) map.addLayer({ id: "climate-pt", type: "symbol", source: "climate-st",
       layout: { visibility: "none", "icon-image": ST_ICON, "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 9, 0.9],
-        "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "viewport", "icon-rotation-alignment": "viewport" } });
+        "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "viewport", "icon-rotation-alignment": "viewport",
+        // 누르기 판정(MapLibre의 충돌 상자)을 그려진 네모 크기에 맞춘다. 기본 여유 2px가 있으면 바로 아래 큰 점(황지·도담삼봉)의 보이는 테두리까지 네모가 가져간다
+        "icon-padding": 0 } });
     // 네모 그림(또는 그 층)을 못 만들었으면 흰 속 + 진한 테두리의 작은 원으로 대신한다(누르기·켜고 끄기는 같음)
     if (!map.getLayer("climate-pt")) map.addLayer({ id: "climate-pt", type: "circle", source: "climate-st", layout: { visibility: "none" },
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 1.8, 9, 3.5], "circle-color": "#ffffff",

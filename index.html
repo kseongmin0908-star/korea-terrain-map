@@ -290,7 +290,8 @@
     <article class="card profile-card hidden" id="profileCard">
       <button class="card-close" id="profileClose" aria-label="단면도 닫기">×</button>
       <div class="kind">지형 단면도 <span class="pf-ab">A → B</span></div>
-      <p class="pf-stats" id="profileStats"></p>
+      <p class="pf-stats" id="profileStats" tabindex="-1"></p>
+      <p class="sr-only" id="profileLive" role="status"></p>
       <div class="pf-wrap">
         <svg id="profileSvg" role="img" aria-label="두 지점 사이의 고도 단면 그래프"></svg>
         <div class="pf-tip" id="profileTip"></div>

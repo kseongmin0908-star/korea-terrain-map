@@ -9,7 +9,7 @@ GEO.tours = [
         cam: { center: [127.6, 37.6], zoom: 5.9, pitch: 60, bearing: 0 }, show: ["ranges", "rivers"], hl: [] },
       { title: "옆에서 보면 더 분명하다",
         body: "<p>서쪽에서 동쪽을 바라보도록 돌렸습니다. 동해 쪽 산지는 <b>급경사</b>로 바다에 떨어지고, 서쪽은 <b>완경사</b>로 길게 내려갑니다.</p><p>신생대에 땅이 한쪽(동쪽)으로 치우쳐 크게 솟아오른 <b>경동성 요곡 운동</b> 때문입니다.</p>",
-        cam: { center: [128.2, 37.4], zoom: 7.2, pitch: 72, bearing: 90 }, show: ["ranges"], hl: ["taebaek"] },
+        cam: { center: [128.2, 37.4], zoom: 7.2, pitch: 70, bearing: 90 }, show: ["ranges"], hl: ["taebaek"] },
       { title: "1차 산맥: 높고 길게 이어진다",
         body: "<p>경동성 요곡 운동으로 직접 솟은 산맥을 <b>1차 산맥</b>이라 합니다.</p><p>함경산맥 · 마천령산맥 · 낭림산맥 · 태백산맥. 높고 연속적이어서 큰 강의 물을 가르는 <b>분수계</b> 역할을 합니다.</p>",
         cam: { center: [127.9, 39.6], zoom: 5.4, pitch: 45, bearing: 0 }, show: ["ranges"], hl: ["taebaek", "hamgyeong", "macheollyeong", "nangnim"] },

@@ -116,6 +116,8 @@
   }
   // 다른 파일들도 class로 접고 펴므로, class가 바뀔 때마다 손잡이 글자·aria-expanded·inert를 맞춘다
   new MutationObserver(syncSheet).observe(sheet, { attributes: true, attributeFilter: ["class"], childList: true });
+  // 메뉴를 펴고 inert를 곧바로 푼다. 위의 감시는 클릭 처리가 끝난 뒤에야 돌아서, 편 직후 메뉴 속으로 포커스를 옮길 때는 이것을 쓴다
+  App.openSheet = function () { setSheet(true); syncSheet(); };
   if ($("profileHint")) new MutationObserver(syncSheet).observe($("profileHint"), { childList: true, characterData: true, subtree: true });
 
   // 톡 누르면 여닫고, 위아래로 밀어도 여닫는다

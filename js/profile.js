@@ -109,22 +109,46 @@
   }, { once: true });
 
   // ---------- 그리기 ----------
+  // 화면 읽기 프로그램에는 그리기 결과(다 그림·못 받음)만 한 번 알린다. 창 크기를 바꿔 다시 그릴 때는 조용히 둔다(#profileLive)
+  let sayT = 0;
+  function hush() { // 알림 줄을 비운다: 닫을 때·새로 그리기 시작할 때(옛 결과가 남아 읽히지 않게)
+    clearTimeout(sayT);
+    const el = $("profileLive");
+    if (el) el.textContent = "";
+  }
+  function say(t) {
+    const el = $("profileLive");
+    if (!el) return;
+    hush();
+    sayT = setTimeout(() => { // 같은 글을 다시 써도 다시 읽히게 잠깐 비웠다가 쓴다
+      el.textContent = t;
+      // 읽힌 뒤에는 비운다: 카드를 훑어 읽을 때 수치가 두 번(창 크기가 바뀐 뒤엔 옛 값으로) 들리지 않게. 지우는 것은 읽지 않는다
+      sayT = setTimeout(() => { el.textContent = ""; }, 8000);
+    }, 60);
+  }
   async function run() {
     const a = P.a, b = P.b, L = km(a, b);
     mkA.setLngLat(a).addTo(App.map);
     mkB.setLngLat(b).addTo(App.map);
     setLine();
     card.classList.remove("hidden");
+    hush();
     $("profileStats").textContent = "고도 자료를 읽는 중…";
     svg.innerHTML = "";
+    // 읽는 동안 창 크기가 바뀌어도 앞 단면을 다시 그려 옛 수치를 보이지 않게 비워 둔다
+    P.samples = null; $("profileRain").innerHTML = ""; $("profileRainNote").textContent = "";
     const n = Math.max(120, Math.min(700, Math.round(L * 4)));
     const pts = Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
     const el = await elevations(pts);
     if (P.a !== a || P.b !== b) return; // 그 사이 다른 단면을 골랐음
     if (el.some(v => v === null)) { // 고도 타일을 하나라도 못 받으면 빈 구간을 평평하게 채워 그리지 않고, 다시 받을 수 있게 한다
-      P.samples = null; $("profileRain").innerHTML = ""; $("profileRainNote").textContent = "";
-      $("profileStats").innerHTML = `고도 자료${el.every(v => v === null) ? "를" : " 일부를"} 불러오지 못했습니다. 인터넷 연결을 확인하세요. <button type="button" class="chip" id="profileRetry">다시 불러오기</button>`;
-      $("profileRetry").onclick = run;
+      const again = document.activeElement === $("profileStats"); // '다시 불러오기'로 왔는데 또 못 받았으면 새 버튼에 포커스
+      const msg = `고도 자료${el.every(v => v === null) ? "를" : " 일부를"} 불러오지 못했습니다. 인터넷 연결을 확인하세요.`;
+      $("profileStats").innerHTML = `${msg} <button type="button" class="chip" id="profileRetry">다시 불러오기</button>`;
+      // run()이 이 줄을 새로 쓰면 누른 버튼이 사라져 포커스가 길을 잃으므로, 먼저 이 상태 문장(tabindex=-1)으로 옮겨 둔다
+      $("profileRetry").onclick = () => { $("profileStats").focus({ preventScroll: true }); run(); };
+      if (again) $("profileRetry").focus({ preventScroll: true });
+      say(msg);
       return;
     }
     for (let i = 0; i < el.length; i++) if (el[i] === null) el[i] = i ? el[i - 1] : 0;
@@ -141,6 +165,7 @@
     });
     P.samples = { pts, el, L, marks, rain: pts.map((p, i) => (el[i] > 0 ? rainAt(p) : null)) };
     draw();
+    say($("profileStats").textContent);
   }
 
   const fmt = n => (Math.round(n) || 0).toLocaleString("ko-KR");
@@ -315,6 +340,7 @@
   };
   P.clear = function () {
     P.armed = false; P.a = P.b = null; P.samples = null;
+    hush();
     document.body.classList.remove("pf-armed");
     mkA.remove(); mkB.remove(); hoverMk.remove();
     setLine();

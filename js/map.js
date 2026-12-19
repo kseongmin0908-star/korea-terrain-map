@@ -330,6 +330,7 @@
   const mapEl = document.getElementById("map");
   const WIDE = !mapEl || mapEl.clientWidth >= 600;
   const HOME = WIDE ? { center: [128.0, 35.9], zoom: 5.95, pitch: 50, bearing: 0 } : { center: [126.9, 35.3], zoom: 5.5, pitch: 50, bearing: 0 };
+  const PITCH_MAX = 70; // 최대 기울기(여백이 없을 때)
   // 첫 화면에 꼭 들어와야 할 곳: 국토의 끝(비단섬·풍서리·마라도), 제주 서·동쪽 끝, 백령도 +
   // 넓은 화면은 독도·울릉도, 좁은 화면은 본토 동해안 끝(두만강 하구·호미곶)
   const HOME_PTS = [[124.18, 39.79], [129.95, 43.0], [126.27, 33.11], [126.16, 33.3], [126.95, 33.46], [124.71, 37.97]]
@@ -342,7 +343,10 @@
     try {
       return new maplibregl.Map({
         container: "map", style,
-        center: HOME.center, zoom: HOME.zoom, pitch: HOME.pitch, bearing: HOME.bearing, maxPitch: 80,
+        center: HOME.center, zoom: HOME.zoom, pitch: HOME.pitch, bearing: HOME.bearing,
+        // 더 기울이면 화면 위쪽에 하늘(지평선 너머)이 들어오는데, 그때부터 MapLibre 4가 지도 위 점·선을 하나도 찾지 못해 누르기·퀴즈가 먹통이 된다(72°에서 확인).
+        // 카드 여백이 위에 있으면 이보다 더 낮춘다(pitchCap)
+        maxPitch: PITCH_MAX,
         // 지도를 옮길 수 있는 범위. 폰에서 위쪽 카드가 화면의 절반 가까이 덮을 때도 압록강·두만강까지 카드 아래로 내려 보일 수 있게 북쪽·남쪽을 넉넉히 둔다
         maxBounds: [[112, 24], [146, 54]],
         attributionControl: { compact: true }
@@ -749,8 +753,34 @@
       return rs.some(r => q.x >= r[0] && q.x <= r[1] && q.y >= r[2] && q.y <= r[3]);
     };
   }
+  // 최대 기울기: 화면 위쪽에 하늘이 들어오기 직전까지. 폰의 위쪽 카드처럼 위 여백이 있으면 원근의 중심이 아래로 내려가
+  // 더 낮은 기울기에서도 하늘이 들어오고, 그러면 MapLibre 4가 점·선을 하나도 찾지 못한다(누르기·퀴즈 먹통).
+  // 원근 중심에서 화면 맨 위까지의 각도 = atan(중심 높이 ÷ 카메라 거리 1.5H)  (MapLibre 기본 시야각 36.87°)
+  function pitchCap(pd) {
+    const H = map.getContainer().clientHeight;
+    if (!H || !pd) return PITCH_MAX;
+    const cy = ((pd.top || 0) + H - (pd.bottom || 0)) / 2;
+    return Math.max(45, Math.min(PITCH_MAX, Math.floor(90 - Math.atan(cy / (1.5 * H)) * 180 / Math.PI - 1.5)));
+  }
+  // 움직임이 끝나면 지금 여백에 맞춰 최대 기울기를 다시 건다(낮출 때는 끝난 뒤에: 움직이는 중에 낮추면 기울기가 툭 꺾인다).
+  // 새 움직임이 앞 움직임을 끊을 때도 moveend가 오므로, 한 박자 뒤에 아직 멈춰 있을 때만 건다(그 새 움직임이 끝날 때 다시 온다)
+  let capTimer = 0;
+  map.on("moveend", () => {
+    clearTimeout(capTimer);
+    capTimer = setTimeout(() => {
+      if (map.isMoving()) return;
+      const c = pitchCap(map.getPadding());
+      if (c === map.getMaxPitch()) return;
+      // 상한만 낮추면 MapLibre가 기울기를 소리 없이 꺾어(움직임 이벤트 없음) 이름표·핀(HTML)이 옛 자리에 남는다. 먼저 옮겨 이벤트가 나게 한다
+      if (map.getPitch() > c) map.setPitch(c);
+      map.setMaxPitch(c);
+    }, 0);
+  });
   // '동작 줄이기'면 날지 않고 바로 옮긴다(MapLibre flyTo는 이때 여백을 빼고 옮기므로 jumpTo를 직접 쓴다)
   function moveCam(o, how) {
+    const cap = pitchCap(o.padding || map.getPadding());
+    if (cap > map.getMaxPitch()) map.setMaxPitch(cap); // 높일 때는 먼저 풀어 두어야 목표 기울기까지 간다
+    if ((o.pitch != null ? o.pitch : map.getPitch()) > cap) o.pitch = cap; // 새 여백에서 하늘이 들어올 기울기면 그만큼만 기울인다
     if (how === "jump" || o.animate === false || reduceMotion()) map.jumpTo(o);
     else if (how === "ease") map.easeTo(o);
     else map.flyTo(o);
@@ -879,11 +909,12 @@
   // ---- 클릭 · 호버 ----
   const HIT = ["climate-pt", "sites-pt", "points-pt", "peaks-pt", "rivers-hit", "ranges-hit", "baekdu-hit", "extremes-pt", "law-bp", "law-strait", "law-base", "law-hatch", "mdl-hit", "p38-hit", "sido-fill", "parks-fill", "subbasins-fill", "basins-fill", "seas-fill"];
   // 누른 자리에서 화면상(px) 가장 가까운 것부터 돌려준다(예전에는 종류 순서로만 골라, 산 점 옆의 강을 눌러도 산이 먼저 열렸다).
-  //  · 점: 화면에 찍힌 중심까지 거리 − 그려진 반지름(테두리 포함)
+  //  · 점: 화면에 찍힌 중심까지 거리 − 그려진 반지름(테두리 포함, 기후 관측 지점 네모는 그 크기의 절반)
   //  · 선: 화면에 그려진 가장 가까운 선분까지 거리
   //  · 면(시·도·국립공원·유역·바다): 누른 자리가 그 안일 때만, 허용 범위 안의 점·선보다 뒤에
-  //  거리 차가 2px보다 작으면 예전 종류 순서(HIT)로 정하되, 기후 관측 지점은 맨 뒤로 한다. 돌려주는 값은 예전과 같은 지도 feature 배열이다.
-  const TIE = HIT.filter(l => l !== "climate-pt").concat("climate-pt");
+  //  누른 자리가 그려진 점 안이면 그 자리에서 맨 위에 그려진 것, 아니면 가장 가까운 것(2px 안쪽 차이는 위 HIT 순서)을 앞에 둔다(pick 참고).
+  //  기후 관측 지점이 HIT 맨 앞인 까닭: 이름표가 없어 네모를 눌러야만 열리고, 네모가 산·고개 점 위에 그려진다.
+  //  돌려주는 값은 예전과 같은 지도 feature 배열이고, 저마다 누른 자리까지의 거리(pickDist)가 붙는다.
   const POLY = 1e6, FAR = 1e5;
   function segDist(p, a, b) {
     const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
@@ -905,15 +936,28 @@
     return inside;
   }
   // 화면 거리(px). 면인데 누른 자리가 밖이면 null(빼기)
+  // 줌에 따라 바뀌는 크기(["interpolate", ["linear"], ["zoom"], 줌, 값, …])를 지금 줌의 값으로 푼다. 그 밖의 식이면 dflt
+  function zoomNum(v, dflt) {
+    if (typeof v === "number") return v;
+    if (!Array.isArray(v) || v[0] !== "interpolate" || !Array.isArray(v[2]) || v[2][0] !== "zoom") return dflt;
+    const z = map.getZoom(), st = v.slice(3);
+    for (let k = 0; k < st.length; k += 2) {
+      if (typeof st[k] !== "number" || typeof st[k + 1] !== "number") return dflt;
+      if (z <= st[k]) return k ? st[k - 1] + (st[k + 1] - st[k - 1]) * (z - st[k - 2]) / (st[k] - st[k - 2]) : st[1];
+    }
+    return st.length ? st[st.length - 1] : dflt;
+  }
   function hitDist(f, p, ll) {
     const g = f.geometry, type = f.layer && f.layer.type;
     if (!g || !g.coordinates) return FAR;
     if (type === "fill" || type === "fill-extrusion") return inPoly(g, ll) ? POLY : null;
     const c = g.coordinates;
-    if (type === "circle") {
+    // 점: 원(산·고개·사례 등)과 아이콘(기후 관측 지점 흰 네모, js/climate.js)
+    if (type === "circle" || type === "symbol") {
       const pts = g.type === "Point" ? [c] : g.type === "MultiPoint" ? c : [];
-      const paint = f.layer.paint || {};
-      const r = (typeof paint["circle-radius"] === "number" ? paint["circle-radius"] : 5) + (typeof paint["circle-stroke-width"] === "number" ? paint["circle-stroke-width"] : 0);
+      const paint = f.layer.paint || {}, lay = f.layer.layout || {};
+      // 그려진 반지름: 원은 반지름+테두리, 네모 아이콘은 14px 그림에 icon-size를 곱한 크기의 절반
+      const r = type === "circle" ? zoomNum(paint["circle-radius"], 5) + zoomNum(paint["circle-stroke-width"], 0) : 7 * zoomNum(lay["icon-size"], 1);
       let d = Infinity;
       pts.forEach(q => { const s = map.project(q); d = Math.min(d, Math.hypot(s.x - p.x, s.y - p.y)); });
       return isFinite(d) ? d - r : FAR;
@@ -931,6 +975,10 @@
     });
     return isFinite(d) ? d : FAR;
   }
+  // 기후 관측 지점(심벌)을 MapLibre에 물으면 마지막 '배치' 때의 자리로 답한다. 움직이는 중과 멈춘 직후(배치가 다시 도는 약 0.3초)에는
+  // 옛 자리이므로, 그동안은 심벌에 한해 반지름 셈(hitDist)을 쓴다. 원(circle) 점은 언제나 지금 자리로 답한다
+  let movedAt = 0;
+  map.on("move", () => { movedAt = performance.now(); });
   function pick(e, pad) {
     pad = pad || 6;
     const p = e.point;
@@ -939,20 +987,37 @@
     const fs = map.queryRenderedFeatures(bbox, { layers });
     if (!fs.length) return fs;
     const ll = e.lngLat || map.unproject(p);
+    // 누른 바로 그 자리에 그려진 점(원·네모). 기울인 지도에서는 가까운 쪽 점이 더 크게 그려지므로, 반지름 셈 대신 MapLibre의 판정으로 안인지 본다
+    const isPt = l => /^(circle|symbol)$/.test(map.getLayer(l).type);
+    const key = f => f.layer.id + "|" + (f.properties || {}).id;
+    const ptLayers = layers.filter(isPt);
+    const under = new Set(ptLayers.length ? map.queryRenderedFeatures([p.x, p.y], { layers: ptLayers }).map(key) : []);
+    const order = map.getLayersOrder ? map.getLayersOrder() : HIT.slice().reverse(); // 아래에서 위로 그리는 순서
+    const settled = !map.isMoving() && performance.now() - movedAt > 400;
     const items = [];
     fs.forEach((f, i) => {
-      const d = hitDist(f, p, ll);
-      if (d !== null) items.push({ f, d, t: TIE.indexOf(f.layer.id), i });
+      let d = hitDist(f, p, ll);
+      if (d === null) return;
+      const pt = isPt(f.layer.id);
+      // 점은 '그려진 모양 안인지'를 MapLibre 판정으로 정한다(가까운 쪽은 크게·먼 쪽은 작게 그려지고, 관측 지점은 원이 아닌 네모).
+      // 안이면 0 이하(더 깊을수록 작게), 밖이면 반지름 셈이 안이라고 해도 '바로 바깥'(0.5px)으로 본다. 단, 심벌은 멈춰 있을 때만(위 movedAt)
+      if (pt && (settled || map.getLayer(f.layer.id).type !== "symbol")) d = under.has(key(f)) ? Math.min(d, 0) : Math.max(d, 0.5);
+      items.push({ f, d, i, t: HIT.indexOf(f.layer.id), z: -order.indexOf(f.layer.id), pt });
     });
-    // 가장 가까운 것과 2px 안쪽이면 종류 순서(TIE)로, 그다음 거리, 그다음 원래 순서
+    // · 누른 자리가 그려진 점 안이면(d ≤ 0) 그 자리에서 맨 위에 그려진 층이 이긴다(보이는 대로). 같은 층이면 더 깊이(중심 가까이) 누른 것.
+    //   예) 기후 관측 지점 네모는 맨 위에 그려지므로, 그 아래 큰 점(태백–황지, 단양–도담삼봉)보다 네모를 누른 것으로 본다
+    // · 점 밖이면 가장 가까운 것과 2px 안쪽끼리 종류 순서(HIT)로, 그다음 거리, 그다음 원래 순서
     const out = [];
     while (items.length) {
       let dmin = Infinity, best = null;
       items.forEach(x => { if (x.d < dmin) dmin = x.d; });
+      const inPt = items.some(x => x.pt && x.d <= 0);
+      const rank = x => (inPt ? x.z : x.t);
       items.forEach(x => {
-        if (x.d > dmin + 2) return;
-        if (!best || x.t < best.t || (x.t === best.t && (x.d < best.d || (x.d === best.d && x.i < best.i)))) best = x;
+        if (inPt ? x.d > 0 : x.d > dmin + 2) return;
+        if (!best || rank(x) < rank(best) || (rank(x) === rank(best) && (x.d < best.d || (x.d === best.d && x.i < best.i)))) best = x;
       });
+      best.f.pickDist = best.d; // 누른 자리까지의 화면 거리(px). 퀴즈 채점이 '가장 가까운 것'과 견줄 때 쓴다(js/quiz.js gradeClick)
       out.push(best.f);
       items.splice(items.indexOf(best), 1);
     }

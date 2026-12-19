@@ -397,26 +397,36 @@
   // ---- 지도 클릭 채점: 잠깐(0.3초) 기다렸다가 한다. 두 번 눌러 확대하거나 곧바로 끌면 앞의 클릭은 채점하지 않는다 ----
   let pending = 0, clickAt = null;
   function cancelPending() { clearTimeout(pending); pending = 0; }
-  App.map.on("click", e => { clickAt = e.lngLat; });
-  App.map.on("dblclick", cancelPending);
-  ["mousedown", "touchstart"].forEach(ev => App.map.getCanvasContainer().addEventListener(ev, cancelPending, { passive: true }));
+  if (App.map) { // 3D 지도를 열 수 없는 환경(js/map.js의 안내)에서는 지도 클릭이 없다
+    App.map.on("click", e => { clickAt = e.lngLat; });
+    App.map.on("dblclick", cancelPending);
+    ["mousedown", "touchstart"].forEach(ev => App.map.getCanvasContainer().addEventListener(ev, cancelPending, { passive: true }));
+  }
   App.quizClick = function (fs) {
     const q = qs[i];
     if (!q || q.type !== "click" || answered || choice) return;
     cancelPending();
     pending = setTimeout(() => { pending = 0; gradeClick(q, fs || []); }, 300);
   };
+  // 누른 자리와 가장 가까운 점·선을 기준으로 채점한다. 누르는 허용 범위(손가락이면 더 넓다) 안에 정답이 함께 걸려도,
+  // 다른 점·선이 정답보다 NEAR(px)를 넘게 더 가까우면 그것을 고른 것으로 본다. 예) 조령 문제에서 죽령 점을 바로 누르면 오답
+  const NEAR = 5;
   function gradeClick(q, fs) {
     if (qs[i] !== q || answered || choice) return;
     // 아무것도 안 걸렸거나 넓은 색칠 면(유역·시·도 등)만 걸리면 채점하지 않고 다시 찾게 한다
-    const ids = fs.filter(f => f && f.properties && f.properties.id && !(f.layer && /(-fill|-hatch)$/.test(f.layer.id))).map(f => f.properties.id);
-    if (!ids.length) {
+    const hits = fs.filter(f => f && f.properties && f.properties.id && !(f.layer && /(-fill|-hatch)$/.test(f.layer.id)));
+    if (!hits.length) {
       $("quizFeedback").className = "quiz-feedback tip";
       $("quizFeedback").textContent = "여기엔 고를 점이나 선이 없어요. 다시 찾아보세요.";
       return;
     }
-    const ok = ids.includes(q.target);
-    finish(ok, ok ? null : nameOf(ids[0]), false, ok || !clickAt ? {} : { at: [clickAt.lng, clickAt.lat] });
+    // 거리는 App.pick이 붙인 화면 거리(px). 점 안쪽·선 위는 0으로 본다(강 위에 찍힌 합류점 점을 함께 눌렀어도 그 강을 고른 것으로 칠 수 있게)
+    const dist = f => Math.max(0, typeof f.pickDist === "number" ? f.pickDist : 0);
+    const best = Math.min(...hits.map(dist));
+    const mine = hits.filter(f => f.properties.id === q.target);
+    const ok = mine.length > 0 && Math.min(...mine.map(dist)) - best <= NEAR;
+    // 틀렸으면 가장 가까운 것(App.pick의 첫째)을 고른 것으로 알려 준다
+    finish(ok, ok ? null : nameOf(hits[0].properties.id), false, ok || !clickAt ? {} : { at: [clickAt.lng, clickAt.lat] });
   }
 
   $("quizNext").onclick = () => {
@@ -436,7 +446,8 @@
       : pct >= 90 ? "지형 박사!" : pct >= 70 ? "잘했어요. 틀린 문제는 오답 노트에 모였어요." : "투어로 복습한 뒤 오답 노트로 다시 도전해 보세요.";
     $("quizHistory").innerHTML = `<div class="result" tabindex="-1"><b>${score} / ${n}</b> · ${msg}` +
       (wrong.length ? `<ul>${wrong.map(q => `<li>${q.q}</li>`).join("")}</ul>` : "") + `</div>`;
-    if (window.innerWidth <= 820) $("sidebar").classList.remove("collapsed");
+    // 휴대폰: 메뉴를 바로 펴서(App.openSheet가 inert까지 곧장 푼다) 아래 결과에 포커스를 줄 수 있게 한다
+    if (window.innerWidth <= 820) { if (App.openSheet) App.openSheet(); else $("sidebar").classList.remove("collapsed"); }
     // '결과 보기'를 누른 자리(카드)가 사라지므로 결과로 포커스를 옮긴다
     const res = $("quizHistory").querySelector(".result");
     if (hadFocus && res) {
