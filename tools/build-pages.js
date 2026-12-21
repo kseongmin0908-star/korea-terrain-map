@@ -428,6 +428,8 @@
     opt = opt || {};
     const root = DOC.createElement("div");
     root.innerHTML = App.cardHTML(id);
+    // 지도 카드 맨 아래의 '틀린 곳 알려 주기'(새 창)는 빼고, 설명 페이지는 맨 아래 안내 줄의 같은 링크 하나로 받는다
+    root.querySelectorAll(".report-line").forEach(p => p.remove());
     // 지도 화면을 가리키는 말 손질 (용어 링크를 달기 전에, 글자가 그대로일 때)
     root.querySelectorAll(".basin-note").forEach(p => {
       const before = p.innerHTML;
@@ -496,7 +498,7 @@
   // ---------- 페이지 틀 ----------
   const LEARN = "learn/";
   const FOOT_LINKS = [["", "3D 지도"], ["learn/", "설명 모아 보기"], ["learn/river/", "강"], ["learn/peak/", "산"], ["learn/range/", "산맥"], ["learn/point/", "고개·발원지"], ["learn/regions.html", "지역 이름의 기준"], ["learn/sido.html", "도 이름의 유래"],
-    ["learn/basins.html", "강의 유역"], ["learn/landform/", "지형 사례"], ["learn/territory/", "우리 영역"], ["learn/parks.html", "국립공원"], ["learn/terms.html", "용어 사전"], ["learn/about.html", "만든 이유·자료 출처"]];
+    ["learn/basins.html", "강의 유역"], ["learn/landform/", "지형 사례"], ["learn/territory/", "우리 영역"], ["learn/parks.html", "국립공원"], ["learn/terms.html", "용어 사전"], ["learn/about.html", "만든 이유·자료 출처"], ["learn/board.html", "게시판"]];
   // 날짜 자리: 페이지를 다 만든 뒤 내용이 바뀐 페이지만 오늘 날짜로, 그대로인 페이지는 지난번 날짜로 채운다(맨 아래 '날짜' 참고)
   const PUB = "%%PUB%%", MOD = "%%MOD%%", MODK = "%%MODK%%";
   const OG_ALT = "3D 한반도 지형 지도 위에 강과 산맥이 그려진 학습 사이트 소개 이미지";
@@ -513,7 +515,7 @@
       "@graph": [
         Object.assign({ "@type": o.ldType || "Article", "@id": url + "#main", url, name: o.h1 || o.title, headline: cut(o.h1 || o.title, 110), description: o.desc,
           inLanguage: "ko-KR", datePublished: PUB, dateModified: MOD, image: SITE + "img/og.jpg",
-          author: { "@type": "Organization", name: NAME, url: SITE }, publisher: { "@type": "Organization", name: NAME, url: SITE, logo: { "@type": "ImageObject", url: SITE + "img/icon-512.png" } },
+          author: { "@type": "Person", name: G.feedback.author, url: SITE + "learn/about.html#maker" }, publisher: { "@type": "Organization", name: NAME, url: SITE, logo: { "@type": "ImageObject", url: SITE + "img/icon-512.png" } },
           isPartOf: { "@type": "WebSite", name: NAME, url: SITE }, mainEntityOfPage: url,
           audience: { "@type": "EducationalAudience", educationalRole: "student" }, educationalLevel: "중학교·고등학교 한국지리" }, o.ldExtra || {}),
         // 구조화 데이터의 경로에는 '#칸' 주소를 넣지 않는다(같은 페이지가 두 번 나오지 않게)
@@ -547,7 +549,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&amp;display=swap">
 <link rel="stylesheet" href="${r("css/learn.css")}?v=${VER}">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>${(o.scripts || []).map(s => `\n<script src="${r(s)}?v=${VER}" defer></script>`).join("")}
 </head>
 <body>
 <header class="lt"><div class="lt-in"><a class="lt-brand" href="${r("")}"><span aria-hidden="true">▲</span> ${NAME}</a><a class="lt-map" href="${o.mapHash ? mapHref(from, o.mapHash) : r("")}">3D 지도 열기</a></div></header>
@@ -559,7 +561,7 @@ ${o.body}
 </div>
 <footer class="lf">
 <nav aria-label="사이트 안내">${FOOT_LINKS.map(([p, n]) => `<a href="${r(p)}">${n}</a>`).join("")}</nav>
-<p>내용 확인: ${esc(G.checkedAt)} · 이 페이지를 고친 날: <time datetime="${MOD}">${MODK}</time> · 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 함께 적었습니다. 강·산 정상·고개 위치: © ${OSM_LINK} 기여자(ODbL). 공식 수치와 경계의 출처는 <a href="${r("learn/about.html#sources")}">자료 출처</a>에 있습니다.</p>
+<p>내용 확인: ${esc(G.checkedAt)} · 이 페이지를 고친 날: <time datetime="${MOD}">${MODK}</time> · 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 함께 적었습니다. 강·산 정상·고개 위치: © ${OSM_LINK} 기여자(ODbL). 공식 수치와 경계의 출처는 <a href="${r("learn/about.html#sources")}">자료 출처</a>에 있습니다. <a href="${esc(G.reportUrl(`${o.h1 || o.ogTitle || o.title} · ${url}`, o.h1 || o.ogTitle || o.title))}">틀린 곳 알려 주기</a>(GitHub 계정 필요) · 만든 사람: ${esc(G.feedback.author)}</p>
 </footer>
 </body>
 </html>
@@ -928,8 +930,31 @@ ${sec("territory", "우리 영역: 바다·하늘·땅의 끝", `<a href="${rel(
 ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${G.datasetUrl && G.datasetUrl(r) ? `<a href="${esc(G.datasetUrl(r))}">${esc(r[1])}</a>` : esc(r[1])}</td><td><span class="acc-badge acc-${CLS[r[2]] || "approx"}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
 </tbody></table></div>
 <p class="src-note">잘 바뀌는 자료(행정 구역·국립공원·바다 경계·기후 평년값)는 바뀌면 고칩니다. 산·강의 모양처럼 거의 바뀌지 않는 자료는 기준 시점을 따로 적지 않았습니다.</p>
+<h2 id="report">틀린 곳 알려 주기</h2>
+<p>지도나 설명에서 틀린 곳, 바뀐 자료를 발견하면 <a href="${rel(path, "learn/board.html")}">게시판</a>에 알려 주세요(GitHub 계정 필요). 확인해서 고친 글은 게시판에 '처리됨'으로 올라옵니다. 올린 글은 GitHub에서 누구나 볼 수 있으니 이름·학교·연락처 같은 개인정보는 적지 마세요.</p>
+<h2 id="maker">만든 사람</h2>
+<p>이 사이트는 <b>${esc(G.feedback.author)}</b>가 만들고 고칩니다.</p>
 <a class="cta" href="${mapHref(path)}">3D 지형 지도 열기 →</a></article>`;
     return { path, html: page({ path, title: `만든 이유와 자료 출처·정확도 | ${NAME}`, ogTitle: "만든 이유와 자료 출처·정확도", desc: "한반도 지형 학습 지도를 만든 이유, 누구를 위한 사이트인지, 강·산·경계 자료의 출처와 정확도(공식 자료·문헌값·근사·참고용), 기준 시점을 정리했습니다.", h1: "만든 이유와 자료 출처", self: "만든 이유·자료 출처", body, ldType: "AboutPage", ogType: "website" }) };
+  }
+
+  // ---------- 게시판(틀린 곳 알려 주기) ----------
+  // 글 목록은 js/board.js 가 GitHub 이슈('오류신고' 라벨)를 읽어 채운다. 글쓰기는 GitHub 신고 양식으로 연다
+  function boardPage() {
+    const path = "learn/board.html", F = G.feedback, H1 = "게시판 · 틀린 곳 알려 주기";
+    const list = `${F.repo}/issues?q=${encodeURIComponent(`is:issue label:${F.label}`)}`;
+    const api = `https://api.github.com/repos/${F.repo.replace(/^https:\/\/github\.com\//, "")}/issues?labels=${encodeURIComponent(F.label)}&state=all&sort=created&direction=desc&per_page=100`;
+    const body = `<article class="doc"><div class="kind">안내</div><h1>${H1}</h1>
+<p class="lead">지도나 설명에서 틀린 곳, 바뀐 자료, 헷갈리는 설명을 발견하면 알려 주세요. 확인해서 고친 글은 아래 목록에 '처리됨'으로 올라옵니다.</p>
+<a class="cta" href="${esc(G.reportUrl("", ""))}">글쓰기 (GitHub 신고 양식) →</a>
+<p class="cta-sub">글을 쓰려면 GitHub 계정(무료)이 있어야 해요.</p>
+<div class="note-box"><b>쓰기 전에</b><ul><li>올린 글은 GitHub에서 누구나 볼 수 있어요. 이름·학교·연락처 같은 개인정보는 적지 마세요.</li><li>어느 항목(또는 페이지)이 틀렸는지, 맞는 내용이 무엇인지 적어 주세요.</li><li>교과서 쪽수나 공식 자료 주소 같은 근거가 있으면 더 빨리 고칠 수 있어요.</li><li>지도 카드나 설명 페이지 맨 아래의 '틀린 곳 알려 주기'를 누르면 항목·페이지 이름이 미리 채워져요.</li></ul></div>
+<h2 id="posts">올라온 글</h2>
+<p class="board-how">확인 중인 글은 개수만 보이고, 확인해서 고친 글은 제목과 함께 보여요. 확인해 보니 틀리지 않았거나 장난인 글은 목록에 넣지 않아요.</p>
+<div id="board" class="board" data-api="${esc(api)}" data-list="${esc(list)}" aria-busy="true"><p class="board-msg">글 목록을 불러오는 중…</p></div>
+<noscript><p class="board-msg">글 목록은 자바스크립트가 켜져 있어야 보여요. <a href="${esc(list)}">GitHub에서 글 목록 보기</a></p></noscript>
+<p class="src-note"><a href="${esc(list)}">GitHub에서 전체 글 보기</a> · 만든 사람: ${esc(F.author)}</p></article>`;
+    return { path, html: page({ path, title: `${H1} | ${NAME}`, ogTitle: H1, desc: "지도와 설명에서 틀린 곳이나 바뀐 자료를 알려 주는 게시판입니다. 올라온 글과 처리 상태를 볼 수 있고, 글은 GitHub 신고 양식으로 씁니다.", h1: H1, self: "게시판", ldType: "WebPage", body, scripts: ["js/board.js"] }) };
   }
 
   // ---------- 강·산·산맥 한눈에 보기 ----------
@@ -1202,7 +1227,7 @@ ${(t => t ? `<h2>더 알아보기</h2><ul><li><a href="${rel(path, "learn/tour/t
     .concat([riversHub(), peaksHub(), rangesHub(), pointsHub(), landformsHub(), territoryHub()])
     .concat([regionsPage(), sidoPage(), basinsPage(), parksPage(), termsPage()])
     .concat(G.tours.map(tourPage))
-    .concat([indexPage(itemIds), aboutPage()]);
+    .concat([indexPage(itemIds), aboutPage(), boardPage()]);
   TOUR_FIX.forEach(([a]) => { if (!TOUR_FIX_USED.has(a)) warn("투어 문장을 찾지 못함(tours.js 가 바뀜):", a); });
 
   // 깨진 링크 검사 (사이트 안 링크만)
@@ -1284,7 +1309,8 @@ ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${state[keyOf(u)].modifie
 ## 시작
 ${L("", "3D 지형 지도", "탐색·주제 투어·지도 퀴즈")}
 ${L("learn/", "강·산·지형 설명 모아 보기", "모든 설명 페이지 목록")}
-${L("learn/about.html", "만든 이유와 자료 출처·정확도")}
+${L("learn/about.html", "만든 이유와 자료 출처·정확도", "만든 사람: " + G.feedback.author)}
+${L("learn/board.html", "게시판 · 틀린 곳 알려 주기", "틀린 곳이나 바뀐 자료를 알려 주는 곳(GitHub 이슈)")}
 
 ## 한눈에 보기
 ${L("learn/river/", "우리나라 강 지도와 길이", "주요 강의 발원지·하구·길이 표")}

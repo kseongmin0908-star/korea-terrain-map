@@ -1,0 +1,32 @@
+name: 틀린 곳 알려 주기
+description: 지도나 설명에서 틀린 곳, 바뀐 자료를 알려 주세요.
+title: "[틀린 곳] "
+labels: ["오류신고"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        알려 주셔서 고마워요. 확인해서 고치면 사이트 게시판에 '처리됨'으로 올라가요.
+        **올린 글은 누구나 볼 수 있어요.** 이름·학교·연락처 같은 개인정보는 적지 마세요.
+  - type: input
+    id: where
+    attributes:
+      label: 어디가 틀렸나요?
+      description: 항목 이름이나 페이지 주소를 적어 주세요.
+      placeholder: "예: 한라산 높이, 낙동강 길이"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 무엇이 틀렸나요?
+      description: 지금 사이트에 적힌 내용과, 무엇이 어떻게 다른지 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: 맞는 내용과 근거
+      description: 교과서 쪽수나 공식 자료 주소처럼 확인할 수 있는 근거가 있으면 더 빨리 고칠 수 있어요.
+    validations:
+      required: false

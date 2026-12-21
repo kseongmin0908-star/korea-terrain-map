@@ -225,6 +225,12 @@
     h += accBox(type, it, accExtra);
     const rel = related(type, it).filter((v, i, a) => a.indexOf(v) === i && v !== it.id);
     if (rel.length) h += `<div class="kind" style="margin-top:10px">${type === "site" ? "같은 종류의 지형" : "함께 보기"}</div><div class="related">${rel.map(chip).join("")}</div>`;
+    // 틀린 곳 알려 주기: GitHub 신고 양식에 항목 이름과 지도 주소(#s=)를 미리 채워 새 창으로 연다
+    if (G.reportUrl) {
+      const nm = it.name || id;
+      const where = `${nm}${KIND[type] ? ` (${KIND[type]})` : ""} · ${G.feedback.site}#s=${encodeURIComponent(id)}`;
+      h += `<p class="report-line"><a href="${esc(G.reportUrl(where, nm))}" target="_blank" rel="noopener">틀린 곳 알려 주기<span aria-hidden="true"> ↗</span><span class="sr-only">(새 창)</span></a><span class="report-note"> · GitHub 계정 필요</span></p>`;
+    }
     return h;
   };
 

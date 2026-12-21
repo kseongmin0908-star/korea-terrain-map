@@ -13,7 +13,8 @@
     <div class="src-scroll"><table class="src-table"><thead><tr><th>자료</th><th>출처</th><th>정확도</th><th>얼마나 자주 바뀌나</th><th>참고</th></tr></thead><tbody>
     ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${G.datasetUrl && G.datasetUrl(r) ? `<a href="${esc(G.datasetUrl(r))}" target="_blank" rel="noopener">${esc(r[1])}</a>` : esc(r[1])}</td><td><span class="acc-badge acc-${CLS[r[2]] || "approx"}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="src-foot">잘 바뀌는 자료(행정 구역·국립공원·바다 경계·기후 평년값)는 바뀌면 고칩니다. 산·강의 모양처럼 거의 바뀌지 않는 자료는 기준 시점을 따로 적지 않았습니다. 틀린 곳을 발견하면 알려 주세요.</p>
+    <p class="src-foot">잘 바뀌는 자료(행정 구역·국립공원·바다 경계·기후 평년값)는 바뀌면 고칩니다. 산·강의 모양처럼 거의 바뀌지 않는 자료는 기준 시점을 따로 적지 않았습니다. 틀린 곳을 발견하면 <a href="learn/board.html">게시판</a>에 알려 주세요.</p>${G.feedback ? `
+    <p class="src-foot src-maker">만든 사람: ${esc(G.feedback.author)}</p>` : ""}
   </div>`;
   document.body.appendChild(ov);
   const box = ov.querySelector(".src-box"), xBtn = ov.querySelector(".src-x");

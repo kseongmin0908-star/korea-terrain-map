@@ -98,3 +98,17 @@ GEO.datasetUrl = function (row) {
     vworld: { url: "https://www.vworld.kr/dtna/dtna_apiSvcFc_s001.do" }, osm: { url: "https://www.openstreetmap.org/copyright" }, aws: { url: "https://registry.opendata.aws/terrain-tiles/" } };
   return k && U[k] && U[k].url ? U[k].url : "";
 };
+
+// 틀린 곳 알려 주기(게시판)와 만든 사람. 게시판은 GitHub 이슈다: 글쓰기는 신고 양식(.github/ISSUE_TEMPLATE/error.yml),
+// 글 목록은 '오류신고' 라벨이 붙은 이슈(learn/board.html 이 js/board.js 로 읽어 보여 준다). 라벨 이름을 바꾸면 양식의 labels 도 같이 바꾼다
+GEO.feedback = {
+  author: "KFreeThinker",
+  site: "https://kseongmin0908-star.github.io/korea-terrain-map/",
+  repo: "https://github.com/kseongmin0908-star/korea-terrain-map",
+  label: "오류신고"
+};
+// 신고 양식을 미리 채워 연다: title 은 글 제목의 '[틀린 곳] ' 뒤에 붙는 말(항목·페이지 이름), where 는 '어디가 틀렸나요?' 칸
+GEO.reportUrl = function (where, title) {
+  return GEO.feedback.repo + "/issues/new?template=error.yml&title=" + encodeURIComponent("[틀린 곳] " + (title || "")) +
+    "&where=" + encodeURIComponent(where || "");
+};

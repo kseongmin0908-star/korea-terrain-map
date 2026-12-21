@@ -685,6 +685,10 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .acc-approx { background: #fbe6c8; color: #7a4a10; }
 .acc-reference { background: #f6d6d0; color: #8a2a1a; }
 .acc-more { border: 0; background: none; padding: 0; margin-top: 4px; color: var(--accent); font-size: 12px; text-decoration: underline; cursor: pointer; }
+/* 카드 맨 아래 '틀린 곳 알려 주기'(GitHub 신고 양식, 새 창) */
+.report-line { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); }
+.report-line a { color: inherit; }
+.src-maker { margin-top: 2px; }
 /* 카드 위쪽에 있던 출처 문장(강·유역)은 이 상자 안, 정확도 줄 아래에 둔다 */
 .acc .src-note { margin: 6px 0 2px; }
 .tag-approx, .tag-ref { font-style: normal; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 0 6px; margin-left: 2px; }
@@ -696,6 +700,8 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .acc-line .tag-approx, .acc-line .tag-ref { margin: 0 1px 0 0; }
 .acc-entry button.wide { padding: 7px 10px; font-size: 13px; font-weight: 600; color: var(--ink); background: #fffaf0; }
 .acc-entry button.wide:hover { border-color: var(--ink-2); }
+.acc-entry a.board-link { display: block; margin-top: 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf0; color: var(--ink); font-size: 13px; font-weight: 600; text-align: center; text-decoration: none; }
+.acc-entry a.board-link:hover { border-color: var(--ink-2); }
 .acc-detail { margin-top: 6px; font-size: 12px; color: var(--ink-2); }
 .acc-detail summary { cursor: pointer; padding: 2px 0; }
 .acc-detail p { margin: 4px 0 0; line-height: 1.5; }
