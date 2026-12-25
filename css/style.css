@@ -685,7 +685,7 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .acc-approx { background: #fbe6c8; color: #7a4a10; }
 .acc-reference { background: #f6d6d0; color: #8a2a1a; }
 .acc-more { border: 0; background: none; padding: 0; margin-top: 4px; color: var(--accent); font-size: 12px; text-decoration: underline; cursor: pointer; }
-/* 카드 맨 아래 '틀린 곳 알려 주기'(GitHub 신고 양식, 새 창) */
+/* 카드 맨 아래 '틀린 곳 알려 주기'(게시판, 새 창) */
 .report-line { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); }
 .report-line a { color: inherit; }
 .src-maker { margin-top: 2px; }

@@ -6,7 +6,7 @@
 - [3D 지형 지도](https://kseongmin0908-star.github.io/korea-terrain-map/): 탐색·주제 투어·지도 퀴즈
 - [강·산·지형 설명 모아 보기](https://kseongmin0908-star.github.io/korea-terrain-map/learn/): 모든 설명 페이지 목록
 - [만든 이유와 자료 출처·정확도](https://kseongmin0908-star.github.io/korea-terrain-map/learn/about.html): 만든 사람: KFreeThinker
-- [게시판 · 틀린 곳 알려 주기](https://kseongmin0908-star.github.io/korea-terrain-map/learn/board.html): 틀린 곳이나 바뀐 자료를 알려 주는 곳(GitHub 이슈)
+- [게시판 · 궁금한 점과 틀린 곳](https://kseongmin0908-star.github.io/korea-terrain-map/learn/board.html): 우리나라 지리에서 궁금한 점을 묻고, 틀린 곳이나 바뀐 자료를 알려 주고, 댓글로 함께 이야기하는 곳(패들렛)
 
 ## 한눈에 보기
 - [우리나라 강 지도와 길이](https://kseongmin0908-star.github.io/korea-terrain-map/learn/river/): 주요 강의 발원지·하구·길이 표

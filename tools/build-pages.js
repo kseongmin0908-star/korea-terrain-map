@@ -561,7 +561,7 @@ ${o.body}
 </div>
 <footer class="lf">
 <nav aria-label="사이트 안내">${FOOT_LINKS.map(([p, n]) => `<a href="${r(p)}">${n}</a>`).join("")}</nav>
-<p>내용 확인: ${esc(G.checkedAt)} · 이 페이지를 고친 날: <time datetime="${MOD}">${MODK}</time> · 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 함께 적었습니다. 강·산 정상·고개 위치: © ${OSM_LINK} 기여자(ODbL). 공식 수치와 경계의 출처는 <a href="${r("learn/about.html#sources")}">자료 출처</a>에 있습니다. <a href="${esc(G.reportUrl(`${o.h1 || o.ogTitle || o.title} · ${url}`, o.h1 || o.ogTitle || o.title))}">틀린 곳 알려 주기</a>(GitHub 계정 필요) · 만든 사람: ${esc(G.feedback.author)}</p>
+<p>내용 확인: ${esc(G.checkedAt)} · 이 페이지를 고친 날: <time datetime="${MOD}">${MODK}</time> · 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 함께 적었습니다. 강·산 정상·고개 위치: © ${OSM_LINK} 기여자(ODbL). 공식 수치와 경계의 출처는 <a href="${r("learn/about.html#sources")}">자료 출처</a>에 있습니다. <a href="${o.path === "learn/board.html" ? "#posts" : esc(r("learn/board.html") + "#q=" + encodeURIComponent(String(o.ask || o.h1 || o.ogTitle || o.title).replace(/<[^>]*>/g, "").trim()))}">틀린 곳 알려 주기</a> · 만든 사람: ${esc(G.feedback.author)}</p>
 </footer>
 </body>
 </html>
@@ -708,7 +708,7 @@ ${o.body}
     const sec = SECTION[type];
     return {
       path, html: page({
-        path, title: `${titleFor(type, it)} | ${NAME}`, ogTitle: titleFor(type, it), desc: descFor(type, it), h1: plain(it.name), body, mapHash,
+        path, title: `${titleFor(type, it)} | ${NAME}`, ogTitle: titleFor(type, it), desc: descFor(type, it), h1: plain(it.name), ask: App.askName(id), body, mapHash,
         crumbs: [CAT[type] || [`${LEARN}#${sec}`, KINDNAME[type]]], self: plain(it.name), ldExtra: { about: aboutLd(type, it) }
       })
     };
@@ -930,31 +930,38 @@ ${sec("territory", "우리 영역: 바다·하늘·땅의 끝", `<a href="${rel(
 ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${G.datasetUrl && G.datasetUrl(r) ? `<a href="${esc(G.datasetUrl(r))}">${esc(r[1])}</a>` : esc(r[1])}</td><td><span class="acc-badge acc-${CLS[r[2]] || "approx"}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
 </tbody></table></div>
 <p class="src-note">잘 바뀌는 자료(행정 구역·국립공원·바다 경계·기후 평년값)는 바뀌면 고칩니다. 산·강의 모양처럼 거의 바뀌지 않는 자료는 기준 시점을 따로 적지 않았습니다.</p>
-<h2 id="report">틀린 곳 알려 주기</h2>
-<p>지도나 설명에서 틀린 곳, 바뀐 자료를 발견하면 <a href="${rel(path, "learn/board.html")}">게시판</a>에 알려 주세요(GitHub 계정 필요). 확인해서 고친 글은 게시판에 '처리됨'으로 올라옵니다. 올린 글은 GitHub에서 누구나 볼 수 있으니 이름·학교·연락처 같은 개인정보는 적지 마세요.</p>
+<h2 id="report">궁금한 점 묻기 · 틀린 곳 알려 주기</h2>
+<p>궁금한 점이 있거나 지도와 설명에서 틀린 곳, 바뀐 자료를 발견하면 <a href="${rel(path, "learn/board.html")}">게시판</a>에 남겨 주세요. 가입하지 않아도 쓸 수 있고, 다른 사람 글에 댓글을 달아 함께 이야기할 수도 있습니다. 확인해서 고치면 그 글에 댓글로 알려 드립니다. 게시판 글은 패들렛(Padlet)이라는 서비스에 저장되고 누구나 볼 수 있으니, 이름·학교·연락처 같은 개인정보는 적지 말고, 얼굴이나 이름·학교가 보이는 사진·영상도 올리지 마세요.</p>
 <h2 id="maker">만든 사람</h2>
 <p>이 사이트는 <b>${esc(G.feedback.author)}</b>가 만들고 고칩니다.</p>
 <a class="cta" href="${mapHref(path)}">3D 지형 지도 열기 →</a></article>`;
     return { path, html: page({ path, title: `만든 이유와 자료 출처·정확도 | ${NAME}`, ogTitle: "만든 이유와 자료 출처·정확도", desc: "한반도 지형 학습 지도를 만든 이유, 누구를 위한 사이트인지, 강·산·경계 자료의 출처와 정확도(공식 자료·문헌값·근사·참고용), 기준 시점을 정리했습니다.", h1: "만든 이유와 자료 출처", self: "만든 이유·자료 출처", body, ldType: "AboutPage", ogType: "website" }) };
   }
 
-  // ---------- 게시판(틀린 곳 알려 주기) ----------
-  // 글 목록은 js/board.js 가 GitHub 이슈('오류신고' 라벨)를 읽어 채운다. 글쓰기는 GitHub 신고 양식으로 연다
+  // ---------- 게시판(궁금한 점과 틀린 곳) ----------
+  // 패들렛(Padlet) 담벼락을 끼워 넣는다. 주소는 js/data/accuracy.js 의 GEO.feedback.padlet(보통 주소)·padletEmbed(끼워 넣는 주소).
+  // 글과 댓글만 쓰는 곳이라, 패들렛 기본 코드에 있는 카메라·마이크·위치·화면 녹화 권한은 넘기지 않는다(allow 는 복사만).
+  // 안내 글은 패들렛 설정(2026-12-25)에 맞춰 썼다: 로그인 없이 쓰기, 콘텐츠 검토 '자동', 작성자 이름 표시 켬, 글·댓글의 촬영·녹음·화면 녹화 끔.
+  // 패들렛에서 이 설정을 바꾸면 여기 글도 함께 고친다.
+  // 주소가 아직 없으면 '준비 중' 안내만 둔다. 지도 카드·설명 페이지에서 오면 주소 끝 #q=항목 이름 을 js/board.js 가 읽어 안내를 띄운다
   function boardPage() {
-    const path = "learn/board.html", F = G.feedback, H1 = "게시판 · 틀린 곳 알려 주기";
-    const list = `${F.repo}/issues?q=${encodeURIComponent(`is:issue label:${F.label}`)}`;
-    const api = `https://api.github.com/repos/${F.repo.replace(/^https:\/\/github\.com\//, "")}/issues?labels=${encodeURIComponent(F.label)}&state=all&sort=created&direction=desc&per_page=100`;
+    const path = "learn/board.html", F = G.feedback, H1 = "게시판 · 궁금한 점과 틀린 곳";
+    const ok = u => typeof u === "string" && /^https:\/\/padlet\.com\/[^\s"'<>]+$/.test(u);
+    const embed = ok(F.padletEmbed) ? F.padletEmbed : "", open = ok(F.padlet) ? F.padlet : "";
+    const board = embed
+      ? `<p class="board-open">글은 게시판 오른쪽 아래의 <b>+ 게시</b>를, 댓글은 글 아래의 <b>댓글 추가</b>를 눌러 쓰세요.</p>${open ? `
+<p class="board-open"><a href="${esc(open)}" target="_blank" rel="noopener">패들렛에서 크게 열기<span aria-hidden="true"> ↗</span><span class="sr-only">(새 창)</span></a> · 게시판이 안 보이거나, 글이 안 써지거나, 화면이 좁으면 크게 열어 쓰세요.</p>` : ""}
+<div class="padlet-box"><iframe src="${esc(embed)}" title="게시판(패들렛)" allow="clipboard-write" loading="lazy"></iframe></div>
+<div class="note-box"><b>알아 두세요</b><ul><li>올린 글이 바로 안 보이면 확인을 기다리는 중일 수 있어요. 다시 올리지 않아도 돼요.</li><li>확인해서 고치면 그 글에 댓글로 알려 드려요.</li><li>방문자가 쓴 글과 댓글은 틀릴 수 있어요. 교과서나 공식 자료로 한 번 더 확인하세요.</li><li>이 페이지를 떠나면 내가 쓴 글을 고치거나 지우지 못할 수 있어요. 지워야 할 글이 있으면 그 글에 ‘지워 주세요’라고만 댓글을 달아 주세요. 까닭이나 개인정보는 다시 쓰지 마세요.</li><li>급하면 글 오른쪽 위 점 세 개 단추의 ‘게시물 신고’로 패들렛에 바로 알릴 수도 있어요.</li></ul></div>`
+      : `<p class="board-msg">게시판을 준비하고 있어요. 조금만 기다려 주세요.</p>`;
     const body = `<article class="doc"><div class="kind">안내</div><h1>${H1}</h1>
-<p class="lead">지도나 설명에서 틀린 곳, 바뀐 자료, 헷갈리는 설명을 발견하면 알려 주세요. 확인해서 고친 글은 아래 목록에 '처리됨'으로 올라옵니다.</p>
-<a class="cta" href="${esc(G.reportUrl("", ""))}">글쓰기 (GitHub 신고 양식) →</a>
-<p class="cta-sub">글을 쓰려면 GitHub 계정(무료)이 있어야 해요.</p>
-<div class="note-box"><b>쓰기 전에</b><ul><li>올린 글은 GitHub에서 누구나 볼 수 있어요. 이름·학교·연락처 같은 개인정보는 적지 마세요.</li><li>어느 항목(또는 페이지)이 틀렸는지, 맞는 내용이 무엇인지 적어 주세요.</li><li>교과서 쪽수나 공식 자료 주소 같은 근거가 있으면 더 빨리 고칠 수 있어요.</li><li>지도 카드나 설명 페이지 맨 아래의 '틀린 곳 알려 주기'를 누르면 항목·페이지 이름이 미리 채워져요.</li></ul></div>
-<h2 id="posts">올라온 글</h2>
-<p class="board-how">확인 중인 글은 개수만 보이고, 확인해서 고친 글은 제목과 함께 보여요. 확인해 보니 틀리지 않았거나 장난인 글은 목록에 넣지 않아요.</p>
-<div id="board" class="board" data-api="${esc(api)}" data-list="${esc(list)}" aria-busy="true"><p class="board-msg">글 목록을 불러오는 중…</p></div>
-<noscript><p class="board-msg">글 목록은 자바스크립트가 켜져 있어야 보여요. <a href="${esc(list)}">GitHub에서 글 목록 보기</a></p></noscript>
-<p class="src-note"><a href="${esc(list)}">GitHub에서 전체 글 보기</a> · 만든 사람: ${esc(F.author)}</p></article>`;
-    return { path, html: page({ path, title: `${H1} | ${NAME}`, ogTitle: H1, desc: "지도와 설명에서 틀린 곳이나 바뀐 자료를 알려 주는 게시판입니다. 올라온 글과 처리 상태를 볼 수 있고, 글은 GitHub 신고 양식으로 씁니다.", h1: H1, self: "게시판", ldType: "WebPage", body, scripts: ["js/board.js"] }) };
+<p class="lead">우리나라 지리에서 궁금한 점, 지도와 설명에서 틀리거나 헷갈리는 곳, 바뀐 자료를 여기에 남겨 주세요. 가입하지 않아도 쓸 수 있고, 다른 사람 글에 댓글을 달아 함께 이야기할 수도 있어요.</p>
+<div id="board-q" class="board-q" hidden></div>
+<div class="note-box"><b>쓰기 전에</b><ul><li>올린 글과 댓글은 누구나 볼 수 있어요. 이름·학교·연락처 같은 개인정보는 적지 말고, 얼굴이나 이름·학교가 보이는 사진·영상도 올리지 마세요.</li><li>패들렛이나 패들렛 앱에 로그인되어 있으면 글과 댓글에 계정 이름이 보일 수 있어요. 로그아웃하고 쓰세요.</li><li>틀린 곳을 알려 줄 때는 어느 항목(또는 페이지)인지, 맞는 내용이 무엇인지 적어 주세요. 교과서 쪽수나 공식 자료 주소 같은 근거가 있으면 더 빨리 고칠 수 있어요.</li><li>욕설이나 장난 글은 지워요. 만 14세 미만이면 보호자나 선생님과 함께 써 주세요.</li></ul></div>
+<h2 id="posts">글쓰기 · 올라온 글</h2>
+${board}
+<p class="src-note">이 게시판은 미국 회사 패들렛(Padlet)의 서비스를 끼워 넣은 것이에요. 글을 쓰지 않아도 이 페이지를 열면 IP 주소와 브라우저 정보가 패들렛에 전해지고, 쓴 글은 패들렛에 저장돼요. 자세한 내용은 <a href="https://legal.padlet.com/privacy">패들렛 개인정보 처리방침(영어)</a>에 있어요. · 만든 사람: ${esc(F.author)}</p></article>`;
+    return { path, html: page({ path, title: `${H1} | ${NAME}`, ogTitle: H1, desc: "우리나라 지리에서 궁금한 점을 묻고, 지도와 설명에서 틀린 곳이나 바뀐 자료를 알려 주고, 댓글로 함께 이야기하는 게시판입니다. 가입하지 않아도 글을 쓸 수 있습니다.", h1: H1, self: "게시판", ldType: "WebPage", body, scripts: ["js/board.js"] }) };
   }
 
   // ---------- 강·산·산맥 한눈에 보기 ----------
@@ -1244,7 +1251,8 @@ ${(t => t ? `<h2>더 알아보기</h2><ul><li><a href="${rel(path, "learn/tour/t
       let path = decodeURIComponent(u.pathname.slice(1));
       if (path !== "" && path.endsWith("/")) path += "index.html";
       if (!have.has(path) && !have.has(path.replace(/index\.html$/, ""))) { broken.push(`${p.path} → ${h}`); return; }
-      if (u.hash && path !== "" && /\.html$/.test(path)) {
+      // 게시판 주소 끝의 #q=이름 은 칸 이름이 아니라 js/board.js 가 읽는 값이라 칸 검사에서 뺀다
+      if (u.hash && path !== "" && /\.html$/.test(path) && !(path === "learn/board.html" && /^#q=/.test(u.hash))) {
         const ids = anchorsOf[path]; const frag = decodeURIComponent(u.hash.slice(1));
         if (ids && !ids.has(frag)) broken.push(`${p.path} → ${h} (없는 칸)`);
       }
@@ -1310,7 +1318,7 @@ ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${state[keyOf(u)].modifie
 ${L("", "3D 지형 지도", "탐색·주제 투어·지도 퀴즈")}
 ${L("learn/", "강·산·지형 설명 모아 보기", "모든 설명 페이지 목록")}
 ${L("learn/about.html", "만든 이유와 자료 출처·정확도", "만든 사람: " + G.feedback.author)}
-${L("learn/board.html", "게시판 · 틀린 곳 알려 주기", "틀린 곳이나 바뀐 자료를 알려 주는 곳(GitHub 이슈)")}
+${L("learn/board.html", "게시판 · 궁금한 점과 틀린 곳", "우리나라 지리에서 궁금한 점을 묻고, 틀린 곳이나 바뀐 자료를 알려 주고, 댓글로 함께 이야기하는 곳(패들렛)")}
 
 ## 한눈에 보기
 ${L("learn/river/", "우리나라 강 지도와 길이", "주요 강의 발원지·하구·길이 표")}

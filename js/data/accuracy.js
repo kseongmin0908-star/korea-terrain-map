@@ -99,16 +99,15 @@ GEO.datasetUrl = function (row) {
   return k && U[k] && U[k].url ? U[k].url : "";
 };
 
-// 틀린 곳 알려 주기(게시판)와 만든 사람. 게시판은 GitHub 이슈다: 글쓰기는 신고 양식(.github/ISSUE_TEMPLATE/error.yml),
-// 글 목록은 '오류신고' 라벨이 붙은 이슈(learn/board.html 이 js/board.js 로 읽어 보여 준다). 라벨 이름을 바꾸면 양식의 labels 도 같이 바꾼다
+// 게시판(궁금한 점과 틀린 곳)과 만든 사람. 게시판은 패들렛(Padlet) 담벼락을 learn/board.html 에 끼워 넣은 것이다(글은 패들렛에 저장된다).
+// padlet 은 담벼락의 보통 주소(새 창으로 크게 열기), padletEmbed 는 끼워 넣는 주소(패들렛 '공유 → 블로그나 웹사이트에 삽입'의 iframe 주소).
+// 둘 다 https://padlet.com/ 으로 시작해야 쓴다. 주소를 바꾸면 tools/build-pages.js 로 설명 페이지를 다시 만든다
 GEO.feedback = {
   author: "KFreeThinker",
-  site: "https://kseongmin0908-star.github.io/korea-terrain-map/",
-  repo: "https://github.com/kseongmin0908-star/korea-terrain-map",
-  label: "오류신고"
+  padlet: "https://padlet.com/kfreethinker/padlet-s026pmdqlrlhw6zbhkis",
+  padletEmbed: "https://padlet.com/embed/s026pmdqlrlhw6zbhkis"
 };
-// 신고 양식을 미리 채워 연다: title 은 글 제목의 '[틀린 곳] ' 뒤에 붙는 말(항목·페이지 이름), where 는 '어디가 틀렸나요?' 칸
-GEO.reportUrl = function (where, title) {
-  return GEO.feedback.repo + "/issues/new?template=error.yml&title=" + encodeURIComponent("[틀린 곳] " + (title || "")) +
-    "&where=" + encodeURIComponent(where || "");
+// 게시판 주소(지도 화면 기준). name 을 주면 끝에 #q=이름 을 붙여, 게시판 페이지가 '이 이름을 글 제목에 넣어 주세요' 안내를 띄운다(js/board.js)
+GEO.boardUrl = function (name) {
+  return "learn/board.html" + (name ? "#q=" + encodeURIComponent(name) : "");
 };

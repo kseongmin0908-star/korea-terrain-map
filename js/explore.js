@@ -67,6 +67,16 @@
     return [it.id];
   }
 
+  // 게시판(learn/board.html)에 넘길 항목 이름. 이름이 같은 것(대관령: 고개·기후 관측 지점)이 섞이지 않게 종류를 붙이되,
+  // 이름에 이미 드러나 있으면(한라산, 지리산 국립공원, 독도 (극동)) 붙이지 않는다. 설명 페이지(tools/build-pages.js)도 이 이름을 쓴다
+  const ASK_KIND = Object.assign({}, KIND, { zone: "", extreme: "", station: "기후 관측 지점" });
+  App.askName = function (id) {
+    const e = App.index[id];
+    if (!e) return "";
+    const name = e.item.name || id, kind = ASK_KIND[e.type] || PKIND[e.item.kind] || "";
+    return !kind || name.endsWith(kind) || /\)$/.test(name) ? name : `${name} (${kind})`;
+  };
+
   // 설명 페이지(learn/) 주소. 관측소처럼 따로 페이지가 없는 것은 null
   const LEARN_EX = { "ex-east": "end-east", "ex-west": "end-west", "ex-south": "end-south", "ex-north": "end-north", "ex-ieodo": "ieodo" };
   App.learnPath = function (id) {
@@ -175,7 +185,7 @@
         : `<p class="src-note">경계: ${esc(G.seaSource.name)}를 학습용으로 단순화. 법적 효력이 있는 공식 경계가 아닌 참고용 그림입니다.</p>`;
       h += examBox(it.exam);
     } else if (type === "extreme") {
-      h += `<div class="kind">${it.id === "ex-ieodo" ? "바다 속 암초" : "우리 영토의 끝"}</div><h3>${esc(it.name)}<small>${esc(it.key)}</small></h3>`;
+      h += `<div class="kind">${esc(it.kindName || "우리 영토의 끝")}</div><h3>${esc(it.name)}<small>${esc(it.key)}</small></h3>`;
       h += `<dl class="facts"><dt>위치</dt><dd>${esc(it.place)}</dd></dl><p>${esc(it.desc)}</p>`;
       if (it.id !== "ex-ieodo") h += `<p>우리나라 영토는 대략 <b>북위 33°~43°, 동경 124°~132°</b> 사이에 있습니다. 남북으로 약 10°, 동서로 약 8° 펼쳐져 있어 남북 사이의 기온 차이가 큽니다.</p>`;
       h += `<p class="src-note">${it.id === "ex-ieodo" ? "위치: 국토교통부 이어도 해양과학기지 자료." : "좌표: 국토교통부(국토지리정보원) 자료."} 지도의 점 위치는 대략입니다.</p>`;
@@ -225,11 +235,10 @@
     h += accBox(type, it, accExtra);
     const rel = related(type, it).filter((v, i, a) => a.indexOf(v) === i && v !== it.id);
     if (rel.length) h += `<div class="kind" style="margin-top:10px">${type === "site" ? "같은 종류의 지형" : "함께 보기"}</div><div class="related">${rel.map(chip).join("")}</div>`;
-    // 틀린 곳 알려 주기: GitHub 신고 양식에 항목 이름과 지도 주소(#s=)를 미리 채워 새 창으로 연다
-    if (G.reportUrl) {
-      const nm = it.name || id;
-      const where = `${nm}${KIND[type] ? ` (${KIND[type]})` : ""} · ${G.feedback.site}#s=${encodeURIComponent(id)}`;
-      h += `<p class="report-line"><a href="${esc(G.reportUrl(where, nm))}" target="_blank" rel="noopener">틀린 곳 알려 주기<span aria-hidden="true"> ↗</span><span class="sr-only">(새 창)</span></a><span class="report-note"> · GitHub 계정 필요</span></p>`;
+    // 틀린 곳 알려 주기: 게시판(패들렛)을 새 창으로 연다. 패들렛 글쓰기 칸은 밖에서 채울 수 없어서,
+    // 주소 끝에 #q=항목 이름 을 붙여 게시판 페이지가 이름을 보여 주고 복사할 수 있게 한다
+    if (G.boardUrl) {
+      h += `<p class="report-line"><a href="${esc(G.boardUrl(App.askName(id)))}" target="_blank" rel="noopener">틀린 곳 알려 주기<span aria-hidden="true"> ↗</span><span class="sr-only">(새 창)</span></a></p>`;
     }
     return h;
   };

@@ -8,7 +8,7 @@
   const items = Object.entries(App.index).map(([id, e]) => {
     const it = e.item;
     const names = [it.name].concat(it.alias || [], it.kw || []); // kw: 용어의 검색용 관련어
-    return { id, type: e.type, name: it.name, keys: names.map(norm) };
+    return { id, type: e.type, kind: it.kindName || TYPE[e.type] || "", name: it.name, keys: names.map(norm) };
   });
   const ORDER = ["term", "river", "peak", "range", "point", "site", "region", "sido", "basin", "baekdu", "mdl", "parallel", "station", "subbasin"];
 
@@ -51,7 +51,7 @@
       inp.removeAttribute("aria-activedescendant");
       return;
     }
-    list.innerHTML = res.map((x, i) => `<button type="button" role="option" id="s-opt-${i}" aria-selected="${i === sel}" class="s-item${i === sel ? " on" : ""}" data-i="${i}"><b>${x.name}</b><small>${TYPE[x.type] || ""}</small></button>`).join("");
+    list.innerHTML = res.map((x, i) => `<button type="button" role="option" id="s-opt-${i}" aria-selected="${i === sel}" class="s-item${i === sel ? " on" : ""}" data-i="${i}"><b>${x.name}</b><small>${x.kind}</small></button>`).join("");
     list.classList.remove("hidden");
     inp.setAttribute("aria-expanded", "true");
     if (moved) inp.setAttribute("aria-activedescendant", "s-opt-" + sel);
@@ -73,7 +73,7 @@
   inp.addEventListener("input", () => {
     res = find(inp.value); sel = 0; moved = false; draw();
     const x = res[0];
-    say(!inp.value.trim() ? "" : x ? `검색 결과 ${res.length}개. 첫째: ${x.name}${TYPE[x.type] ? ", " + TYPE[x.type] : ""}. 위아래 화살표 키로 고를 수 있어요.` : "찾는 이름이 없어요.");
+    say(!inp.value.trim() ? "" : x ? `검색 결과 ${res.length}개. 첫째: ${x.name}${x.kind ? ", " + x.kind : ""}. 위아래 화살표 키로 고를 수 있어요.` : "찾는 이름이 없어요.");
   });
   inp.addEventListener("keydown", e => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {

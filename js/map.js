@@ -1064,7 +1064,7 @@
     let kind = e.type === "range" ? (it.order === 2 ? "2차 산맥" : "1차 산맥")
       : e.type === "point" ? TIP_PKIND[it.kind]
       : e.type === "site" ? (G.siteCats[it.cat] || {}).name
-      : TIP_KIND[e.type];
+      : it.kindName || TIP_KIND[e.type];
     if (kind && (it.name === kind || it.name.endsWith(" " + kind))) kind = ""; // 예: '금정산 국립공원'
     return [it.name, kind || ""];
   }
