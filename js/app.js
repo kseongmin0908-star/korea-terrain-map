@@ -8,7 +8,7 @@
   const tabs = [...document.querySelectorAll(".mode-btn")];
   const layerBoxes = () => [...document.querySelectorAll("input[data-layer]")];
   // 접힌 손잡이에 적는 메뉴 내용 (모드마다)
-  const SHEET_HINT = { explore: "지도에 보일 것 · 단면도 · 목록", tour: "주제 투어 · 강 따라가기", quiz: "퀴즈 · 복습 · 오답 노트" };
+  const SHEET_HINT = { explore: "화면 설정 · 보일 것 · 단면도 · 목록", tour: "주제 투어 · 강 따라가기", quiz: "퀴즈 · 복습 · 오답 노트" };
 
   // ---------- 탐색 화면 기억 ----------
   // 투어·퀴즈·백지도·강 따라가기는 층(체크)을 바꾸므로, 탐색을 떠날 때 모습을 적어 두었다가 돌아오면 그대로 되돌린다
@@ -17,6 +17,8 @@
     saved = {
       layers: layerBoxes().map(cb => [cb.dataset.layer, cb.checked]),
       base: App.base || "map",
+      flat: App.isFlat ? App.isFlat() : false,
+      pitch: App.isFlat ? App.map.getPitch() : 0,
       clim: App.getClimateVar ? App.getClimateVar() : null
     };
   }
@@ -26,6 +28,14 @@
     saved.layers.forEach(([k, on]) => App.setLayer(k, on));
     if ((App.base || "map") !== saved.base && App.setBase) App.setBase(saved.base);
     if (saved.clim && App.setClimateVar && App.getClimateVar() !== saved.clim) App.setClimateVar(saved.clim);
+    // '보는 각도'도 되돌린다: 투어는 지도를 기울이고, 퀴즈·백지도는 자리가 잘 보이게 눕힌다
+    if (App.isFlat) {
+      const moving = App.map.isMoving();
+      // 평면으로 보던 사람: 천천히 눕히면(easeTo) 뒤이어 떠나는 검색·목록의 이동이 '아직 기울어져 있다'고 읽어 다시 기울이므로 바로 눕힌다
+      if (saved.flat) { if (moving || !App.isFlat()) App.map.jumpTo({ pitch: 0, bearing: 0 }); }
+      // 비스듬히 보던 사람: 눈에 띄게 납작해졌을 때만(투어가 더 기울인 것은 그대로 둔다)
+      else if (moving || App.map.getPitch() < saved.pitch - 10) App.camTo({ pitch: saved.pitch, duration: 500 }, "ease");
+    }
     saved = null;
   }
 
@@ -39,8 +49,10 @@
     });
   }
 
+  const scrollAt = {}; // 모드마다 메뉴를 어디까지 내렸는지. 다른 모드에서 내려 둔 만큼 밀린 채로 목록이 열리지 않게 한다
   App.setMode = function (mode) {
     const from = App.mode;
+    if (from !== mode) scrollAt[from] = sheet.scrollTop;
     if (from === "explore" && mode !== "explore") rememberExplore();
     if (App.mode === "tour" && mode !== "tour") { App.endTour(); App.endFollow && App.endFollow(); }
     if (App.mode === "quiz" && mode !== "quiz") App.endQuiz();
@@ -48,6 +60,7 @@
     App.mode = mode;
     markTabs(mode);
     ["explore", "tour", "quiz"].forEach(m => $("panel-" + m).classList.toggle("hidden", m !== mode));
+    if (from !== mode) sheet.scrollTop = scrollAt[mode] || 0;
     App.hideInfo();
     if (mode === "explore") {
       if (from !== "explore") restoreExplore();
@@ -80,15 +93,23 @@
 
   $("baseSeg").addEventListener("click", e => {
     const b = e.target.closest("[data-base]");
-    if (!b) return;
-    $("baseSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
-    App.setBase(b.dataset.base);
+    if (b) App.setBase(b.dataset.base);
   });
+  $("exag").addEventListener("input", e => App.setExaggeration(parseFloat(e.target.value)));
 
-  $("exag").addEventListener("input", e => {
-    const v = parseFloat(e.target.value);
-    $("exagOut").textContent = v.toFixed(1) + "배";
-    App.setExaggeration(v);
+  // 접힌 묶음을 펴면 내용이 메뉴 아래쪽에 가려 안 보이기 쉽다. 편 묶음이 되도록 다 보이게 메뉴를 올려 준다
+  App.revealFold = function (fold) {
+    const box = sheet.getBoundingClientRect(), d = fold.getBoundingClientRect();
+    const foot = sheet.querySelector(".menu-foot"), stuck = foot && getComputedStyle(foot).position === "sticky";
+    const top = box.top + (isNarrow() && handle ? handle.offsetHeight : 0);
+    const over = d.bottom - (box.bottom - (stuck ? foot.offsetHeight : 0));
+    if (over > 0) sheet.scrollBy({ top: Math.min(over, d.top - top),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  $("panel-explore").addEventListener("click", e => {
+    const sm = e.target.closest("summary"); // 묶음 안의 작은 목록(강·산맥 이름 등)도 함께
+    if (!sm || sm.parentElement.open) return; // 펴져 있던 것은 이번에 접힌다
+    setTimeout(() => App.revealFold(sm.parentElement), 0);
   });
 
   // ---------- 휴대폰 아래 메뉴(시트) ----------

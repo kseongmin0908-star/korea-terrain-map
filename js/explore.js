@@ -350,13 +350,6 @@
     return `<span class="lg-site"><i class="site-dot" style="--c:${c.color};--r:${ring}" aria-hidden="true">${esc(c.name.charAt(0))}</i>${esc(c.name)}</span>`;
   }).join("");
 
-  // 메뉴의 정확도 배지(선은 근사·근사·범위 근사·참고용)는 눌러도 체크가 바뀌지 않게 한다.
-  // 뜻은 마우스를 올리면(title) 보이고, 체크 목록 바로 아래 한 줄 풀이에도 적어 두었다.
-  const explorePanel = document.getElementById("panel-explore");
-  if (explorePanel) explorePanel.addEventListener("click", e => {
-    if (e.target.closest && e.target.closest("label .tag-approx, label .tag-ref")) e.preventDefault();
-  });
-
   App.exploreClick = function (fs) {
     if (!fs.length) { App.hideInfo(); return; }
     App.showInfo(fs[0].properties.id, false);

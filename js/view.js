@@ -11,20 +11,20 @@
   // ---------- 버튼 묶음 (지도 왼쪽 위, 확대/축소 버튼 아래) ----------
   const BTN = [
     ["rotL", "⟲", "왼쪽으로 돌리기"],
-    ["rotR", "⟳", "오른쪽으로 돌리기"],
-    ["tiltUp", "◢", "더 기울이기 (입체로)"],
-    ["tiltDown", "▭", "위에서 내려다보기 (평면)"],
-    ["orbit", "▶", "자동 회전 시작/멈춤"],
-    ["share", "🔗", "지금 이 장면 링크 복사"]
+    ["rotR", "⟳", "오른쪽으로 돌리기"]
   ];
-  // 조작법은 글자 버튼으로 따로 둔다 (머리글의 ? 는 사용 안내 전체)
-  const HELP_BTN = [["help", "조작법", "지도 조작법 보기"]];
+  // 그림만으로는 뜻을 알기 어려운 것은 글자 버튼으로 둔다. 기울이기는 메뉴의 '화면 설정 → 보는 각도'가 맡는다
+  const TXT_BTN = [
+    ["orbit", "자동 회전", "지금 보는 곳을 중심으로 천천히 돌려 보기"],
+    ["share", "링크 복사", "지금 이 장면을 그대로 여는 링크 복사"],
+    ["help", "조작법", "지도 조작법 보기"] // 머리글의 ? 는 사용 안내 전체
+  ];
   class ViewControl {
     constructor(btns, cls) { this.btns = btns; this.cls = cls; }
     onAdd() {
       const el = document.createElement("div");
       el.className = "maplibregl-ctrl maplibregl-ctrl-group " + this.cls;
-      el.innerHTML = this.btns.map(([k, t, tip]) => `<button type="button" data-v="${k}" title="${tip}" aria-label="${tip}">${t}</button>`).join("");
+      el.innerHTML = this.btns.map(([k, t, tip]) => `<button type="button" data-v="${k}" title="${tip}"${t.length < 2 ? ` aria-label="${tip}"` : ""}>${t}</button>`).join("");
       el.addEventListener("click", e => {
         const b = e.target.closest("[data-v]");
         if (b) act(b.dataset.v);
@@ -35,7 +35,7 @@
     onRemove() { this.el.remove(); }
   }
   map.addControl(new ViewControl(BTN, "view-ctrl"), "top-left");
-  map.addControl(new ViewControl(HELP_BTN, "view-ctrl help-ctrl"), "top-left");
+  map.addControl(new ViewControl(TXT_BTN, "view-ctrl view-txt"), "top-left");
 
   function act(k) {
     if (k === "share") { if (App.shareScene) App.shareScene(); return; }
@@ -43,27 +43,25 @@
     const d = 400;
     if (k === "rotL") map.easeTo({ bearing: map.getBearing() - 45, duration: d });
     if (k === "rotR") map.easeTo({ bearing: map.getBearing() + 45, duration: d });
-    if (k === "tiltUp") map.easeTo({ pitch: Math.min(map.getMaxPitch(), map.getPitch() + 20), duration: d });
-    if (k === "tiltDown") map.easeTo({ pitch: Math.max(0, map.getPitch() - 20), duration: d });
     if (k === "orbit") orbiting ? stopOrbit() : startOrbit();
     if (k === "help") showGuide(1, true); // 조작법 한 장만 (단계 안내 없이)
   }
 
-  // ---------- 자동 회전: 지금 보는 곳을 중심으로 천천히 한 바퀴 ----------
+  // ---------- 자동 회전: 지금 보는 곳을 중심으로 천천히 돌린다(멈출 때까지) ----------
   let orbiting = false, last = 0, raf = 0;
   const SPEED = 7; // 초당 각도 (약 50초에 한 바퀴)
   function frame(t) {
     if (!orbiting) return;
     const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
     last = t;
-    map.jumpTo({ bearing: map.getBearing() + SPEED * dt });
+    map.jumpTo({ bearing: map.getBearing() + SPEED * dt }, { orbit: true });
     raf = requestAnimationFrame(frame);
   }
   function startOrbit() {
     if (orbiting) return;
     orbiting = true; last = 0;
     // 평면이면 회전이 잘 안 보이므로 조금 기울인다
-    if (map.getPitch() < 35) map.easeTo({ pitch: 55, duration: 800 });
+    if (map.getPitch() < 35) map.easeTo({ pitch: 55, duration: 800 }, { orbit: true });
     setTimeout(() => { if (orbiting) raf = requestAnimationFrame(frame); }, map.getPitch() < 35 ? 800 : 0);
     setOrbitBtn();
   }
@@ -76,18 +74,49 @@
   function setOrbitBtn() {
     const b = document.querySelector('.view-ctrl [data-v="orbit"]');
     if (!b) return;
-    b.textContent = orbiting ? "❚❚" : "▶";
+    b.textContent = orbiting ? "회전 멈춤" : "자동 회전";
+    b.title = orbiting ? "돌아가는 지도 멈추기" : "지금 보는 곳을 중심으로 천천히 돌려 보기";
     b.classList.toggle("on", orbiting);
   }
   App.stopOrbit = stopOrbit;
+  App.isOrbiting = () => orbiting;
   // 사용자가 지도를 직접 만지면 멈춘다
   const c = map.getCanvasContainer();
   ["mousedown", "touchstart", "wheel"].forEach(ev => c.addEventListener(ev, stopOrbit, { passive: true }));
+  // 검색·목록·확대 버튼·나침반처럼 다른 것이 지도를 움직이기 시작해도 멈춘다(계속 돌리면 회전이 매 순간 그 이동을 끊어서 지도가 가지 않는다)
+  // (창 크기가 바뀌어 지도가 다시 맞춰질 때는 빼고: 그때는 라이브러리가 크기 변화 목록을 e[0]에 실어 보낸다)
+  map.on("movestart", e => { if (!e.orbit && !(e[0] && e[0].contentRect)) stopOrbit(); });
   // 투어·강 따라가기·퀴즈는 카메라를 직접 움직이므로 시작할 때 멈춘다
   ["startTour", "startFollow", "startQuiz"].forEach(fn => {
     const f = App[fn];
     if (typeof f === "function") App[fn] = function () { stopOrbit(); return f.apply(this, arguments); };
   });
+
+  // ---------- 보는 각도: 메뉴의 '비스듬히 (입체)' / '위에서 (평면)' ----------
+  const aSeg = $("angleSeg");
+  function markAngle(flat) {
+    aSeg.querySelectorAll("[data-angle]").forEach(b => {
+      const on = (b.dataset.angle === "flat") === flat;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  if (aSeg) {
+    aSeg.addEventListener("click", e => {
+      const b = e.target.closest("[data-angle]");
+      if (!b) return;
+      const flat = b.dataset.angle === "flat";
+      stopOrbit();
+      markAngle(flat);
+      // 평면은 북쪽이 위인 보통 지도로 돌려놓는다(투어·자동 회전 뒤에 누운 채로 남지 않게)
+      map.easeTo(flat ? { pitch: 0, bearing: 0, duration: 500 } : { pitch: App.homeView ? App.homeView.pitch : 50, duration: 500 });
+    });
+    // 손으로 기울이거나 투어·검색이 카메라를 움직여도 맞춘다(움직이는 동안은 두고, 멈춘 뒤에)
+    const sync = () => markAngle(App.isFlat());
+    map.on("pitchend", sync);
+    map.on("moveend", sync);
+    sync();
+  }
 
   // ---------- 처음 온 사람을 위한 안내 (단계별) ----------
   const KEY = "krTerrain.welcome.v1";
@@ -106,11 +135,11 @@
       <li><span>왼쪽 버튼 끌기</span>이동</li>
       <li><span>오른쪽 버튼 끌기</span>회전·기울이기 (Ctrl + 왼쪽 끌기도 같아요)</li>
       <li><span>마우스 휠</span>확대·축소</li>`}
-      <li><span>⟲ ⟳ ◢ ▭ 버튼</span>돌리기·기울이기 (지도 왼쪽 위)</li>
-      <li><span>▶ 버튼</span>지금 보는 곳을 중심으로 자동 회전</li>${$("sfxBtn") ? `
+      <li><span>⟲ ⟳ 버튼</span>왼쪽·오른쪽으로 돌리기 (지도 왼쪽 위)</li>
+      <li><span>자동 회전 버튼</span>지금 보는 곳을 중심으로 천천히 돌려 보기 (다시 누르면 멈춰요)</li>${$("sfxBtn") ? `
       <li><span>${btnText("sfxBtn", "🔊")} 버튼</span>효과음 끄고 켜기 (화면 위쪽)</li>` : ""}
     </ul>
-    <p>산을 더 입체적으로 보려면 <b>탐색</b> 화면 ${narrow() ? "아래의 <b>메뉴</b>를 눌러 열고" : "왼쪽 메뉴에서"} <b>화면 설정</b>을 펼쳐 <b>높이 과장</b>을 올려 보세요.</p>`;
+    <p>${narrow() ? "아래 <b>메뉴</b>를 눌러 열면" : "왼쪽 메뉴"} 맨 위 <b>화면 설정</b>에서 <b>산 높이</b>를 키우거나, 입체와 평면을 바꿔 볼 수 있어요. (<b>탐색</b> 화면)</p>`;
   const SLIDES = [
     { t: "한반도 지형 학습 지도에 오신 걸 환영해요",
       b: () => `<p class="g-lead">실제 높낮이가 살아 있는 <b>3D 지도</b>로 한국지리의 지형을 익히는 곳이에요. 중·고등학생과 수능 한국지리를 준비하는 분을 위해 만들었어요.</p>
@@ -125,7 +154,7 @@
     { t: "세 가지 방법으로 공부해요",
       b: () => `<p>화면 맨 위 버튼으로 모드를 바꾸면 ${narrow() ? "아래 <b>메뉴</b>(눌러서 펼쳐요)" : "왼쪽 메뉴"}에 그 모드에서 할 수 있는 것이 나와요.</p>
         <dl class="g-modes">
-          <dt>탐색</dt><dd>강·산·고개를 <b>눌러</b> 설명과 시험 포인트를 봐요. <small class="g-in">메뉴: 지도에 보일 것(유역·38선 등) · 지형 단면도 · 기후 · 목록에서 찾기</small></dd>
+          <dt>탐색</dt><dd>강·산·고개를 <b>눌러</b> 설명과 시험 포인트를 봐요. <small class="g-in">메뉴: 화면 설정 · 지도에 보일 것(유역·38선 등) · 지형 단면도 · 기후 지도 · 목록에서 찾기</small></dd>
           <dt>주제 투어</dt><dd>한 주제를 <b>순서대로</b> 따라가는 설명이에요. 지도가 알아서 움직여요. <small class="g-in">메뉴: 주제 투어 ${count(G.tours)}개 · 강 따라가기 ${count(G.follow)}개(발원지에서 하구까지)</small></dd>
           <dt>지도 퀴즈</dt><dd>이름표가 숨겨진 지도에서 위치를 <b>직접 찾아 클릭</b>하거나 보기를 골라요. <small class="g-in">메뉴: 퀴즈 ${count(G.quiz)}문제(한 번에 10문제씩) · 백지도 연습 · 오늘의 복습 · 오답 노트</small></dd>
         </dl>
@@ -167,14 +196,15 @@
     $("guidePrev").style.visibility = solo || gi === 0 ? "hidden" : "";
     $("guideSkip").style.visibility = solo || isLast ? "hidden" : "";
     $("guideNext").textContent = solo ? "닫기" : isLast ? "시작하기" : "다음";
+    ov.querySelector(".guide").scrollTop = 0; // 낮은 화면에서도 늘 제목부터 보이게
   }
   function showGuide(start, only) {
     if (ov.classList.contains("hidden")) opener = document.activeElement;
     gi = start || 0;
     solo = !!only;
+    ov.classList.remove("hidden"); // 숨어 있는 동안에는 내려 둔 자리를 되돌릴 수 없으므로 먼저 보이게 한다
     renderGuide();
-    ov.classList.remove("hidden");
-    $("guideNext").focus();
+    $("guideNext").focus({ preventScroll: true });
   }
   function closeGuide() {
     ov.classList.add("hidden");
@@ -189,13 +219,13 @@
   $("guidePrev").onclick = () => {
     if (solo || gi === 0) return;
     gi--; renderGuide();
-    if (gi === 0) $("guideNext").focus(); // '이전' 버튼이 숨으므로 초점을 옮긴다
+    if (gi === 0) $("guideNext").focus({ preventScroll: true }); // '이전' 버튼이 숨으므로 초점을 옮긴다
   };
   // 건너뛰기: 닫지 않고 마지막 장(바로 시작할 수 있는 버튼)으로 간다
   $("guideSkip").onclick = () => {
     if (solo) return closeGuide();
     gi = SLIDES.length - 1; renderGuide();
-    (ov.querySelector("[data-start]") || $("guideNext")).focus();
+    (ov.querySelector("[data-start]") || $("guideNext")).focus({ preventScroll: true });
   };
   ov.querySelector(".g-close").onclick = closeGuide;
   ov.addEventListener("click", e => {
@@ -211,6 +241,13 @@
   document.addEventListener("keydown", e => {
     if (ov.classList.contains("hidden")) return;
     if (e.key === "Escape") closeGuide();
+    else if (e.key === "Tab") {
+      // 창이 열려 있는 동안 Tab은 창 안에서만 돈다(숨긴 '이전'·'건너뛰기'는 건너뛴다)
+      const box = ov.querySelector(".guide"), f = [...box.querySelectorAll("button")].filter(el => el.style.visibility !== "hidden");
+      const a = document.activeElement, inside = box.contains(a), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (a === first || !inside)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (a === last || !inside)) { e.preventDefault(); first.focus(); }
+    }
     else if (solo) return;
     else if (e.key === "ArrowRight") $("guideNext").click();
     else if (e.key === "ArrowLeft") $("guidePrev").click();
@@ -219,7 +256,7 @@
   const relayout = () => {
     if (ov.classList.contains("hidden")) return;
     renderGuide();
-    if (!ov.contains(document.activeElement)) $("guideNext").focus();
+    if (!ov.contains(document.activeElement)) $("guideNext").focus({ preventScroll: true });
   };
   if (narrowMq.addEventListener) narrowMq.addEventListener("change", relayout);
   else if (narrowMq.addListener) narrowMq.addListener(relayout);

@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261222b">
+<link rel="stylesheet" href="css/style.css?v=20261225a">
 <noscript><style>.map-status { display: none; }</style></noscript>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -81,95 +81,114 @@
   <aside class="sidebar" id="sidebar">
     <button type="button" class="sheet-handle" id="sheetHandle" aria-expanded="true" aria-controls="panel-explore panel-tour panel-quiz"><span class="sh-t">메뉴</span><span class="sh-sub"></span><span class="sh-arrow" aria-hidden="true"></span></button>
 
-    <!-- 탐색 -->
+    <!-- 탐색: 자주 쓰는 '화면 설정'과 '지도에 보일 것'만 펴 두고, 나머지는 한 줄로 접어 둔다 -->
     <section class="panel" id="panel-explore">
-      <h2>지도에 보일 것</h2>
-      <div class="toggles">
-        <h3 class="tg-head" id="tgLand">지형</h3>
-        <div class="tg-group" role="group" aria-labelledby="tgLand">
-          <label><input type="checkbox" data-layer="rivers" checked><span class="sw sw-river"></span>강 <em class="tag-approx" title="근사: 실제 물길을 대략 그린 선이에요(OpenStreetMap 물길을 단순화). 정확한 물길은 '공식 하천망'을 켜서 보세요.">선은 근사</em></label>
-          <label class="sub"><input type="checkbox" data-layer="flow" checked><span class="sw-arrow">›</span>흐르는 방향 화살표</label>
-          <label class="sub"><input type="checkbox" data-layer="streams"><span class="sw sw-streams"></span>공식 하천망 (국가·지방하천, 3,900여 개)</label>
-          <label><input type="checkbox" data-layer="ranges" checked><span class="sw-lines"><span class="ln ln-range1"></span><span class="ln ln-range2"></span></span>산맥 <small class="tg-note">1차 실선 · 2차 점선</small> <em class="tag-approx" title="근사: 고도 자료의 능선에 맞춰 대략 그린 선이에요. 산맥을 나누는 방법은 학설·교과서마다 달라요.">근사</em></label>
-          <label><input type="checkbox" data-layer="baekdu"><span class="sw sw-baekdu"></span>백두대간 <em class="tag-approx" title="근사: 물이 갈라지는 능선(분수계)을 고도 자료와 공식 유역 경계로 따라 그린 선이에요. 대간 위 고개와 대부분 0.3km 안으로 맞지만 실제와 조금 다를 수 있어요.">근사</em></label>
-          <label><input type="checkbox" data-layer="peaks" checked><span class="dot dot-peak"></span>산</label>
-          <label><input type="checkbox" data-layer="points" checked><span class="sw-dots"><span class="dot dot-pass"></span><span class="dot dot-src"></span><span class="dot dot-res"></span></span>고개·발원지·합류점·저수지</label>
-          <label><input type="checkbox" data-layer="sites" checked><span class="sw sw-site"></span>시험에 나오는 지형 사례</label>
-          <label><input type="checkbox" data-layer="basins"><span class="sw sw-basin"></span>유역 · 분수계</label>
+      <details class="fold" open>
+        <summary><h2>화면 설정</h2></summary>
+        <div class="fold-body">
+          <div class="base-seg" id="baseSeg" role="group" aria-label="지도 종류">
+            <button type="button" data-base="map" class="active" aria-pressed="true" title="높낮이를 그늘로 나타낸 기본 지도"><svg class="bm" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g id="bmScene"><path class="bm-s" d="M0 0h64v44H0z"/><path class="bm-l" d="M0 0h33l3 9 6 7 3 9 7 8 3 11H0z"/><path class="bm-h" d="M5 5l-4 5h5zM14 2l-5 7h6.2zM24 -1l-6 10h7.5z"/><path class="bm-d" d="M5 5l4 5h-3zM14 2l5 7h-3.8zM24 -1l6 10h-4.5z"/><path class="bm-h" d="M1 17l-4 5h5zM9 15l-4.5 6h5.6zM19 12l-6 9h7.5zM30 9l-6.5 12h8.1z"/><path class="bm-d" d="M1 17l4 5h-3zM9 15l4.5 6h-3.4zM19 12l6 9h-4.5zM30 9l6.5 12h-4.9z"/><path class="bm-h" d="M4 29l-4 5h5zM13 26l-5 7h6.2zM24 22l-6.5 10h8.1zM36 20l-6.5 12h8.1z"/><path class="bm-d" d="M4 29l4 5h-3zM13 26l5 7h-3.8zM24 22l6.5 10h-4.9zM36 20l6.5 12h-4.9z"/><path class="bm-h" d="M2 40l-4 5h5zM10 37l-5 8h6.2zM21 34l-6.5 11h8.1zM33 32l-7 13h8.8zM44 33l-6 12h7.5z"/><path class="bm-d" d="M2 40l4 5h-3zM10 37l5 8h-3.8zM21 34l6.5 11h-4.9zM33 32l7 13h-5.2zM44 33l6 12h-4.5z"/></g></svg><span>지형</span></button>
+            <button type="button" data-base="vmap" aria-pressed="false" title="도시·도로 이름이 적힌 국토교통부 브이월드 지도"><svg class="bm bm-v" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><use href="#bmScene"/><path class="bm-r0" d="M27 0l5 11 6 7 4 10 8 9 2 7"/><path class="bm-r1" d="M27 0l5 11 6 7 4 10 8 9 2 7"/><text x="6" y="28">강릉</text><circle cx="38" cy="19" r="2.6"/></svg><span>지명</span></button>
+            <button type="button" data-base="sat" aria-pressed="false" title="하늘에서 찍은 국토교통부 브이월드 항공사진"><svg class="bm bm-p" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><use href="#bmScene"/></svg><span>항공사진</span></button>
+            <button type="button" data-base="relief" aria-pressed="false" title="색 없이 높낮이의 그늘만"><svg class="bm bm-g" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><use href="#bmScene"/></svg><span>음영</span></button>
+          </div>
+          <div class="set-row"><label for="exag">산 높이</label><input type="range" id="exag" autocomplete="off" min="1" max="3.5" step="0.1" value="1.8" aria-valuetext="실제의 1.8배"><output id="exagOut" for="exag">실제의 1.8배</output></div>
+          <div class="set-row"><span id="angleName">보는 각도</span>
+            <div class="seg" id="angleSeg" role="group" aria-labelledby="angleName">
+              <button type="button" data-angle="tilt" class="active" aria-pressed="true">비스듬히 (입체)</button>
+              <button type="button" data-angle="flat" aria-pressed="false">위에서 (평면)</button>
+            </div></div>
         </div>
-        <h3 class="tg-head" id="tgZone">구역 · 경계</h3>
-        <div class="tg-group" role="group" aria-labelledby="tgZone">
-          <label><input type="checkbox" data-layer="regions"><span class="sw sw-region"></span>전통 지역 이름 <em class="tag-approx" title="근사: 전통 지역 이름은 원래 뚜렷한 경계가 없어서, 색칠한 범위는 대략이에요.">범위 근사</em></label>
-          <label><input type="checkbox" data-layer="sido"><span class="sw sw-sido"></span>시·도 경계 · 도 이름 유래</label>
-          <label><input type="checkbox" data-layer="parks"><span class="sw sw-park"></span>국립공원 24곳</label>
-          <label><input type="checkbox" data-layer="seas"><span class="sw sw-seas"></span>우리 바다: 내수·영해·접속 수역·EEZ <em class="tag-ref" title="참고용: 국제 공개 자료(Marine Regions)를 단순화한 참고 그림이에요. 법령 좌표로 그린 것이 아니고, EEZ 바깥 경계는 아직 확정되지 않았어요. 검은 직선 기선과 대한 해협의 빨간 선은 법령대로 그렸어요.">참고용</em></label>
-          <label class="sub"><input type="checkbox" data-layer="air"><span class="sw sw-air"></span>영공 (하늘 기둥으로 보기)</label>
-          <label><input type="checkbox" data-layer="p38"><span class="sw sw-p38"></span>38선 (북위 38°)</label>
-          <label><input type="checkbox" data-layer="mdl"><span class="sw sw-mdl"></span>휴전선 (군사 분계선) <em class="tag-approx" title="근사: OpenStreetMap 기여자가 그린 남북 경계선을 단순화한 선이라, 실제 군사 분계선 표지와 다를 수 있어요.">근사</em></label>
-        </div>
-      </div>
-
-      <div class="acc-entry">
-        <p class="acc-line"><em class="tag-approx">근사</em>는 위치·모양을 대략 그린 것, <em class="tag-ref">참고용</em>은 법으로 확정된 경계가 아닌 참고 그림이에요. 산·고개 같은 점의 위치도 대략이에요.</p>
-        <button type="button" class="ghost wide" data-open-sources><span aria-hidden="true">📋</span> 자료 출처·정확도 보기</button>
-        <a class="board-link" href="learn/board.html"><span aria-hidden="true">📝</span> 게시판 · 궁금한 점과 틀린 곳</a>
-        <details class="acc-detail">
-          <summary>선과 수치는 어디서 왔나요?</summary>
-          <p>강은 OpenStreetMap 물길을 단순화한 선, 산맥은 고도 자료로 능선에 맞춘 선입니다(산맥 구분은 학설에 따라 다름). 남한 하천의 유로연장·유역면적은 기후에너지환경부 하천일람과 한강홍수통제소 표준유역 정보(공공데이터포털)를 따랐고, 유역 경계는 국토교통부 수자원단위지도(브이월드, 한강홍수통제소 제공)를 화면용으로 단순화했습니다(북한 지역은 고도 자료로 계산한 근사 범위). 수치는 조사 기관·시기에 따라 조금씩 다를 수 있습니다.</p>
-        </details>
-      </div>
-
-      <h2>지형 단면도</h2>
-      <p class="hint">두 점 사이를 칼로 자른 듯 높낮이를 그래프로 봅니다.</p>
-      <button class="primary wide" id="profileDraw">두 점 찍어 단면 그리기</button>
-      <p class="hint" id="profileHint"></p>
-      <div class="chips" id="profilePresets"></div>
-
-      <details class="view-set">
-        <summary>화면 설정 <small>바탕 지도 · 높이 과장 · 조작법</small></summary>
-        <p class="vs-head">바탕 지도</p>
-        <div class="seg" id="baseSeg">
-          <button data-base="map" class="active">지형</button>
-          <button data-base="vmap" title="지명이 표시된 국토교통부 브이월드 지도">지명 지도</button>
-          <button data-base="sat" title="국토교통부 브이월드 항공사진">항공사진</button>
-          <button data-base="relief">음영만</button>
-        </div>
-        <p class="vs-head"><label for="exag">높이 과장</label> <output id="exagOut" for="exag">1.8배</output></p>
-        <input type="range" id="exag" min="1" max="3.5" step="0.1" value="1.8">
-        <p class="vs-head">조작법</p>
-        <p class="hint">드래그: 이동 · 오른쪽 드래그(또는 Ctrl+드래그): 회전·기울이기 · 휴대폰은 두 손가락으로 돌리고 기울이기</p>
       </details>
 
-      <h2>범례</h2>
-      <ul class="legend">
-        <li><span class="ln ln-range1"></span>1차 산맥 (높고 연속적)</li>
-        <li><span class="ln ln-range2"></span>2차 산맥 (낮고 끊어짐)</li>
-        <li><span class="ln ln-baekdu"></span>백두대간</li>
-        <li><span class="ln ln-river"></span>본류 <span class="ln ln-trib"></span>지류 <span class="sw-arrow">›</span>흐르는 방향</li>
-        <li><span class="dot dot-peak"></span>산 <span class="dot dot-pass"></span>고개 <span class="dot dot-src"></span>발원지·합류점</li>
-        <li><span class="dot dot-res"></span>저수지 <span class="sw-station"></span>기후 관측 지점 <small>(기후 지도를 켜면 보여요)</small></li>
-        <li class="lg-sites">시험에 나오는 지형 사례 <span class="lg-cats" id="legendSites"></span></li>
-      </ul>
+      <details class="fold" open>
+        <summary><h2>지도에 보일 것</h2></summary>
+        <div class="fold-body">
+          <h3 class="lay-head" id="tgLand">지형</h3>
+          <div class="lay-grid" role="group" aria-labelledby="tgLand">
+            <label class="lay"><input type="checkbox" title="근사: 실제 물길을 대략 그린 선이에요(OpenStreetMap 물길을 단순화). 정확한 물길은 '공식 하천망'을 켜서 보세요." data-layer="rivers" checked><span class="lay-f"><span class="lay-s"><span class="sw sw-river"></span></span><span class="lay-n">강 <em>근사</em></span></span></label>
+            <label class="lay"><input type="checkbox" title="강이 흘러가는 쪽을 화살표로 보여 줘요. '강'을 켰을 때만 보여요." data-layer="flow" checked><span class="lay-f"><span class="lay-s"><span class="sw-arrow">›</span></span><span class="lay-n">흐르는 방향</span></span></label>
+            <label class="lay"><input type="checkbox" title="근사: 고도 자료의 능선에 맞춰 대략 그린 선이에요. 산맥을 나누는 방법은 학설·교과서마다 달라요. 1차 산맥은 실선, 2차 산맥은 점선이에요." data-layer="ranges" checked><span class="lay-f"><span class="lay-s"><span class="sw-lines"><span class="ln ln-range1"></span><span class="ln ln-range2"></span></span></span><span class="lay-n">산맥 <em>근사</em></span></span></label>
+            <label class="lay"><input type="checkbox" title="이름난 산의 꼭대기와 높이" data-layer="peaks" checked><span class="lay-f"><span class="lay-s"><span class="dot dot-peak"></span></span><span class="lay-n">산</span></span></label>
+            <label class="lay"><input type="checkbox" title="고개, 강의 발원지, 합류점, 저수지" data-layer="points" checked><span class="lay-f"><span class="lay-s"><span class="sw-dots"><span class="dot dot-pass"></span><span class="dot dot-src"></span></span></span><span class="lay-n">고개·발원지</span></span></label>
+            <label class="lay"><input type="checkbox" title="시험에 나오는 지형 사례(하천·해안·화산·카르스트·산지)" data-layer="sites" checked><span class="lay-f"><span class="lay-s"><span class="sw sw-site"></span></span><span class="lay-n">시험 지형</span></span></label>
+            <label class="lay"><input type="checkbox" title="근사: 물이 갈라지는 능선(분수계)을 고도 자료와 공식 유역 경계로 따라 그린 선이에요. 대간 위 고개와 대부분 0.3km 안으로 맞지만 실제와 조금 다를 수 있어요." data-layer="baekdu"><span class="lay-f"><span class="lay-s"><span class="sw sw-baekdu"></span></span><span class="lay-n">백두대간 <em>근사</em></span></span></label>
+            <label class="lay"><input type="checkbox" title="국토교통부 하천망 자료의 국가하천·지방하천 3,900여 개예요. 작은 하천은 지도를 확대하면 보여요. 켤 때 자료를 내려받아요." data-layer="streams"><span class="lay-f"><span class="lay-s"><span class="sw sw-streams"></span></span><span class="lay-n">공식 하천망</span></span></label>
+          </div>
+          <h3 class="lay-head" id="tgZone">구역 · 경계</h3>
+          <div class="lay-grid" role="group" aria-labelledby="tgZone">
+            <label class="lay"><input type="checkbox" title="근사: 영남·호남·관동 같은 전통 지역의 이름을 보여 줘요. 원래 뚜렷한 경계가 없어서, 이름을 놓은 자리는 대략이에요." data-layer="regions"><span class="lay-f"><span class="lay-s"><span class="sw sw-region"></span></span><span class="lay-n">전통 지역 <em>근사</em></span></span></label>
+            <label class="lay"><input type="checkbox" title="시·도 경계와 도 이름이 생긴 까닭" data-layer="sido"><span class="lay-f"><span class="lay-s"><span class="sw sw-sido"></span></span><span class="lay-n">시·도</span></span></label>
+            <label class="lay"><input type="checkbox" title="빗물이 한 강으로 모이는 범위와 그 경계(분수계)예요. 대동강·청천강 유역은 고도 자료로 계산한 근사예요." data-layer="basins"><span class="lay-f"><span class="lay-s"><span class="sw sw-basin"></span></span><span class="lay-n">유역</span></span></label>
+            <label class="lay"><input type="checkbox" title="국립공원 24곳이에요. 금정산은 경계 자료가 아직 없어서 위치만 대략 보여 줘요." data-layer="parks"><span class="lay-f"><span class="lay-s"><span class="sw sw-park"></span></span><span class="lay-n">국립공원</span></span></label>
+            <label class="lay"><input type="checkbox" title="북위 38° 선" data-layer="p38"><span class="lay-f"><span class="lay-s"><span class="sw sw-p38"></span></span><span class="lay-n">38선</span></span></label>
+            <label class="lay"><input type="checkbox" title="근사: OpenStreetMap 기여자가 그린 남북 경계선을 단순화한 선이라, 실제 군사 분계선 표지와 다를 수 있어요." data-layer="mdl"><span class="lay-f"><span class="lay-s"><span class="sw sw-mdl"></span></span><span class="lay-n">휴전선 <em>근사</em></span></span></label>
+            <label class="lay"><input type="checkbox" title="참고용: 내수·영해·접속 수역·EEZ를 국제 공개 자료(Marine Regions)로 단순하게 그린 그림이에요. 법령 좌표로 그린 것이 아니고, EEZ 바깥 경계는 아직 확정되지 않았어요. 검은 직선 기선과 대한 해협의 빨간 선은 법령대로 그렸어요." data-layer="seas"><span class="lay-f"><span class="lay-s"><span class="sw sw-seas"></span></span><span class="lay-n">우리 바다 <em>참고용</em></span></span></label>
+            <label class="lay"><input type="checkbox" title="참고용: 휴전선 남쪽 땅과 내수·영해 위의 하늘을 기둥처럼 세운 그림이에요. 기둥 높이는 보기 쉽게 정한 것이라 실제 영공의 높이가 아니에요." data-layer="air"><span class="lay-f"><span class="lay-s"><span class="sw sw-air"></span></span><span class="lay-n">영공 <em>참고용</em></span></span></label>
+          </div>
+          <p class="lay-note"><b>근사</b>는 위치·모양을 대략 그린 것, <b>참고용</b>은 법적 경계나 실제 높이가 아닌 그림이에요. 산·고개 등 점의 위치도 대략이에요.</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><h2>기호 뜻</h2> <small>점과 선이 나타내는 것</small></summary>
+        <div class="fold-body">
+          <ul class="legend">
+            <li><span class="ln ln-range1"></span>1차 산맥 (높고 연속적)</li>
+            <li><span class="ln ln-range2"></span>2차 산맥 (낮고 끊어짐)</li>
+            <li><span class="ln ln-baekdu"></span>백두대간</li>
+            <li><span class="ln ln-river"></span>본류 <span class="ln ln-trib"></span>지류 <span class="sw-arrow">›</span>흐르는 방향</li>
+            <li><span class="dot dot-peak"></span>산 <span class="dot dot-pass"></span>고개 <span class="dot dot-src"></span>발원지·합류점</li>
+            <li><span class="dot dot-res"></span>저수지 <span class="sw-station"></span>기후 관측 지점 <small>(기후 지도를 켜면 보여요)</small></li>
+            <li class="lg-sites">시험에 나오는 지형 사례 <span class="lg-cats" id="legendSites"></span></li>
+          </ul>
+          <details class="acc-detail">
+            <summary>선과 수치는 어디서 왔나요?</summary>
+            <p>강은 OpenStreetMap 물길을 단순화한 선, 산맥은 고도 자료로 능선에 맞춘 선입니다(산맥 구분은 학설에 따라 다름). 남한 하천의 유로연장·유역면적은 기후에너지환경부 하천일람과 한강홍수통제소 표준유역 정보(공공데이터포털)를 따랐고, 유역 경계는 국토교통부 수자원단위지도(브이월드, 한강홍수통제소 제공)를 화면용으로 단순화했습니다(북한 지역은 고도 자료로 계산한 근사 범위). 수치는 조사 기관·시기에 따라 조금씩 다를 수 있습니다.</p>
+          </details>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><h2>지형 단면도</h2> <small>두 곳 사이를 잘라 높낮이 보기</small></summary>
+        <div class="fold-body">
+          <p class="hint">두 점 사이를 칼로 자른 듯 높낮이를 그래프로 봅니다.</p>
+          <button type="button" class="primary wide" id="profileDraw">두 점 찍어 단면 그리기</button>
+          <p class="hint" id="profileHint">또는 아래에서 골라 보세요.</p>
+          <div class="chips" id="profilePresets"></div>
+        </div>
+      </details>
 
       <!-- 기후 (js/climate.js가 채움) -->
-      <div id="climateSlot"></div>
+      <details class="fold" id="climateFold">
+        <summary><h2>기후 지도</h2> <small id="climSum">기온과 강수량 보기</small></summary>
+        <div class="fold-body" id="climateSlot"></div>
+      </details>
 
-      <h2>목록에서 찾기</h2>
-      <div id="featureList" class="feature-list"></div>
+      <details class="fold">
+        <summary><h2>목록에서 찾기</h2> <small>강·산·고개 이름으로</small></summary>
+        <div class="fold-body">
+          <div id="featureList" class="feature-list"></div>
+        </div>
+      </details>
 
-      <h2>글로 읽는 설명</h2>
-      <p class="hint">지도 속 설명을 표와 글로 정리한 페이지입니다. 인쇄해 볼 수도 있어요.</p>
-      <nav class="learn-links" aria-label="글로 읽는 설명">
-        <a class="chip" href="learn/river/">강 길이·발원지</a>
-        <a class="chip" href="learn/peak/">높은 산 순서</a>
-        <a class="chip" href="learn/range/">산맥 지도</a>
-        <a class="chip" href="learn/point/">고개·발원지</a>
-        <a class="chip" href="learn/regions.html">지역 이름의 기준</a>
-        <a class="chip" href="learn/landform/">지형 사례</a>
-        <a class="chip" href="learn/territory/">영해·EEZ·4극</a>
-        <a class="chip" href="learn/terms.html">용어 사전</a>
-        <a class="chip" href="learn/">전체 보기</a>
-      </nav>
+      <details class="fold">
+        <summary><h2>글로 읽는 설명</h2> <small>표와 글로 정리한 페이지</small></summary>
+        <div class="fold-body">
+          <p class="hint">지도 속 설명을 표와 글로 정리한 페이지입니다. 인쇄해 볼 수도 있어요.</p>
+          <nav class="learn-links" aria-label="글로 읽는 설명">
+            <a class="chip" href="learn/river/">강 길이·발원지</a>
+            <a class="chip" href="learn/peak/">높은 산 순서</a>
+            <a class="chip" href="learn/range/">산맥 지도</a>
+            <a class="chip" href="learn/point/">고개·발원지</a>
+            <a class="chip" href="learn/regions.html">지역 이름의 기준</a>
+            <a class="chip" href="learn/landform/">지형 사례</a>
+            <a class="chip" href="learn/territory/">영해·EEZ·4극</a>
+            <a class="chip" href="learn/terms.html">용어 사전</a>
+            <a class="chip" href="learn/">전체 보기</a>
+          </nav>
+        </div>
+      </details>
     </section>
 
     <!-- 투어 -->
@@ -224,6 +243,11 @@
         <button class="primary" id="resetYes">모두 지우기</button>
       </div>
     </section>
+    <!-- 메뉴 맨 아래 줄 (모든 모드) -->
+    <div class="menu-foot">
+      <button type="button" data-open-sources title="자료 출처·정확도·기준 시점 보기 (선과 점의 위치는 대략 그린 것이 많아요)">자료 출처·정확도</button>
+      <a href="learn/board.html" title="궁금한 점과 틀린 곳을 적는 게시판">게시판</a>
+    </div>
   </aside>
 
   <section class="map-wrap">
@@ -304,44 +328,43 @@
       </div>
     </article>
 
-    <button type="button" class="disclaimer" data-open-sources title="자료 출처·정확도·기준 시점 보기 (선과 점의 위치는 대략 그린 것이 많아요)"><span aria-hidden="true">ⓘ</span> 자료 출처·정확도</button>
   </section>
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261222b"></script>
-<script src="js/data/ranges.js?v=20261222b"></script>
-<script src="js/data/rivers.js?v=20261222b"></script>
-<script src="js/data/points.js?v=20261222b"></script>
-<script src="js/data/regions.js?v=20261222b"></script>
-<script src="js/data/sites.js?v=20261222b"></script>
-<script src="js/data/basins.js?v=20261222b"></script>
-<script src="js/data/sido.js?v=20261222b"></script>
-<script src="js/data/parks.js?v=20261222b"></script>
-<script src="js/data/seas.js?v=20261222b"></script>
-<script src="js/data/accuracy.js?v=20261222b"></script>
-<script src="js/data/borders.js?v=20261222b"></script>
-<script src="js/data/terms.js?v=20261222b"></script>
-<script src="js/data/official.js?v=20261222b"></script>
-<script src="js/data/climate.js?v=20261222b"></script>
-<script src="js/data/tours.js?v=20261222b"></script>
-<script src="js/data/quiz.js?v=20261222b"></script>
-<script src="js/data/follow.js?v=20261222b"></script>
-<script src="js/map.js?v=20261222b"></script>
-<script src="js/explore.js?v=20261222b"></script>
-<script src="js/tour.js?v=20261222b"></script>
-<script src="js/quiz.js?v=20261222b"></script>
-<script src="js/profile.js?v=20261222b"></script>
-<script src="js/follow.js?v=20261222b"></script>
-<script src="js/progress.js?v=20261222b"></script>
-<script src="js/view.js?v=20261222b"></script>
-<script src="js/climate.js?v=20261222b"></script>
-<script src="js/app.js?v=20261222b"></script>
-<script src="js/share.js?v=20261222b"></script>
-<script src="js/search.js?v=20261222b"></script>
-<script src="js/blank.js?v=20261222b"></script>
-<script src="js/pwa.js?v=20261222b"></script>
-<script src="js/sources.js?v=20261222b"></script>
-<script src="js/sfx.js?v=20261222b"></script>
+<script src="js/data/peaks.js?v=20261225a"></script>
+<script src="js/data/ranges.js?v=20261225a"></script>
+<script src="js/data/rivers.js?v=20261225a"></script>
+<script src="js/data/points.js?v=20261225a"></script>
+<script src="js/data/regions.js?v=20261225a"></script>
+<script src="js/data/sites.js?v=20261225a"></script>
+<script src="js/data/basins.js?v=20261225a"></script>
+<script src="js/data/sido.js?v=20261225a"></script>
+<script src="js/data/parks.js?v=20261225a"></script>
+<script src="js/data/seas.js?v=20261225a"></script>
+<script src="js/data/accuracy.js?v=20261225a"></script>
+<script src="js/data/borders.js?v=20261225a"></script>
+<script src="js/data/terms.js?v=20261225a"></script>
+<script src="js/data/official.js?v=20261225a"></script>
+<script src="js/data/climate.js?v=20261225a"></script>
+<script src="js/data/tours.js?v=20261225a"></script>
+<script src="js/data/quiz.js?v=20261225a"></script>
+<script src="js/data/follow.js?v=20261225a"></script>
+<script src="js/map.js?v=20261225a"></script>
+<script src="js/explore.js?v=20261225a"></script>
+<script src="js/tour.js?v=20261225a"></script>
+<script src="js/quiz.js?v=20261225a"></script>
+<script src="js/profile.js?v=20261225a"></script>
+<script src="js/follow.js?v=20261225a"></script>
+<script src="js/progress.js?v=20261225a"></script>
+<script src="js/view.js?v=20261225a"></script>
+<script src="js/climate.js?v=20261225a"></script>
+<script src="js/app.js?v=20261225a"></script>
+<script src="js/share.js?v=20261225a"></script>
+<script src="js/search.js?v=20261225a"></script>
+<script src="js/blank.js?v=20261225a"></script>
+<script src="js/pwa.js?v=20261225a"></script>
+<script src="js/sources.js?v=20261225a"></script>
+<script src="js/sfx.js?v=20261225a"></script>
 </body>
 </html>

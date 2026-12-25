@@ -39,23 +39,31 @@
     clearTimeout(tt);
     tt = setTimeout(() => toast.classList.add("hidden"), ms || 2600);
   }
+  // 휴대폰에서는 알림이 위쪽 탭과 검색 칸을 덮으므로, 알림의 단추·주소 칸이 아닌 곳을 누르면 바로 닫는다
+  // (먼저 받는 단계(true)에서 닫아야 같은 누름으로 새로 띄운 알림이 도로 닫히지 않는다)
+  document.addEventListener("click", e => {
+    if (!(e.target.closest && e.target.closest(".toast-btn, .toast-url"))) toast.classList.add("hidden");
+  }, true);
 
   App.shareScene = async function () {
     const url = sceneUrl();
     const name = App.currentInfo && App.index[App.currentInfo] ? App.index[App.currentInfo].item.name : "";
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title: "한반도 지형 학습 지도", text: name ? `${name} 함께 봐요` : "이 장면 함께 봐요", url }); return; }
-      catch (e) { if (e && e.name === "AbortError") return; }
-    }
+    // 휴대폰에서는 알림에 카카오톡 같은 앱으로 바로 보내는 단추를 함께 둔다
+    const phone = !!navigator.share && matchMedia("(pointer: coarse)").matches;
+    const send = phone ? `<button type="button" class="toast-btn">다른 앱으로 보내기</button>` : "";
     try {
       await navigator.clipboard.writeText(url);
-      say("<b>링크를 복사했어요.</b> 붙여 넣으면 지금 이 장면이 그대로 열려요.");
+      say(`<b>링크를 복사했어요.</b> 붙여 넣으면 지금 이 장면이 그대로 열려요.${send}`, phone ? 7000 : 0);
     } catch (e) {
       // 클립보드를 못 쓰면 직접 복사하도록 보여 준다
-      say(`<b>아래 링크를 복사하세요</b><input class="toast-url" readonly value="${url.replace(/"/g, "&quot;")}">`, 9000);
+      say(`<b>아래 링크를 복사하세요</b><input class="toast-url" readonly value="${url.replace(/"/g, "&quot;")}">${send}`, 9000);
       const inp = toast.querySelector("input");
       inp.focus(); inp.select();
     }
+    if (phone) toast.querySelector(".toast-btn").onclick = () => {
+      toast.classList.add("hidden");
+      navigator.share({ title: "한반도 지형 학습 지도", text: name ? `${name} 함께 봐요` : "이 장면 함께 봐요", url }).catch(() => {}); // 고르지 않고 닫은 것은 오류가 아니다
+    };
   };
 
   // 설명 카드 아래 공유 버튼
@@ -103,11 +111,10 @@
     const b = hp.get("b");
     if (["map", "vmap", "sat", "relief"].includes(b)) App.setBase(b);
     const x = parseFloat(hp.get("x"));
-    if (x >= 1 && x <= 3.5) {
-      App.setExaggeration(x);
-      $("exag").value = x; $("exagOut").textContent = x.toFixed(1) + "배";
-    }
+    if (x >= 1 && x <= 3.5) App.setExaggeration(x);
     if (hp.get("c") && App.setClimateVar) App.setClimateVar(hp.get("c"));
+    const cf = $("climateFold");
+    if (App.layerOn.climate && cf) { cf.open = true; if (App.revealFold) App.revealFold(cf); } // 색의 뜻(눈금)이 바로 보이게
     if (v.length >= 3 && v.every(n => isFinite(n)))
       map.jumpTo({ center: [v[0], v[1]], zoom: v[2], pitch: v[3] || 0, bearing: v[4] || 0 });
     const s = hp.get("s");

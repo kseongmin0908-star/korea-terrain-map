@@ -123,12 +123,10 @@
     const src = document.createElement("canvas"); src.width = W; src.height = H;
     const sx = src.getContext("2d", { willReadFrequently: true });
     const jobs = [];
-    for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) jobs.push(new Promise((res, rej) => {
-      const im = new Image(); im.crossOrigin = "anonymous";
-      im.onload = () => { sx.drawImage(im, (tx - tx0) * 256, (ty - ty0) * 256); res(); };
-      im.onerror = () => rej(new Error(`고도 타일을 못 받음 ${TZ}/${tx}/${ty}`));
-      im.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${TZ}/${tx}/${ty}.png`;
-    }));
+    // 지도와 같은 자료(틀린 칸을 고친 것, js/map.js의 App.demTile)
+    for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) jobs.push(App.demTile(TZ, tx, ty)
+      .then(t => sx.putImageData(new ImageData(t.data, 256, 256), (tx - tx0) * 256, (ty - ty0) * 256),
+        e => { throw new Error(`고도 타일을 못 받음 ${TZ}/${tx}/${ty} (${e.message})`); }));
     await Promise.all(jobs);
     const d = sx.getImageData(0, 0, W, H).data;
     const el = new Float32Array(W * H);
@@ -1050,7 +1048,7 @@ ${acc}
     const top = p => `<b>${esc(p.name)}(${fmt(p.h)}m)</b>`;
     const body = `<article class="doc"><div class="kind">산</div><h1>우리나라 높은 산 – 주요 산 ${peaks.length}곳 높이 순서</h1>
 <p class="lead">${sure ? `한반도에서 가장 높은 산은 ${top(peaks[0])}이고, 남한에서는 ${top(south[0])}·${top(south[1])}·${top(south[2])} 순으로 높습니다. ` : ""}교과서와 시험에 자주 나오는 주요 산 ${peaks.length}곳을 높은 순서로 정리했습니다.</p>
-${fig}<a class="cta" href="${mapHref(path)}">3D 지도에서 산 높이 비교해 보기 →</a><p class="cta-sub">높이 과장을 키우면 높고 낮음이 더 잘 보여요.</p>
+${fig}<a class="cta" href="${mapHref(path)}">3D 지도에서 산 높이 비교해 보기 →</a><p class="cta-sub">화면 설정에서 산 높이를 키우면 높고 낮음이 더 잘 보여요.</p>
 <h2 id="list">주요 산 높이 순서</h2>
 <div class="tbl-wrap"><table class="cmp hub-table"><thead><tr><th>순서</th><th>산</th><th>높이</th><th>산맥</th><th>참고</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note-box">이 표는 이 사이트에 실린 주요 산 ${peaks.length}곳만 높은 순서로 늘어놓은 것이라, 우리나라 모든 산의 높이 순위는 아닙니다. 특히 북한 북부(백두산 주변과 함경산맥·마천령산맥·낭림산맥 일대)에는 이 표에 없는 2,000m가 넘는 산이 여럿 더 있습니다(예: 낭림산맥의 최고봉 와갈봉 약 2,260m).</p>

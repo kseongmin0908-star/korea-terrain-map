@@ -60,7 +60,8 @@
     App.ready ? go() : document.addEventListener("app:ready", go, { once: true });
   }
   // 공식 하천망: 국토교통부 하천망(브이월드 LT_C_WKMSTRM). 켤 때만 내려받는다.
-  const STREAM_CLS = ["국가하천", "지방1급하천", "지방2급하천"];
+  // 자료의 등급(c: 0 국가하천, 1·2 지방1·2급)은 2020년 이전 것이다. 지방1·2급은 2008년에 '지방하천' 하나로 합쳐졌고, 그 뒤 국가하천이 된 곳도 있어서(한탄강 등)
+  // 말풍선에는 지금도 맞는 '국가하천'만 적는다.
   function addStreams() {
     const go = () => {
       if (map.getSource("streams")) return;
@@ -77,7 +78,7 @@
       const show = e => {
         const f = e.features && e.features[0];
         if (!f) return;
-        tip.setLngLat(e.lngLat).setHTML(`<b>${f.properties.n}</b> · ${STREAM_CLS[f.properties.c]}`).addTo(map);
+        tip.setLngLat(e.lngLat).setHTML(`<b>${f.properties.n}</b>${f.properties.c === 0 ? " · 국가하천" : ""}`).addTo(map);
       };
       map.on("mousemove", "streams-fill", show);
       map.on("mouseleave", "streams-fill", () => tip.remove());
@@ -157,10 +158,86 @@
     App.ready ? go() : document.addEventListener("app:ready", go, { once: true });
   }
   const BASIN_COLORS = ["#3b82c4", "#d9822b", "#4f9d5b", "#b55aa8", "#c9a227", "#2aa3a3", "#d0574a", "#6f7fd1", "#8c9b3a", "#a8745a", "#5aa0c8", "#cc6f99", "#7aa874"];
+  // ---- 고도 타일 받기 (3D 지형·음영, js/profile.js의 단면도, tools/build-pages.js의 위치 그림이 함께 쓴다) ----
+  // 이 공개 자료에는 바닷가를 따라 실제로 없는 봉우리와 구덩이(크게는 ±수천 m)가 몇 칸씩 섞여 있다(예: 남해도 북동쪽 바닷가에 5,007m).
+  // 그래서 둘레 5×5칸의 가운데 값과 너무 다른 칸을 그 가운데 값으로 바꾼다. 2026-12에 한반도 둘레 7~12단계 타일을 깨끗한 13단계와 견주어
+  // 200m 넘게 틀린 칸의 약 90%가 고쳐지고 산봉우리·섬처럼 맞는 칸은 거의 그대로인 기준을 골랐다. 14단계는 틀린 값이 많고 더 자세하지도 않아(원자료가 약 30m 간격) 받지 않는다.
+  const DEM_JUMP = { 7: 700, 8: 450, 9: 320, 10: 240, 11: 200, 12: 160, 13: 140 }; // 단계마다 이만큼(m) 넘게 튀면 틀린 값. 칸이 클수록(약 1km~16m) 이웃과의 차이도 커서 기준이 다르다
+  const demUrl = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+  const demCv = document.createElement("canvas");
+  demCv.width = demCv.height = 256;
+  const demCx = demCv.getContext("2d", { willReadFrequently: true });
+  function cleanDem(h, lim) {
+    const N = 256, out = new Map(), near = new Set(), win = []; // near: 고친 칸의 둘레 2칸. 덜 튄 틀린 값이 붙어 있어 기준을 절반으로 낮춘다
+    const jump = (p, q) => {
+      const x = p % N, v = h[p];
+      return (x > 0 && Math.abs(v - h[p - 1]) > q) || (x < N - 1 && Math.abs(v - h[p + 1]) > q) || (p >= N && Math.abs(v - h[p - N]) > q) || (p < N * N - N && Math.abs(v - h[p + N]) > q);
+    };
+    const around = (p, fn) => {
+      const x = p % N, y = (p - x) / N;
+      for (let b = Math.max(0, y - 2); b <= Math.min(N - 1, y + 2); b++) for (let a = Math.max(0, x - 2); a <= Math.min(N - 1, x + 2); a++) fn(b * N + a);
+    };
+    const kin = (p, q) => { // 맞닿은 여덟 칸 가운데 높이가 비슷한 칸의 수
+      let n = -1;
+      const x = p % N, y = (p - x) / N;
+      for (let b = Math.max(0, y - 1); b <= Math.min(N - 1, y + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(N - 1, x + 1); a++) if (Math.abs(h[b * N + a] - h[p]) <= q) n++;
+      return n;
+    };
+    let todo = [];
+    for (let p = 0; p < N * N; p++) if (jump(p, lim / 2)) todo.push(p);
+    for (let k = 0; todo.length && k < 6; k++) {
+      const fix = [];
+      for (const p of todo) {
+        const v = h[p], L = near.has(p) ? lim / 2 : lim;
+        if (!jump(p, L / 2)) continue;
+        win.length = 0;
+        around(p, q => win.push(h[q]));
+        let far = 0;
+        for (const w of win) if (Math.abs(v - w) > L) far++;
+        if (far * 2 < win.length) continue; // 둘레의 절반과 비슷하면 맞는 값
+        win.sort((a, b) => a - b);
+        const m = win[win.length >> 1];
+        const d = v > m ? v - Math.max(m, 0) : m - v; // 깊은 바다에 솟은 작은 섬은 해수면부터 잰다
+        if (d <= L || (d <= lim && kin(p, lim / 4) > 1)) continue; // 덜 튄 칸은 비슷한 높이의 이웃이 둘 이상이면 진짜 산·섬이다
+        const s = win.findIndex(w => w >= 0), land = s < 0 ? 0 : win.length - s;
+        const to = v > 0 && m < 0 && land > 3 ? win[s + (land >> 1)] : m; // 작은 섬(독도 등)이면 바다 깊이가 아니라 땅끼리의 가운데 값
+        if (Math.abs(to - v) > L / 2) fix.push([p, to]);
+      }
+      const next = new Set();
+      for (const [p, to] of fix) { h[p] = to; out.set(p, to); around(p, q => { near.add(q); next.add(q); }); }
+      todo = [...next];
+    }
+    return out;
+  }
+  // 타일 하나를 받아 틀린 칸을 고친 { data: 화소(RGBA), img: 그림 }
+  App.demTile = async function (z, x, y, signal) {
+    const r = await fetch(demUrl(z, x, y), { signal });
+    if (!r.ok) throw new Error("고도 타일 " + r.status);
+    const raw = await createImageBitmap(await r.blob());
+    demCx.drawImage(raw, 0, 0);
+    const data = demCx.getImageData(0, 0, 256, 256).data, lim = DEM_JUMP[z];
+    if (!lim) return { data, img: raw };
+    const h = new Float32Array(65536);
+    for (let p = 0, i = 0; p < 65536; p++, i += 4) h[p] = data[i] * 256 + data[i + 1] + data[i + 2] / 256 - 32768;
+    const fix = cleanDem(h, lim);
+    // 거의 모든 칸이 튀면 브라우저가 화소 읽기를 일부러 흐린 것(추적 방지 설정)이므로 받은 그대로 쓴다
+    if (!fix.size || fix.size > 26000) return { data, img: raw };
+    fix.forEach((to, p) => {
+      const v = Math.round((to + 32768) * 256), c = [v >> 16, (v >> 8) & 255, v & 255];
+      data.set(c, p * 4);
+      demCx.fillStyle = `rgb(${c})`;
+      demCx.fillRect(p % 256, p >> 8, 1, 1);
+    });
+    return { data, img: await createImageBitmap(demCv) };
+  };
+  if (window.maplibregl) maplibregl.addProtocol("dem", async (rq, abort) => {
+    const [z, x, y] = rq.url.slice(6).split("/").map(Number);
+    return { data: (await App.demTile(z, x, y, abort.signal)).img };
+  });
   const DEM = {
     type: "raster-dem",
-    tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-    encoding: "terrarium", tileSize: 256, maxzoom: 14,
+    tiles: [window.createImageBitmap ? "dem://{z}/{x}/{y}" : demUrl("{z}", "{x}", "{y}")], // 아주 오래된 브라우저는 고치지 않은 타일을 바로 받는다
+    encoding: "terrarium", tileSize: 256, maxzoom: 13,
     attribution: "고도: <a href='https://registry.opendata.aws/terrain-tiles/'>AWS Terrain Tiles</a>"
   };
 
@@ -325,7 +402,7 @@
 
   // ---- 첫 화면 카메라 ----
   // 한반도 전체와 남한의 섬(제주·백령도·울릉도·독도)이 한눈에 들어오게 한다. 1280×800·1024×768(왼쪽 메뉴를 편 상태)에서
-  // 제주가 화면 아래로 잘리거나 아래 안내문에 가리지 않도록 가운데를 북위 35.9°에 둔다.
+  // 제주가 화면 아래로 잘리지 않도록 가운데를 북위 35.9°에 둔다.
   // 폭이 좁은 화면(휴대폰)은 울릉도·독도 대신 본토와 제주를 크게 보이고, 그래도 넘치면 fitHome에서 조금씩 멀리 본다.
   const mapEl = document.getElementById("map");
   const WIDE = !mapEl || mapEl.clientWidth >= 600;
@@ -349,7 +426,9 @@
         maxPitch: PITCH_MAX,
         // 지도를 옮길 수 있는 범위. 폰에서 위쪽 카드가 화면의 절반 가까이 덮을 때도 압록강·두만강까지 카드 아래로 내려 보일 수 있게 북쪽·남쪽을 넉넉히 둔다
         maxBounds: [[112, 24], [146, 54]],
-        attributionControl: { compact: true }
+        attributionControl: { compact: true },
+        locale: { "NavigationControl.ZoomIn": "확대", "NavigationControl.ZoomOut": "축소", "NavigationControl.ResetBearing": "북쪽을 위로, 평면으로 보기",
+          "AttributionControl.ToggleAttribution": "지도 자료 출처 보기", "Map.Title": "한반도 3D 지형 지도" }
       });
     } catch (err) {
       console.error("[지도 만들기 실패]", err);
@@ -391,17 +470,22 @@
   fitHome();
   foldAttribution();
 
+  // 창을 배율이 다른 화면(교실 TV·보조 모니터 등)으로 옮기면 창 크기는 그대로라 지도 라이브러리가 배율이 바뀐 걸 모른다.
+  // 그대로 두면 이름표가 '지형에 가린 것'으로 잘못 계산돼 흐려지고 누른 곳도 어긋나므로, 배율이 바뀌면 지도를 다시 맞춘다.
+  (function watchRatio() {
+    const mq = window.matchMedia && matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    if (mq && mq.addEventListener) mq.addEventListener("change", () => { map.resize(); map.redraw(); watchRatio(); }, { once: true });
+  })();
+
   // 화면이 예상보다 좁거나 낮으면(작은 노트북·휴대폰 가로 화면 등) HOME_PTS가 다 들어올 때까지 조금씩 멀리 본다.
-  // 왼쪽 위 조작 버튼 줄(폭 약 40px, 높이 약 320px)과 아래쪽 안내문·휴대폰 아래 메뉴 자리는 비워 둔다.
+  // 조작 버튼 자리는 비워 둔다. 넓은 화면은 왼쪽 위 한 줄(폭 약 75px, 높이 약 265px), 휴대폰 배치는 왼쪽 위 그림 버튼과 왼쪽 맨 아래 글자 버튼 줄(css .view-txt).
   function fitHome() {
     const W = mapEl ? mapEl.clientWidth : 0, H = mapEl ? mapEl.clientHeight : 0, bottom = WIDE ? 70 : 46;
-    // 왼쪽 아래 안내문(.disclaimer)이 보이면 그 상자에 가려지는 곳도 비운다(글이 길어 여러 줄이 되는 좁은 화면)
-    const dis = document.querySelector(".map-wrap .disclaimer");
-    const dr = dis && dis.offsetParent && mapEl ? dis.getBoundingClientRect() : null, mr = dr && mapEl.getBoundingClientRect();
-    const under = q => dr && q.x >= dr.left - mr.left - 8 && q.x <= dr.right - mr.left + 8 && q.y >= dr.top - mr.top - 8;
+    const phone = window.innerWidth <= 820;
+    const free = q => phone ? q.x >= (q.y < 175 ? 48 : 10) && !(q.x < 215 && q.y > H - 100) : q.x >= (q.y < 270 ? 76 : 10);
     const fits = () => HOME_PTS.every(p => {
       const q = map.project(p);
-      return q.y >= 10 && q.y <= H - bottom && q.x <= W - 10 && q.x >= (q.y < 330 ? 48 : 10) && !under(q);
+      return q.y >= 10 && q.y <= H - bottom && q.x <= W - 10 && free(q);
     });
     for (let i = 0; W && H && i < 30 && !fits(); i++) map.setZoom(map.getZoom() - 0.05);
     App.homeView = { center: HOME.center.slice(), zoom: map.getZoom(), pitch: HOME.pitch, bearing: HOME.bearing }; // '처음 화면으로' 같은 버튼이 쓸 값
@@ -457,6 +541,34 @@
     const now = Date.now();
     tileErrs = tileErrs.filter(t => now - t < 30000).concat(now);
     if (tileErrs.length >= 4 && App.netNote) App.netNote("tiles");
+  });
+  // 이름표 자리 바로잡기: 지도 라이브러리(4.7.1)는 화면이 움직이는 순간에만 이름표·퀴즈 기호의 자리(땅 높이만큼 올라간 곳)와 산에 가렸는지를 따진다.
+  // 공유 링크나 '동작 줄이기'처럼 한 번에 옮기면 그곳의 땅 높이가 반영되기 전에 따지고 끝나서, 이름표가 어긋나거나 흐린 채로 남는다.
+  // 그래서 움직임이 멈추고 다 그려지면 한 번 더 따지게 한다. 자동 회전·강 따라가기처럼 계속 움직이는 동안은 다음 움직임이 취소하므로 느려지지 않는다.
+  const pins = new Set(); // 지금 지도에 올라가 있는 표시(이름표·퀴즈 기호·단면도 점 등)
+  const MK = maplibregl.Marker.prototype, mkAdd = MK.addTo, mkRemove = MK.remove;
+  MK.addTo = function (m) {
+    // 라이브러리의 addTo는 모든 표시의 이름(aria-label)을 같은 말로 덮어쓴다. 따로 붙인 이름(A 지점 고르기)은 되돌리고, 없으면 지워서 표시에 적힌 글자(백두산 2,744 · 백지도 번호)를 읽게 한다
+    const el = this.getElement(), own = el.getAttribute("aria-label");
+    mkAdd.call(this, m);
+    if (own === null) el.removeAttribute("aria-label"); else el.setAttribute("aria-label", own);
+    pins.add(this); // 라이브러리의 addTo가 remove를 먼저 부르므로 나중에 넣는다
+    return this;
+  };
+  MK.remove = function () { pins.delete(this); return mkRemove.call(this); };
+  let pinStale = false, pinTimer = 0;
+  map.on("movestart", () => clearTimeout(pinTimer));
+  map.on("moveend", () => { pinStale = true; });
+  map.on("terrain", () => { pinStale = true; }); // '산 높이'를 바꾸면 라이브러리의 깊이 그림이 잠깐 비어서 모두 가려진 것으로 읽힌다
+  map.on("data", e => { if (e.sourceId === "dem-terrain" && e.tile) pinStale = true; });
+  map.on("idle", () => {
+    if (!pinStale) return;
+    clearTimeout(pinTimer);
+    pinTimer = setTimeout(() => {
+      pinStale = false;
+      pins.forEach(m => m.setLngLat(m.getLngLat()).setOpacity());
+      scheduleCull();
+    }, 60);
   });
   map.on("load", () => {
     const st = document.getElementById("mapStatus");
@@ -529,7 +641,7 @@
     });
     (G.extremes || []).forEach(x => addLabel("seas", x.c, `${x.name}<small>${x.key}</small>`, "lbl-ext", "left", { id: x.id }));
     [["seas", [130.6, 36.55], "동해 EEZ"], ["seas", [124.4, 35.6], "황해 EEZ"], ["seas", [127.3, 32.3], "남해·동중국해 EEZ"]].forEach(([g, c, t]) => addLabel(g, c, t, "lbl-zone", null, { ids: ["sea-eez"] }));
-    (G.parks || []).forEach(p => addLabel("parks", p.label, `${p.short}<small>${p.year}${p.noShape ? " · 위치만 대략" : ""}</small>`, "lbl-park" + (p.noShape ? " lbl-approx" : ""), null, { id: p.id }));
+    (G.parks || []).forEach(p => addLabel("parks", p.label, `${p.short}<small>${p.year}년<span> 지정</span>${p.noShape ? " · 위치만 대략" : ""}</small>`, "lbl-park" + (p.noShape ? " lbl-approx" : ""), null, { id: p.id }));
     G.regions.forEach(r => {
       const el = addLabel("regions", r.c, `${r.name}<small>${r.sub}</small>`, "lbl-region", null, { id: r.id });
       el.style.background = r.color + "e6";
@@ -636,13 +748,17 @@
       setLabelsVisible(key, on);
       if (key === "rivers" || key === "flow")
         map.setLayoutProperty("rivers-flow", "visibility", App.layerOn.rivers && App.layerOn.flow ? "visible" : "none");
-      // 기후 관측 지점(검은 점): 기후 지도가 켜져 있고 '관측 지점 표시'도 켜져 있을 때만 보인다
+      // 기후 관측 지점(흰 네모): 기후 지도가 켜져 있고 '관측 지점'도 켜져 있을 때만 보인다
       if ((key === "climate" || key === "stations") && map.getLayer("climate-pt"))
         map.setLayoutProperty("climate-pt", "visibility", App.layerOn.climate && App.layerOn.stations !== false ? "visible" : "none");
     };
     App.ready ? apply() : document.addEventListener("app:ready", apply, { once: true });
     const cb = document.querySelector(`input[data-layer="${key}"]`);
     if (cb) cb.checked = on;
+    if (key === "rivers") { // '흐르는 방향'은 강 선 위에 그리므로 강을 켰을 때만 고를 수 있다
+      const flow = document.querySelector('input[data-layer="flow"]');
+      if (flow) flow.disabled = !on;
+    }
   };
 
   // ---- 강조 ----
@@ -665,12 +781,21 @@
     vis("vw-base", b === "vmap");
     vis("base-sat", b === "sat");
     vis("vw-sat", b === "sat");
+    map.getContainer().classList.toggle("on-photo", b === "sat"); // 어두운 사진 위에서는 이름표의 흰 테를 두껍게(css)
     map.setPaintProperty("hillshade", "hillshade-exaggeration", b === "sat" ? 0.25 : b === "vmap" ? 0.35 : b === "relief" ? 0.85 : 0.55);
-    document.querySelectorAll("#baseSeg [data-base]").forEach(x => x.classList.toggle("active", x.dataset.base === b));
+    document.querySelectorAll("#baseSeg [data-base]").forEach(x => {
+      x.classList.toggle("active", x.dataset.base === b);
+      x.setAttribute("aria-pressed", String(x.dataset.base === b));
+    });
   };
   App.setExaggeration = function (v) {
     App.exaggeration = v;
     if (App.ready) map.setTerrain({ source: "dem-terrain", exaggeration: v });
+    // 메뉴의 '산 높이' 막대와 글자를 맞춘다(공유 링크로 열 때도)
+    const bar = document.getElementById("exag"), out = document.getElementById("exagOut");
+    const say = v > 1 ? `실제의 ${v.toFixed(1)}배` : "실제 그대로";
+    if (bar) { if (+bar.value !== v) bar.value = v; bar.setAttribute("aria-valuetext", say); }
+    if (out) out.textContent = say;
   };
 
   // ---- 카메라 ----
@@ -838,13 +963,17 @@
     if (ll.length === 1) App.camTo({ center: ll[0], duration: 700 }, "ease");
     else App.fitCam(ll, { padding: 40, maxZoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), duration: 900 }, "ease");
   }
+  // 지금 '위에서 (평면)'로 보고 있는지. 평면으로 보던 사람은 검색·목록에서 골라도 평면 그대로 간다
+  App.isFlat = () => map.getPitch() < 12;
   App.flyToIds = function (ids, opts) {
     const pts = ids.flatMap(App.coordsOf);
     if (!pts.length) return;
     opts = Object.assign({ pitch: 55, bearing: map.getBearing(), duration: 1600 }, opts);
+    const flat = App.isFlat();
+    if (flat) opts.pitch = 0;
     // 공유 줄·용어 연결처럼 카드에 뒤이어 붙는 내용까지 들어간 뒤에 카드를 재도록 한 박자 늦춘다
     Promise.resolve().then(() => {
-      if (pts.length === 1) App.camTo({ center: pts[0], zoom: opts.zoom || 9.3, pitch: 62, bearing: opts.bearing, duration: opts.duration });
+      if (pts.length === 1) App.camTo({ center: pts[0], zoom: opts.zoom || 9.3, pitch: flat ? 0 : 62, bearing: opts.bearing, duration: opts.duration });
       else App.fitCam(pts, { padding: isNarrow() ? 30 : { top: 80, bottom: 80, left: 60, right: 60 }, pitch: opts.pitch, bearing: opts.bearing, duration: opts.duration, maxZoom: opts.maxZoom || 9.5 });
     });
   };
@@ -860,7 +989,7 @@
     syncTimer = setTimeout(syncCards, resized ? 160 : 40);
   }
   function syncCards() {
-    if (map.isMoving()) { syncTimer = setTimeout(syncCards, 250); return; } // 움직이는 중이면 끝난 뒤에
+    if (map.isMoving() || (App.isOrbiting && App.isOrbiting())) { syncTimer = setTimeout(syncCards, 250); return; } // 움직이거나 자동 회전 중이면 끝난 뒤에(카드를 닫았다고 회전이 멈추지 않게)
     const resized = syncResized;
     syncResized = false;
     watchCards();

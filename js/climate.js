@@ -21,19 +21,18 @@
   // ---------- 사이드바 ----------
   const box = document.createElement("div");
   box.innerHTML = `
-    <h2>기후 <small class="muted">1991~2020 평년값</small></h2>
-    <label class="clim-toggle"><input type="checkbox" data-layer="climate"><span class="sw sw-clim"></span>기후 지도 색칠하기</label>
-    <label class="clim-toggle sub"><input type="checkbox" data-layer="stations" checked aria-describedby="climStNote"><span class="sw-station" aria-hidden="true"></span>관측 지점 표시 (흰 네모)</label>
-    <p class="clim-st-note" id="climStNote">기후 지도를 켜면 고를 수 있어요.</p>
+    <div class="lay-grid">
+      <label class="lay"><input type="checkbox" title="근사: 관측 지점의 1991~2020년 평년값 사이를 이어 계산해서 색칠한 지도예요." data-layer="climate"><span class="lay-f"><span class="lay-s"><span class="sw sw-clim"></span></span><span class="lay-n">기후 지도 <em>근사</em></span></span></label>
+      <label class="lay"><input type="checkbox" title="날씨를 재는 곳을 흰 네모로 보여 줘요." data-layer="stations" checked aria-describedby="climStNote"><span class="lay-f"><span class="lay-s"><span class="sw-station" aria-hidden="true"></span></span><span class="lay-n">관측 지점</span></span></label>
+    </div>
+    <p class="clim-st-note" id="climStNote">관측 지점은 기후 지도를 켜면 고를 수 있어요.</p>
     <div class="seg clim-seg" id="climSeg">${Object.entries(V).map(([k, v]) =>
       `<button data-cv="${k}" class="${k === cur ? "active" : ""}">${esc(v.name.replace(" (6~9월)", ""))}</button>`).join("")}</div>
     <div class="clim-legend" id="climLegend"></div>
     <p class="hint" id="climDesc"></p>
-    <p class="hint">흰 네모(관측 지점)를 누르면 그 지점의 기후 그래프가 나와요. 출처: <a href="${G.climateSource.url}" target="_blank" rel="noopener">${esc(G.climateSource.name)}</a></p>`;
-  // 탐색 메뉴의 '기후' 자리(범례 아래, index.html #climateSlot). 자리가 없으면 '지도에 보일 것' 바로 아래
-  const slot = $("climateSlot"), anchor = document.querySelector("#panel-explore .toggles");
-  if (slot) slot.append(...box.children);
-  else if (anchor) anchor.after(...box.children);
+    <p class="hint">흰 네모(관측 지점)의 값은 공식 평년값이고, 그 사이의 색은 이어서 계산한 근사예요(기온은 땅 높이도 반영). 흰 네모를 누르면 그 지점의 기후 그래프가 나와요. 출처: <a href="${G.climateSource.url}" target="_blank" rel="noopener">${esc(G.climateSource.name)}</a></p>`;
+  // 탐색 메뉴의 '기후 지도' 묶음 속(index.html #climateSlot)
+  ($("climateSlot") || $("panel-explore")).append(...box.children);
 
   $("climSeg").addEventListener("click", e => {
     const b = e.target.closest("[data-cv]");
@@ -56,6 +55,7 @@
     cur = k;
     document.querySelectorAll("#climSeg [data-cv]").forEach(b => b.classList.toggle("active", b.dataset.cv === k));
     legend();
+    syncSummary();
     const src = map.getSource("climate-img");
     if (src) src.updateImage({ url: V[k].img, coordinates: G.climateBounds });
   }
@@ -105,7 +105,15 @@
   App.layerOn.climate = false;
   App.layerOn.stations = true;
 
-  // '관측 지점 표시'는 기후 지도를 켰을 때만 고를 수 있다(꺼져 있으면 흐리게 + 까닭 한 줄).
+  // 묶음을 접어 두어도 기후 지도가 켜져 있는지 제목 줄에서 알 수 있게 한다
+  function syncSummary() {
+    const s = $("climSum"), on = !!App.layerOn.climate;
+    if (!s) return;
+    s.textContent = on ? `켜짐: ${V[cur].name}` : "기온과 강수량 보기";
+    s.classList.toggle("on", on);
+  }
+
+  // '관측 지점'은 기후 지도를 켰을 때만 고를 수 있다(꺼져 있으면 흐리게 + 까닭 한 줄).
   // 기후 지도는 체크·기후 버튼·투어·퀴즈·공유 링크 어디서든 App.setLayer로 켜고 끄므로 그 뒤에 맞춘다
   function syncStations() {
     const cb = document.querySelector('#panel-explore input[data-layer="stations"]');
@@ -115,15 +123,13 @@
     // 숨긴 풀이도 aria-describedby로 이어져 있으면 화면 읽기 프로그램이 읽으므로, 꺼져 있을 때만 잇는다
     if (on) cb.removeAttribute("aria-describedby");
     else cb.setAttribute("aria-describedby", "climStNote");
-    const lb = cb.closest("label");
-    if (lb) lb.classList.toggle("off", !on);
     const note = $("climStNote");
     if (note) note.hidden = on;
   }
   const setLayer0 = App.setLayer;
   App.setLayer = function (key) {
     const r = setLayer0.apply(this, arguments);
-    if (key === "climate") syncStations();
+    if (key === "climate") { syncStations(); syncSummary(); }
     return r;
   };
   syncStations();

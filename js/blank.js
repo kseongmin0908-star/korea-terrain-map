@@ -81,6 +81,8 @@
   function start(k) {
     const set = SETS[k];
     if (App.endQuiz) App.endQuiz();
+    if (App.stopOrbit) App.stopOrbit(); // 백지도에서는 멈춤 버튼이 숨으므로 먼저 멈춘다
+    if (App.base === "vmap") App.setBase("map"); // 지명이 보이면 답이 드러나므로 지형 바탕으로(탐색으로 돌아가면 되돌아온다)
     App.hideInfo();
     cur = k; checked = false; clear();
     ["rivers", "ranges", "peaks", "points", "sites", "regions", "basins", "climate", "baekdu", "sido", "p38", "mdl", "parks", "streams", "seas", "air"].forEach(l => App.setLayer(l, set.layers.includes(l)));

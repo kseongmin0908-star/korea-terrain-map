@@ -55,11 +55,17 @@ button { font: inherit; cursor: pointer; }
 /* 레이아웃 */
 .layout { flex: 1; display: flex; min-height: 0; }
 .sidebar {
-  width: 300px; flex-shrink: 0; overflow-y: auto;
+  --pad: 16px; /* 좌우 여백. 메뉴를 가로지르는 줄(접는 묶음·맨 아래 줄·휴대폰 손잡이)은 이만큼 밖으로 넓힌다 */
+  width: 328px; flex-shrink: 0; overflow-y: auto; scrollbar-width: thin;
+  scroll-padding: 8px 0 52px; /* Tab으로 옮겨 다닐 때 맨 아래 줄에 가리지 않게 */
+  display: flex; flex-direction: column;
   background: var(--paper);
   border-right: 1px solid var(--line);
-  padding: 6px 18px 24px;
+  padding: 0 var(--pad);
 }
+.sidebar > * { flex: none; }
+.panel { padding: 6px 0 24px; }
+#panel-explore { padding: 0; }
 .sheet-handle { display: none; }
 .panel h2 {
   font-family: var(--serif); font-size: 14px; margin: 18px 0 8px;
@@ -69,26 +75,87 @@ button { font: inherit; cursor: pointer; }
 .panel h2 output { font-family: var(--sans); font-weight: 600; color: var(--accent); font-size: 13px; }
 .hidden { display: none !important; }
 .hint { font-size: 12px; color: var(--ink-2); margin: 6px 0; line-height: 1.5; }
+.hint a { color: inherit; }
 
-.toggles { display: grid; gap: 6px; }
-.toggles label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-.toggles input { accent-color: var(--ink); }
-/* 묶음 이름: 지형 / 구역 · 경계 */
-.tg-head { margin: 2px 0 0; font-size: 12px; font-weight: 800; color: var(--ink-2); letter-spacing: .02em; }
-.tg-group + .tg-head { margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
-.tg-group { display: grid; gap: 6px; }
-.tg-note { font-size: 11.5px; color: var(--ink-2); }
-/* 정확도 배지: 마우스를 올리면 뜻이 보이고, 눌러도 체크는 바뀌지 않음(js/explore.js) */
-.toggles .tag-approx, .toggles .tag-ref { cursor: help; }
+/* 접는 묶음(탐색 메뉴): 제목 줄을 누르면 펴지고 접힌다. 접힌 줄에는 무엇을 하는 곳인지 짧게 보인다 */
+.fold { margin: 0 calc(var(--pad) * -1); }
+.fold + .fold { border-top: 1px solid var(--line); }
+.fold > summary { display: flex; align-items: center; gap: 8px; min-height: 37px; padding: 3px var(--pad); cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:hover { background: rgba(255,255,255,.45); }
+.fold > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.fold > summary h2 { display: block; flex: none; margin: 0; font-size: 15px; }
+.fold > summary small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 1px; font-size: 12px; color: var(--ink-2); }
+.fold > summary small.on { font-weight: 700; color: var(--accent); }
+.fold[open] > summary small { display: none; }
+/* 펴고 접는 화살표: 접혀 있으면 아래, 펴져 있으면 위 */
+.fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -5px 2px 0 auto; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fold[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+.fold-body { padding: 1px var(--pad) 13px; }
+.fold-body > .hint:first-child { margin-top: 0; }
+
+/* 화면 설정 · 지도 종류: 같은 동해안을 네 가지 모습으로(그림 하나를 색만 바꿔 되풀이해 쓴다. 색은 실제 지도에서 가져옴) */
+.base-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.base-seg button { padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 12.5px; line-height: 1.3; text-align: center; }
+.base-seg span { display: block; margin-top: 5px; }
+.base-seg button.active { color: var(--ink); font-weight: 700; }
+.base-seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.bm { --s: #bfe6e0; --l: #ebe5da; --d: #b9ad9b; --h: #ffffff; display: block; width: 100%; height: auto; overflow: hidden; border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
+.bm-v { --s: #7fabd6; --l: #dcd7be; --d: #b9b190; --h: #efebd8; }
+.bm-p { --s: #24386a; --l: #3f543a; --d: #263626; --h: #5f7350; }
+.bm-g { --s: #ece6d9; --l: #d9d0be; --d: #a89b83; --h: #f4efe4; }
+.base-seg button:hover .bm { box-shadow: 0 0 0 1.5px var(--ink-2); }
+.base-seg button.active .bm { box-shadow: 0 0 0 2.5px var(--ink); }
+.bm-s { fill: var(--s); }
+.bm-l { fill: var(--l); }
+.bm-r0, .bm-r1 { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bm-h { fill: var(--h); } /* 볕 드는 쪽 */
+.bm-d { fill: var(--d); } /* 그늘진 쪽 */
+.bm-r0 { stroke: #fff; stroke-width: 3.4; }
+.bm-r1 { stroke: #e0962a; stroke-width: 1.7; }
+.bm text { font-size: 12px; font-weight: 800; fill: var(--ink); stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.bm circle { fill: var(--accent); stroke: #fff; }
+/* 산 높이 · 보는 각도: 이름 + 조절하는 것 한 줄 */
+.set-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13.5px; }
+.set-row > label, .set-row > span { flex: none; width: 58px; font-weight: 700; white-space: nowrap; }
+.set-row > label { cursor: pointer; }
+.set-row > input { flex: 1; width: auto; min-width: 0; margin: 0; }
+.set-row > output { flex: none; min-width: 74px; text-align: right; font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.set-row > .seg { flex: 1; min-width: 0; }
+.set-row .seg button { white-space: nowrap; }
+
+/* 지도에 보일 것: 단추 하나가 지도에 그려지는 것 하나. 켜지면 진한 테두리와 체크. 기호는 지도에 그려지는 모양과 같다 */
+.lay-head { margin: 0 0 5px; font-size: 12px; font-weight: 800; color: var(--ink-2); }
+.lay-grid + .lay-head { margin-top: 10px; }
+.lay-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.lay { position: relative; cursor: pointer; }
+.lay input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.lay-f { display: flex; align-items: center; gap: 5px; height: 100%; min-height: 32px; padding: 0 7px; border: 1px solid #c9bea5; border-radius: 8px; font-size: 13.5px; line-height: 1.1; color: var(--ink-2); }
+.lay-s { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 2px; width: 22px; }
+.lay-s .ln { width: 18px; }
+.lay-s .sw, .lay-s .dot { flex: none; }
+.lay-n { flex: 1; min-width: 0; }
+.lay-n em { font-style: normal; font-size: 10.5px; font-weight: 700; color: #85500f; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .lay:hover .lay-f { border-color: var(--ink-2); } } /* 손가락으로 누른 뒤에는 hover가 남아서 꺼도 켜진 듯 보이므로 마우스에만 */
+.lay input:checked + .lay-f { background: #fffaf0; border-color: var(--ink); color: var(--ink); font-weight: 700; }
+.lay input:checked + .lay-f::after { content: ""; flex: none; width: 5px; height: 9px; margin: -3px 1px 0 0; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.lay input:focus-visible + .lay-f { outline: 3px solid var(--accent); outline-offset: 1px; }
+.lay input:disabled { cursor: default; }
+.lay input:disabled + .lay-f { border-color: var(--line); opacity: .55; }
+.lay-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.lay-note b { color: #85500f; }
+
+/* 메뉴 맨 아래 줄: 메뉴를 어디까지 내렸든 늘 보인다 */
+.menu-foot { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: center; gap: 0 22px; margin: auto calc(var(--pad) * -1) 0; padding: 6px var(--pad); border-top: 1px solid var(--line); background: var(--paper-2); box-shadow: 0 -10px 12px -10px rgba(29,40,48,.3); }
+.menu-foot button, .menu-foot a { padding: 5px 0; border: 0; background: none; color: var(--ink); font-size: 12.5px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--ink-2); text-underline-offset: 3px; }
+.menu-foot button:hover, .menu-foot a:hover { color: var(--accent); }
+
 .sw { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
 .sw-river { background: var(--river); }
-.toggles label.sub { padding-left: 22px; font-size: 13px; color: var(--ink-2); }
 .sw-arrow { color: #0d4f8a; font-weight: 900; font-size: 18px; line-height: 1; width: 18px; text-align: center; display: inline-block; }
-/* 메뉴 기호는 지도에 그려지는 모양과 같게: 산맥 1차 실선·2차 점선, 산·고개·발원지 점(범례의 .ln · .dot 을 함께 씀) */
+/* 메뉴 기호는 지도에 그려지는 모양과 같게: 산맥 1차 실선·2차 점선, 산·고개·발원지 점(기호 뜻의 .ln · .dot 을 함께 씀) */
 .sw-lines { display: inline-flex; flex-direction: column; gap: 3px; flex: none; }
-.toggles .ln { width: 18px; }
 .sw-dots { display: inline-flex; gap: 2px; flex: none; }
-.toggles .sw, .toggles .dot { flex: none; }
 .sw-region { height: 12px; background: linear-gradient(90deg,#e6b8a2,#b9d3a8,#a9c4dd); }
 .sw-baekdu { border-radius: 0; background: repeating-linear-gradient(90deg, var(--baekdu) 0 8px, transparent 8px 12px); } /* 지도 점선 [2,1] */
 
@@ -100,16 +167,15 @@ button { font: inherit; cursor: pointer; }
 /* .seg는 overflow:hidden이라 바깥 포커스 테두리가 잘리므로 버튼 안쪽에 그린다 */
 .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .seg button.active:focus-visible { outline-color: #e9b27a; }
+/* 윈도 고대비 모드는 바탕색·글자색을 바꿔 버려서 고른 단추가 구별되지 않으므로 따로 정한다 */
+@media (forced-colors: active) {
+  .seg button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .seg button.active:focus-visible { outline-color: HighlightText; }
+  .base-seg button.active .bm { outline: 3px solid Highlight; }
+  .cl-bar, .sw, .ln, .dot, .cg-key span { forced-color-adjust: none; } /* 색이 곧 뜻이라 지우면 안 되는 것 */
+}
 
 input[type=range] { width: 100%; accent-color: var(--accent); }
-
-/* 화면 설정 (처음엔 접어 둠): 바탕 지도 · 높이 과장 · 조작법 */
-.view-set { margin-top: 18px; }
-.view-set > summary { font-family: var(--serif); font-size: 14px; font-weight: 700; cursor: pointer; padding: 2px 0; }
-.view-set > summary small { font-family: var(--sans); font-size: 12px; font-weight: 400; color: var(--ink-2); margin-left: 2px; }
-.vs-head { font-family: var(--serif); font-size: 13px; font-weight: 700; margin: 12px 0 6px; display: flex; justify-content: space-between; align-items: baseline; }
-.vs-head output { font-family: var(--sans); font-weight: 600; color: var(--accent); font-size: 13px; }
-.vs-head label { cursor: pointer; }
 
 .legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); }
 .legend li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -175,14 +241,6 @@ button.ghost { background: transparent; border: 1px solid var(--line); border-ra
 /* 지도 */
 .map-wrap { position: relative; flex: 1; min-width: 0; }
 #map { position: absolute; inset: 0; background: #cfd9df; }
-/* 지도 왼쪽 아래 한 줄 버튼: 자료 출처·정확도 창 열기 (긴 안내문은 메뉴의 '선과 수치는 어디서 왔나요?'로 옮김, 폰에서는 숨김) */
-.disclaimer {
-  position: absolute; left: 10px; bottom: 10px; z-index: 2; margin: 0;
-  font-size: 12px; font-weight: 600; color: var(--ink); background: rgba(244,239,228,.92);
-  border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; box-shadow: 0 1px 4px rgba(0,0,0,.15);
-}
-.disclaimer:hover { background: var(--paper); border-color: var(--ink-2); }
-
 /* 카드 */
 .card {
   position: absolute; right: 14px; top: 14px; width: 360px; max-height: calc(100% - 60px);
@@ -259,6 +317,9 @@ body.pf-armed .lbl { cursor: crosshair; }
 .lbl.lbl-cull { opacity: 0 !important; pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { #map .lbl { transition: none; } }
 /* 점과 이름표 사이 간격은 js/map.js의 Marker offset이 맡는다(이름표 바깥 상자의 transform은 MapLibre가 덮어씀) */
+/* 항공사진은 바탕이 어두워 얇은 흰 번짐으로는 글자가 묻힌다: 테를 두껍게 하고 산 높이 숫자는 진하게 */
+#map.on-photo :is(.lbl-peak, .lbl-river, .lbl-range, .lbl-point, .lbl-site, .lbl-zone) { text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff; }
+#map.on-photo .lbl-peak small { color: var(--peak); }
 .lbl-peak { font-size: 12px; color: var(--peak); }
 .lbl-peak small { font-size: 11px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
 .lbl-river { font-size: 13px; color: #0f4f85; font-style: italic; }
@@ -292,6 +353,10 @@ body.pf-armed .lbl { cursor: crosshair; }
 .map-tip span { color: #cfdbe4; font-weight: 500; }
 body.quiz-mode .lbl:not(.lbl-keep) { display: none; }
 #map.z-low .lbl.minor, #map.z-low .lbl-point { visibility: hidden; }
+/* 멀리서는 이름 상자들이 짧은 휴전선을 다 가리므로 '휴전선'만 남긴다. 확대하면 모두 보인다 */
+#map.z-low .lbl-gain, #map.z-low .lbl-loss, #map.z-low .lbl-pmj { visibility: hidden; }
+#map.z-low .lbl-mdl small { display: none; }
+#map.z-low .lbl-park small span { display: none; } /* 국립공원 24곳이 몰려 있으므로 '1967년'까지만, 확대하면 '1967년 지정' */
 .maplibregl-ctrl-attrib { font-size: 10px; }
 
 /* 오답 노트 · 진도 */
@@ -372,14 +437,15 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; width: auto;
     max-height: 55%; border-right: 0; border-top: 1px solid var(--line);
     border-radius: 16px 16px 0 0; box-shadow: 0 -6px 20px rgba(0,0,0,.15);
-    transition: transform .25s; padding-top: 0;
+    transition: transform .25s; scroll-padding: 52px 0 8px; /* 휴대폰은 맨 위에 붙은 손잡이만큼 */
   }
   @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
   /* 접으면 손잡이(위 테두리 1px + 높이 44px)만 보인다. 손잡이는 메뉴를 내려 읽을 때도 맨 위에 붙어 있다 */
   .sidebar.collapsed { transform: translateY(calc(100% - 45px)); }
+  .sidebar:not(.collapsed) { z-index: 7; } /* 설명·투어 카드가 메뉴 손잡이를 덮으면 접을 수 없다 */
   .sheet-handle {
     display: flex; align-items: center; justify-content: center; gap: 8px; position: sticky; top: 0; z-index: 2;
-    height: 44px; margin: 0 -18px; padding: 10px 18px 0; border: 0; border-radius: 16px 16px 0 0;
+    height: 44px; margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad) 0; border: 0; border-radius: 16px 16px 0 0;
     background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; touch-action: none;
   }
   .sheet-handle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
@@ -387,17 +453,27 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
   .sh-sub:empty { display: none; }
   .sh-sub.sh-tip { color: var(--accent); }
   .sh-arrow { font-size: 11px; color: var(--ink-2); }
-  /* 체크 줄은 손가락으로 누르기 쉽게 한 줄 높이 40px 이상 */
-  .tg-group { gap: 0; } /* 줄 사이 틈 없이 40px 줄을 붙인다(묶음 제목과 묶음 사이 틈은 .toggles가 그대로 둔다) */
-  .toggles label, .clim-toggle { min-height: 40px; }
+  /* 손가락으로 누르기 쉽게: 묶음 제목 44px, 단추 40px 이상. 맨 아래 줄은 좁은 메뉴를 가리지 않게 붙박지 않고 끝에 둔다 */
+  .fold > summary { min-height: 44px; }
+  .lay-f, #angleSeg button, .clim-seg button, #profileDraw { min-height: 40px; }
+  .feature-list summary, .sidebar .acc-detail summary { padding: 13px 0; }
+  #profilePresets .chip, .learn-links .chip { padding: 12px; }
+  .feature-list .chip { padding: 8px 11px; }
+  .set-row > input { height: 40px; }
+  .set-row { margin-top: 8px; }
+  .base-seg, .set-row { max-width: 440px; } /* 태블릿·눕힌 휴대폰: 메뉴가 넓어도 그림이 커지지 않게 */
+  .menu-foot { position: static; box-shadow: none; }
+  .menu-foot button, .menu-foot a { padding: 13px 6px; font-size: 13px; }
   /* 지도 아래쪽 축척·출처 표기가 접힌 손잡이에 가리지 않게 */
   .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { bottom: 45px; }
   .sheet-handle::after { content: ""; position: absolute; left: 50%; top: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--line); }
   .profile-card { top: auto !important; bottom: 44px !important; max-height: 48%; }
   #profileSvg { height: 170px; }
   .card, .tour-card, .quiz-card { left: 8px; right: 8px; width: auto; top: 8px; bottom: auto; max-height: 52%; z-index: 6; }
-  .disclaimer { display: none; }
 }
+
+/* 태블릿·눕힌 휴대폰의 넓은 아래 메뉴: 단추를 한 줄에 네 개씩 */
+@media (min-width: 600px) and (max-width: 820px) { .lay-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* 퀴즈 범위: 3열 칩 */
 #quizScope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; border: 0; overflow: visible; }
@@ -415,8 +491,21 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 
 /* 시점 조작 버튼 */
 .view-ctrl button { font-size: 15px; line-height: 1; color: var(--ink); }
-.view-ctrl button.on { background: var(--accent); color: #fff; }
-.view-ctrl button[data-v="help"] { width: auto; min-width: 29px; padding: 0 7px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.view-ctrl button.on, .view-ctrl button.on:not(:disabled):hover { background: var(--accent); color: #fff; } /* 마우스를 올렸을 때 MapLibre가 바탕을 옅은 회색으로 바꿔 글자가 안 보이지 않게 */
+.view-txt button { width: 100%; padding: 0 8px; font-size: 12px; font-weight: 700; white-space: nowrap; } /* 그림만으로 뜻을 알기 어려운 것은 글자로 */
+/* 휴대폰: 글자 버튼은 서해의 섬을 가리지 않게 왼쪽 아래(접힌 손잡이 위)에 한 줄로 */
+@media (max-width: 820px) {
+  .maplibregl-ctrl-top-left { bottom: 0; }
+  .maplibregl-ctrl-top-left .view-txt { position: absolute; left: 0; bottom: 55px; margin: 0 0 0 10px; display: flex; }
+  .view-txt button { width: auto; height: 36px; padding: 0 10px; }
+  .view-txt button + button { border-top: 0; border-left: 1px solid #ddd; }
+}
+/* 눕힌 휴대폰(높이가 낮은 화면): 글자 버튼이 돌리기 버튼을 덮지 않게 그 옆에 놓고, 메뉴는 지도 그림과 이름이 함께 보일 만큼 높이 연다 */
+@media (max-width: 820px) and (max-height: 420px) {
+  .maplibregl-ctrl-top-left .view-txt { left: 39px; }
+  .sidebar { max-height: 90%; }
+}
+body.quiz-mode .view-txt { display: none; } /* 문제를 푸는 동안은 백지도 번호·A~E 자리를 가리지 않게 */
 /* 첫 방문 조작 안내 */
 .view-hint { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 4; width: min(460px, calc(100% - 24px));
   background: var(--paper); color: var(--ink); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding: 14px 16px; font-size: 13px; }
@@ -429,8 +518,7 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 
 /* 기후 */
 .sw-clim { height: 12px; background: linear-gradient(90deg, #c8a46a, #a9d18e, #3a86c0, #2b4f9e); }
-.clim-toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 8px; cursor: pointer; }
-.clim-seg { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; border: 0 !important; overflow: visible !important; }
+.clim-seg { margin-top: 10px; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; border: 0 !important; overflow: visible !important; }
 .clim-seg button { border: 1px solid var(--line) !important; border-radius: 8px; padding: 6px 2px; font-size: 12px; white-space: nowrap; }
 .clim-legend { margin: 10px 2px 4px; }
 .cl-bar { height: 10px; border-radius: 5px; }
@@ -460,8 +548,6 @@ body.pf-armed #map canvas { cursor: crosshair !important; }
 
 details.mids { margin: 6px 0 8px; }
 details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #555); }
-
-#baseSeg button { flex: 1 1 22%; white-space: nowrap; }
 
 .sw-p38 { height: 0; border-top: 3px dashed #8a1c2b; background: none; }
 .lbl-p38 { color: #8a1c2b; font-weight: 800; font-size: 13px; letter-spacing: .02em; background: rgba(255,250,240,.85); padding: 1px 6px; border-radius: 4px; border: 1px solid #8a1c2b55; }
@@ -502,11 +588,12 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
 .g-nav .g-prev { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
 .g-nav .primary { padding: 7px 18px; }
 @media (max-width: 820px) {
-  .guide { padding: 18px 16px 14px; }
+  .guide { padding: 18px 16px 14px; scroll-padding-bottom: 72px; } /* 키보드로 고른 단추가 아래에 붙은 단추 줄에 가리지 않게 */
   .guide h2 { font-size: 18px; }
   .g-list li span { display: block; min-width: 0; }
   .g-points li { grid-template-columns: 1fr; gap: 0; }
   .g-body { min-height: 0; }
+  .g-nav { position: sticky; bottom: -14px; margin: 12px -16px -14px; padding: 8px 16px 14px; background: var(--paper); border-top: 1px solid var(--line); } /* 낮은 화면에서도 '다음'이 늘 보이게 */
 }
 
 /* 수능형 A~E */
@@ -533,11 +620,12 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
 /* 장면 공유 */
 .share-row { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
 .share-chip { font-weight: 700; }
-.toast { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 60; max-width: min(520px, calc(100% - 24px));
+.toast { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 60; width: max-content; max-width: min(520px, calc(100% - 24px));
   background: #1d2830; color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
 .toast.hidden { display: none; }
+.toast-btn { display: block; width: 100%; min-height: 40px; margin-top: 8px; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; background: transparent; color: #fff; font-size: 14px; font-weight: 700; }
 .toast-url { display: block; width: 100%; margin-top: 6px; font-size: 12px; padding: 5px 6px; border-radius: 6px; border: 0; }
-@media (max-width: 820px) { .toast { bottom: auto; top: 70px; } }
+@media (max-width: 820px) { .toast { bottom: auto; top: 70px; border: 1px solid rgba(255,255,255,.35); } } /* 같은 색인 머리 부분 위에 떠서 테두리로 구분한다 */
 
 /* 지도 불러오는 중 · 지도를 열 수 없을 때 · 인터넷 연결 알림 (js/map.js, js/pwa.js) */
 .map-status { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4; width: max-content; max-width: calc(100% - 32px);
@@ -576,7 +664,7 @@ body.no-map .sidebar, body.no-map .modes, body.no-map .search, body.no-map #guid
 
 /* 휴전선 */
 .sw-mdl { height: 0; border-top: 3px solid #2b2b2b; background: none; box-shadow: 0 0 0 1px #fff; }
-.lbl-mdl { color: #fff; background: #2b2b2b; font-weight: 800; font-size: 13px; padding: 1px 7px; border-radius: 4px; }
+.lbl-mdl { color: #fff; background: #2b2b2b; text-shadow: none; font-weight: 800; font-size: 13px; padding: 1px 7px; border-radius: 4px; }
 .lbl-mdl small { display: inline; margin-left: 4px; font-size: 11px; font-weight: 600; color: #e2e2e2; }
 .lbl-pmj { font-size: 12px; font-weight: 800; color: #2b2b2b; background: rgba(255,250,240,.9); padding: 0 5px; border-radius: 4px; border: 1px solid #2b2b2b; }
 .lbl-gain, .lbl-loss { font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(255,250,240,.92); line-height: 1.3; text-align: center; }
@@ -665,7 +753,7 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 /* 영역 */
 .sw-seas { background: linear-gradient(90deg, #6a5acd 0 25%, #1f6fd1 25% 50%, #1a9fb0 50% 75%, #3aa0d8 75%); opacity: .8; }
 .sw-air { background: rgba(127,184,230,.6); border: 1px solid #5a8fc0; }
-.lbl-ext { background: #0b2f5c; color: #fff; border-radius: 6px; padding: 2px 7px; font-weight: 800; font-size: 12px; margin-left: 9px; line-height: 1.2; }
+.lbl-ext { background: #0b2f5c; color: #fff; text-shadow: none; border-radius: 6px; padding: 2px 7px; font-weight: 800; font-size: 12px; margin-left: 9px; line-height: 1.2; }
 .lbl-ext small { display: block; font-weight: 500; font-size: 11px; color: #dbe5f1; }
 .lbl-zone { color: #12507f; font-weight: 800; font-size: 13px; letter-spacing: .05em; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
 .zone-ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; font-size: 12px; }
@@ -691,18 +779,7 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .src-maker { margin-top: 2px; }
 /* 카드 위쪽에 있던 출처 문장(강·유역)은 이 상자 안, 정확도 줄 아래에 둔다 */
 .acc .src-note { margin: 6px 0 2px; }
-.tag-approx, .tag-ref { font-style: normal; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 0 6px; margin-left: 2px; }
-.tag-approx { background: #fbe6c8; color: #7a4a10; }
-.tag-ref { background: #f6d6d0; color: #8a2a1a; }
-/* 탐색 메뉴의 정확도 입구: 배지 뜻 한 줄 + 자료 출처·정확도 창 버튼 */
-.acc-entry { margin-top: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.55); }
-.acc-line { margin: 0 0 8px; font-size: 12px; line-height: 1.55; color: var(--ink-2); }
-.acc-line .tag-approx, .acc-line .tag-ref { margin: 0 1px 0 0; }
-.acc-entry button.wide { padding: 7px 10px; font-size: 13px; font-weight: 600; color: var(--ink); background: #fffaf0; }
-.acc-entry button.wide:hover { border-color: var(--ink-2); }
-.acc-entry a.board-link { display: block; margin-top: 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf0; color: var(--ink); font-size: 13px; font-weight: 600; text-align: center; text-decoration: none; }
-.acc-entry a.board-link:hover { border-color: var(--ink-2); }
-.acc-detail { margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+.acc-detail { margin-top: 12px; font-size: 12px; color: var(--ink-2); }
 .acc-detail summary { cursor: pointer; padding: 2px 0; }
 .acc-detail p { margin: 4px 0 0; line-height: 1.5; }
 .lbl-approx { border-style: dashed !important; opacity: .9; }
@@ -722,11 +799,8 @@ table.cmp td:first-child { font-weight: 700; background: rgba(0,0,0,.03); }
 .bp-table { font-size: 11.5px; margin: 0; }
 .bp-table td, .bp-table th { padding: 3px 5px; white-space: nowrap; }
 
-.clim-toggle.sub { padding-left: 22px; font-size: 13px; }
-/* '관측 지점 표시'는 기후 지도를 켰을 때만 고를 수 있다(js/climate.js) */
-.clim-toggle.off { color: var(--ink-2); cursor: default; }
-.clim-toggle.off .sw-station { opacity: .5; }
-.clim-st-note { margin: -4px 0 8px 22px; font-size: 12px; color: var(--ink-2); }
+/* '관측 지점'은 기후 지도를 켰을 때만 고를 수 있다(js/climate.js) */
+.clim-st-note { margin: 6px 0 0; font-size: 12px; color: var(--ink-2); }
 /* 기후 관측 지점 기호: 흰 네모 + 진한 테두리 (산의 검은 점과 다른 모양, 지도와 같게) */
 .sw-station { display: inline-block; flex: none; width: 10px; height: 10px; background: #fff; border: 2.5px solid #24303a; margin: 0 3px; vertical-align: middle; }
 

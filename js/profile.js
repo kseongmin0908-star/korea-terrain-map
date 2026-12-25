@@ -15,16 +15,7 @@
   function loadTile(x, y) {
     const k = x + "/" + y;
     if (!tiles.has(k)) {
-      tiles.set(k, fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${x}/${y}.png`)
-        .then(r => { if (!r.ok) throw new Error("tile " + r.status); return r.blob(); })
-        .then(b => createImageBitmap(b))
-        .then(img => {
-          const c = document.createElement("canvas");
-          c.width = c.height = 256;
-          const g = c.getContext("2d", { willReadFrequently: true });
-          g.drawImage(img, 0, 0);
-          return g.getImageData(0, 0, 256, 256).data;
-        })
+      tiles.set(k, App.demTile(Z, x, y).then(t => t.data) // 틀린 칸을 고친 화소(js/map.js)
         .catch(() => { tiles.delete(k); return null; })); // 실패는 기억하지 않는다: 다음에 그릴 때 다시 받는다
     }
     return tiles.get(k);
@@ -307,6 +298,7 @@
   window.addEventListener("resize", () => { if (!card.classList.contains("hidden")) draw(); });
 
   // ---------- 조작 ----------
+  const HINT0 = $("profileHint").textContent; // 아무것도 그리지 않았을 때의 안내(index.html). 글이 생겼다 사라지며 아래 단추가 밀리지 않게 늘 한 줄을 둔다
   P.arm = function () {
     P.clear();
     P.armed = true;
@@ -336,7 +328,7 @@
     $("profileHint").textContent = "A·B 핀을 끌어 옮기면 단면이 다시 그려집니다.";
     run();
     // 단면도 카드가 열린 뒤에 재서, 단면선 A–B가 카드에 가리지 않는 곳에 들어오게(대표 구간의 확대 정도는 넘지 않게)
-    if (cam) App.fitCam([a, b], { padding: 50, maxZoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing, duration: 1800 });
+    if (cam) App.fitCam([a, b], { padding: 50, maxZoom: cam.zoom, pitch: App.isFlat() ? 0 : cam.pitch, bearing: App.isFlat() ? 0 : cam.bearing, duration: 1800 });
   };
   P.clear = function () {
     P.armed = false; P.a = P.b = null; P.samples = null;
@@ -345,7 +337,7 @@
     mkA.remove(); mkB.remove(); hoverMk.remove();
     setLine();
     card.classList.add("hidden");
-    $("profileHint").textContent = "";
+    $("profileHint").textContent = HINT0;
   };
   $("profileClose").onclick = P.clear;
   $("profileDraw").onclick = P.arm;

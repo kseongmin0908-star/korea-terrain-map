@@ -550,9 +550,9 @@
   "modified": "2026-12-22"
  },
  "learn/peak/index.html": {
-  "hash": "368a6baeb47980455b917fb20191791739bef8110fbba92762ab4246a54dccc8",
+  "hash": "d31a7f1205e07735c52f5f735a2bae30457838b55a9503e1dc839f544b4b2a6f",
   "published": "2026-12-18",
-  "modified": "2026-12-22"
+  "modified": "2026-12-25"
  },
  "learn/range/index.html": {
   "hash": "1778737b68d1db15f720f6ade3e1dc971d2b77b65ca7ce9228e4c68e8f4263a4",
@@ -575,9 +575,9 @@
   "modified": "2026-12-22"
  },
  "learn/regions.html": {
-  "hash": "90fbe0d95439fdbc33fe6b38e794acd5ed0cb3e0e08b1363add7301689a60f76",
+  "hash": "8493e9e54f9dffc4711fe13ac88683a056035ddbe6f8036b1effff720dc023f5",
   "published": "2026-12-18",
-  "modified": "2026-12-22"
+  "modified": "2026-12-25"
  },
  "learn/sido.html": {
   "hash": "46a18cd4c42e3f9059f3784b8b5f4df203476ca68cb8988e5542755aa822514a",
@@ -645,7 +645,7 @@
   "modified": "2026-12-22"
  },
  "learn/about.html": {
-  "hash": "0f155b8d4e32203e9fe6ccd8d4aa3d23c0d86d888b9ed29a57de3f948d9c20b7",
+  "hash": "452e13c6cbeefb78ec61e1d1d70988c4a9ef2520f7caa3192bd6782defb25b90",
   "published": "2026-12-18",
   "modified": "2026-12-25"
  },
@@ -655,7 +655,7 @@
   "modified": "2026-12-25"
  },
  "index.html": {
-  "hash": "278a24e95b451054fbcb917314c77d58b7b83e8f0e20ac326fbaa9ec17b9c382",
+  "hash": "bbdb77815b11046e74847e88ea79c93ac7898598341449ef17e3403eebd6860a",
   "published": "2026-12-18",
   "modified": "2026-12-25"
  }
