@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261225a">
+<link rel="stylesheet" href="css/style.css?v=20261226a">
 <noscript><style>.map-status { display: none; }</style></noscript>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -89,7 +89,7 @@
           <div class="base-seg" id="baseSeg" role="group" aria-label="지도 종류">
             <button type="button" data-base="map" class="active" aria-pressed="true" title="높낮이를 그늘로 나타낸 기본 지도"><svg class="bm" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g id="bmScene"><path class="bm-s" d="M0 0h64v44H0z"/><path class="bm-l" d="M0 0h33l3 9 6 7 3 9 7 8 3 11H0z"/><path class="bm-h" d="M5 5l-4 5h5zM14 2l-5 7h6.2zM24 -1l-6 10h7.5z"/><path class="bm-d" d="M5 5l4 5h-3zM14 2l5 7h-3.8zM24 -1l6 10h-4.5z"/><path class="bm-h" d="M1 17l-4 5h5zM9 15l-4.5 6h5.6zM19 12l-6 9h7.5zM30 9l-6.5 12h8.1z"/><path class="bm-d" d="M1 17l4 5h-3zM9 15l4.5 6h-3.4zM19 12l6 9h-4.5zM30 9l6.5 12h-4.9z"/><path class="bm-h" d="M4 29l-4 5h5zM13 26l-5 7h6.2zM24 22l-6.5 10h8.1zM36 20l-6.5 12h8.1z"/><path class="bm-d" d="M4 29l4 5h-3zM13 26l5 7h-3.8zM24 22l6.5 10h-4.9zM36 20l6.5 12h-4.9z"/><path class="bm-h" d="M2 40l-4 5h5zM10 37l-5 8h6.2zM21 34l-6.5 11h8.1zM33 32l-7 13h8.8zM44 33l-6 12h7.5z"/><path class="bm-d" d="M2 40l4 5h-3zM10 37l5 8h-3.8zM21 34l6.5 11h-4.9zM33 32l7 13h-5.2zM44 33l6 12h-4.5z"/></g></svg><span>지형</span></button>
             <button type="button" data-base="vmap" aria-pressed="false" title="도시·도로 이름이 적힌 국토교통부 브이월드 지도"><svg class="bm bm-v" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><use href="#bmScene"/><path class="bm-r0" d="M27 0l5 11 6 7 4 10 8 9 2 7"/><path class="bm-r1" d="M27 0l5 11 6 7 4 10 8 9 2 7"/><text x="6" y="28">강릉</text><circle cx="38" cy="19" r="2.6"/></svg><span>지명</span></button>
-            <button type="button" data-base="sat" aria-pressed="false" title="하늘에서 찍은 국토교통부 브이월드 항공사진"><svg class="bm bm-p" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><use href="#bmScene"/></svg><span>항공사진</span></button>
+            <button type="button" data-base="sat" aria-pressed="false" title="하늘에서 찍은 사진. 남한을 가까이 보면 대부분 국토교통부 브이월드 항공사진, 그 밖은 주로 Esri 위성 사진"><svg class="bm bm-p" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><use href="#bmScene"/></svg><span>항공사진</span></button>
             <button type="button" data-base="relief" aria-pressed="false" title="색 없이 높낮이의 그늘만"><svg class="bm bm-g" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><use href="#bmScene"/></svg><span>음영</span></button>
           </div>
           <div class="set-row"><label for="exag">산 높이</label><input type="range" id="exag" autocomplete="off" min="1" max="3.5" step="0.1" value="1.8" aria-valuetext="실제의 1.8배"><output id="exagOut" for="exag">실제의 1.8배</output></div>
@@ -332,39 +332,39 @@
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261225a"></script>
-<script src="js/data/ranges.js?v=20261225a"></script>
-<script src="js/data/rivers.js?v=20261225a"></script>
-<script src="js/data/points.js?v=20261225a"></script>
-<script src="js/data/regions.js?v=20261225a"></script>
-<script src="js/data/sites.js?v=20261225a"></script>
-<script src="js/data/basins.js?v=20261225a"></script>
-<script src="js/data/sido.js?v=20261225a"></script>
-<script src="js/data/parks.js?v=20261225a"></script>
-<script src="js/data/seas.js?v=20261225a"></script>
-<script src="js/data/accuracy.js?v=20261225a"></script>
-<script src="js/data/borders.js?v=20261225a"></script>
-<script src="js/data/terms.js?v=20261225a"></script>
-<script src="js/data/official.js?v=20261225a"></script>
-<script src="js/data/climate.js?v=20261225a"></script>
-<script src="js/data/tours.js?v=20261225a"></script>
-<script src="js/data/quiz.js?v=20261225a"></script>
-<script src="js/data/follow.js?v=20261225a"></script>
-<script src="js/map.js?v=20261225a"></script>
-<script src="js/explore.js?v=20261225a"></script>
-<script src="js/tour.js?v=20261225a"></script>
-<script src="js/quiz.js?v=20261225a"></script>
-<script src="js/profile.js?v=20261225a"></script>
-<script src="js/follow.js?v=20261225a"></script>
-<script src="js/progress.js?v=20261225a"></script>
-<script src="js/view.js?v=20261225a"></script>
-<script src="js/climate.js?v=20261225a"></script>
-<script src="js/app.js?v=20261225a"></script>
-<script src="js/share.js?v=20261225a"></script>
-<script src="js/search.js?v=20261225a"></script>
-<script src="js/blank.js?v=20261225a"></script>
-<script src="js/pwa.js?v=20261225a"></script>
-<script src="js/sources.js?v=20261225a"></script>
-<script src="js/sfx.js?v=20261225a"></script>
+<script src="js/data/peaks.js?v=20261226a"></script>
+<script src="js/data/ranges.js?v=20261226a"></script>
+<script src="js/data/rivers.js?v=20261226a"></script>
+<script src="js/data/points.js?v=20261226a"></script>
+<script src="js/data/regions.js?v=20261226a"></script>
+<script src="js/data/sites.js?v=20261226a"></script>
+<script src="js/data/basins.js?v=20261226a"></script>
+<script src="js/data/sido.js?v=20261226a"></script>
+<script src="js/data/parks.js?v=20261226a"></script>
+<script src="js/data/seas.js?v=20261226a"></script>
+<script src="js/data/accuracy.js?v=20261226a"></script>
+<script src="js/data/borders.js?v=20261226a"></script>
+<script src="js/data/terms.js?v=20261226a"></script>
+<script src="js/data/official.js?v=20261226a"></script>
+<script src="js/data/climate.js?v=20261226a"></script>
+<script src="js/data/tours.js?v=20261226a"></script>
+<script src="js/data/quiz.js?v=20261226a"></script>
+<script src="js/data/follow.js?v=20261226a"></script>
+<script src="js/map.js?v=20261226a"></script>
+<script src="js/explore.js?v=20261226a"></script>
+<script src="js/tour.js?v=20261226a"></script>
+<script src="js/quiz.js?v=20261226a"></script>
+<script src="js/profile.js?v=20261226a"></script>
+<script src="js/follow.js?v=20261226a"></script>
+<script src="js/progress.js?v=20261226a"></script>
+<script src="js/view.js?v=20261226a"></script>
+<script src="js/climate.js?v=20261226a"></script>
+<script src="js/app.js?v=20261226a"></script>
+<script src="js/share.js?v=20261226a"></script>
+<script src="js/search.js?v=20261226a"></script>
+<script src="js/blank.js?v=20261226a"></script>
+<script src="js/pwa.js?v=20261226a"></script>
+<script src="js/sources.js?v=20261226a"></script>
+<script src="js/sfx.js?v=20261226a"></script>
 </body>
 </html>

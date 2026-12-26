@@ -89,13 +89,16 @@ GEO.datasets = [
   ["영공(하늘 기둥)", "시·도 경계와 바다 영역(내수·영해) 그림을 합침", "참고용", "가끔 갱신", "대한 해협은 3해리 한계선까지만 세움, 기둥 높이는 보기 쉽게 정한 값(실제 영공의 높이 아님)"],
   ["4극 좌표", "국토교통부(국토지리정보원)", "공식 자료", "거의 바뀌지 않음", "지도 위 점은 대략 위치"],
   ["고도·지형", "AWS Terrain Tiles", "공개 자료", "거의 바뀌지 않음", "여러 나라의 고도 자료를 합친 공개 자료(해상도 한계로 작은 지형은 뭉개짐). 2026.12 점검: 바닷가와 섬을 중심으로 곳곳에 섞여 있던 틀린 값(실제로 없는 봉우리·구덩이)은 둘레 높이로 고쳐서 보여 줌. 작은 것은 남아 있을 수 있음", "aws"],
+  ["항공사진: 남한을 가까이 볼 때", "국토교통부 브이월드 항공사진", "공개 자료", "가끔 갱신", "남한 땅의 약 96%와 백두산·압록강 하구·두만강 하구·원산만(이 네 곳은 위성 사진)에 씀. 찍은 때가 다른 사진을 이어 붙인 것이라 이음매에서 색이 달라 보이고, 지금 모습과 다를 수 있음", "vworldPhoto"],
+  ["항공사진: 그 밖의 곳", "Esri World Imagery 위성 사진", "공개 자료", "가끔 갱신", "멀리서 본 모습, 먼바다, 북한 대부분, 그리고 브이월드에 자세한 사진이 없는 휴전선 가까운 곳·강화도 대부분·서해 5도에 씀. 이 가운데 남한 쪽과 비무장지대는 일부러 덜 자세한 사진(한 점이 약 30m)으로 보여 줌. 지금 모습과 다를 수 있음", "esri"],
   ["설명·시험 포인트", "중·고등학교 한국지리 교과서의 일반적 서술", "문헌값", "교육과정에 따라 바뀜", "교과서마다 표현이 다를 수 있음"]
 ];
 // 자료 목록의 출처 링크. 자료 파일(하천일람·유역·국립공원 등)에 적힌 주소를 쓴다(이 파일보다 늦게 읽히므로 부를 때 찾는다)
 GEO.datasetUrl = function (row) {
   const G = window.GEO, k = row && row[5];
   const U = { official: G.officialSource, basin: G.basinSource, park: G.parkSource, sido: G.sidoSource, climate: G.climateSource, sea: G.seaSource, law: G.lawSource,
-    vworld: { url: "https://www.vworld.kr/dtna/dtna_apiSvcFc_s001.do" }, osm: { url: "https://www.openstreetmap.org/copyright" }, aws: { url: "https://registry.opendata.aws/terrain-tiles/" } };
+    vworld: { url: "https://www.vworld.kr/dtna/dtna_apiSvcFc_s001.do" }, vworldPhoto: { url: "https://www.vworld.kr/dev/v4dv_wmtsguide_s001.do" },
+    esri: { url: "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" }, osm: { url: "https://www.openstreetmap.org/copyright" }, aws: { url: "https://registry.opendata.aws/terrain-tiles/" } };
   return k && U[k] && U[k].url ? U[k].url : "";
 };
 

@@ -922,7 +922,7 @@ ${sec("territory", "우리 영역: 바다·하늘·땅의 끝", `<a href="${rel(
 <ul><li><b>탐색</b>: 강·산·고개·지형을 눌러 설명과 시험 포인트 보기</li><li><b>주제 투어</b>: 동고서저와 1·2차 산맥, 강 이름이 바뀌는 곳 같은 주제를 순서대로 따라가기</li><li><b>지도 퀴즈</b>: 이름표가 숨겨진 지도에서 위치 찾기, 수능형 문항, 오답 노트와 복습 일정</li><li><b>글로 읽기</b>: <a href="${rel(path, "learn/")}">설명 모아 보기</a>에서 같은 내용을 글로 읽고 인쇄하기</li></ul>
 <h2 id="accuracy">정확도를 가장 중요하게 여깁니다</h2>
 <p>강·산·고개·지형 같은 항목 설명 아래에는 그 자료가 얼마나 정확한지 적었고, 바뀔 수 있는 자료에는 언제 기준인지도 함께 적었습니다. 주제 투어 글에는 정확도 표시를 따로 달지 않았으니, 수치는 각 항목 페이지의 정확도 표시를 함께 보세요. 자료는 <b>${esc(G.checkedAt)}</b>에 마지막으로 점검했습니다.</p>
-<div class="acc">${Object.entries(G.accLevels).map(([k, v]) => `<div class="acc-row"><span class="acc-badge acc-${k}">${esc(v.name)}</span>${esc(v.desc)}</div>`).join("")}</div>
+<div class="acc">${Object.entries(G.accLevels).map(([k, v]) => `<div class="acc-row"><span class="acc-badge acc-${k}">${esc(v.name)}</span>${esc(v.desc)}</div>`).join("")}<div class="acc-row"><span class="acc-badge acc-official">공개 자료</span>누구나 볼 수 있게 공개된 지도 자료를 썼습니다. 얼마나 자세한지, 언제 것인지는 곳마다 다릅니다.</div></div>
 <h2 id="sources">자료 출처 · 정확도 · 기준 시점</h2>
 <div class="tbl-wrap"><table class="cmp src-table"><thead><tr><th>자료</th><th>출처</th><th>정확도</th><th>얼마나 자주 바뀌나</th><th>참고</th></tr></thead><tbody>
 ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${G.datasetUrl && G.datasetUrl(r) ? `<a href="${esc(G.datasetUrl(r))}">${esc(r[1])}</a>` : esc(r[1])}</td><td><span class="acc-badge acc-${CLS[r[2]] || "approx"}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}

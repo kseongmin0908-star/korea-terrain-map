@@ -132,10 +132,11 @@ self.addEventListener("fetch", e => {
     }));
   } else if (isTile(u)) {
     e.respondWith(caches.open(TILE).then(async c => {
-      const hit = await c.match(req);
-      if (hit) return hit;
+      // 브이월드는 오류도 200으로 답하며 그림 대신 글(XML)을 보낸다. 그런 답은 저장하지 않고, 예전에 저장된 것도 쓰지 않는다(쓰면 브이월드가 되살아나도 사진이 안 보인다)
+      const isPic = r => !/xml|text/.test(r.headers.get("content-type") || ""), hit = await c.match(req);
+      if (hit && isPic(hit)) return hit;
       const r = await fetch(req);
-      if (r.ok) { c.put(req, r.clone()); if (Math.random() < 0.05) trim(); }
+      if (r.ok && isPic(r)) { c.put(req, r.clone()); if (Math.random() < 0.05) trim(); }
       return r;
     }));
   }

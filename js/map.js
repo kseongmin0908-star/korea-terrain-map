@@ -50,12 +50,13 @@
     return { "b-daedong": "#6f7fd1", "b-cheongcheon": "#a8745a" }[b.id] || "#888";
   }
   // 표준유역(약 850개)은 처음 유역을 켤 때 따로 불러온다
+  const basinInk = () => (App.base === "sat" ? "#f4f1d8" : "#24452c"); // 어두운 사진 위에서는 유역 경계를 밝은 선으로
   function addStdBasins() {
     const go = () => {
       if (map.getSource("basins-std")) return;
       map.addSource("basins-std", { type: "geojson", data: "data/basins_std.json" });
       map.addLayer({ id: "std-line", type: "line", source: "basins-std", minzoom: 8.5, layout: { "line-join": "round" },
-        paint: { "line-color": "#24452c", "line-width": 0.7, "line-opacity": 0.45, "line-dasharray": [1, 2] } }, "subbasins-line");
+        paint: { "line-color": basinInk(), "line-width": 0.7, "line-opacity": 0.45, "line-dasharray": [1, 2] } }, "subbasins-line");
     };
     App.ready ? go() : document.addEventListener("app:ready", go, { once: true });
   }
@@ -244,11 +245,136 @@
   // 브이월드(국토교통부) 바탕 지도 · 항공사진. 지도용 인증키는 브라우저에서 쓰도록 공개되는 키다.
   // 브이월드 타일이 안 오거나 범위 밖이면 아래에 깔린 Esri 타일이 그대로 보인다.
   const VW_KEY = "94E32B5A-FA10-4A6C-8BF1-FE8F63209D1A";
-  const vw = (layer, ext) => ({
-    type: "raster", tileSize: 256, minzoom: 6, maxzoom: 18, bounds: [124, 32.8, 131.2, 43.1],
-    tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VW_KEY}/${layer}/{z}/{y}/{x}.${ext}`],
-    attribution: "바탕·항공사진: <a href='https://www.vworld.kr'>국토교통부 브이월드</a>"
+  const vwUrl = (layer, ext) => `https://api.vworld.kr/req/wmts/1.0.0/${VW_KEY}/${layer}/{z}/{y}/{x}.${ext}`;
+  const VW_BY = "바탕·항공사진: <a href='https://www.vworld.kr'>국토교통부 브이월드</a>";
+  const SAT_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+  const SAT_BY = "위성: Esri, Vantor, Earthstar Geographics, GIS User Community (<a href='https://www.esri.com'>Powered by Esri</a>)";
+
+  // ---- 항공사진은 네 겹 ----
+  // ① base-sat: Esri 위성 사진을 11단계(한 점 약 60m)까지만. 멀리서 본 모습과 바다를 맡고, 더 가까이 가면 늘려서 쓴다(단계가 섞이지 않게 하는 일은 아래 evenSat).
+  // ② sat-south: 남한에서 브이월드에 자세한 사진이 없는 곳(휴전선 바로 아래·강화도 대부분·서해 5도 등)과 비무장지대에 쓰는 Esri 12단계(한 점 약 30m).
+  //    브이월드 이용약관(제6·14조)은 군사 시설이 담긴 다른 지도와 함께 쓰는 것을 막으므로, 남한에서는 Esri의 더 자세한 사진을 쓰지 않는다.
+  // ③ sat-land: 그 밖의 땅에 쓰는 Esri 자세한 사진. 바다는 조각마다 색이 달라서 땅과 바로 앞바다에만 쓴다.
+  // ④ vw-sat: 브이월드 항공사진. 남한과, 북한에서 이 사진이 더 고르게 보이는 네 곳(백두산·압록강 하구·두만강 하구·원산만)에만 쓴다.
+  //    브이월드는 사진이 없는 바다를 보랏빛 그림으로, 휴전선 둘레를 옛 위성 그림으로 채워 보내므로 그대로 깔면 네모·계단 모양 경계가 생긴다.
+  // ②③④는 가림판(img/photo_*.png)으로 보일 곳만 오려서, 확대 10.5~11.2에서 서서히 나타나게 한다.
+  // 가림판은 보일 곳이 불투명한 그림으로, 8단계 타일 x 216~221 · y 94~103 자리이며 한 칸이 약 0.5km다. 보일 곳이 없는 타일은 사진을 받지 않는다.
+  const CUT = {
+    south: { layer: "sat-south", mask: "img/photo_south.png", url: SAT_URL, tone: true },
+    land: { layer: "sat-land", mask: "img/photo_land.png", url: SAT_URL, tone: true, wide: true }, // wide: 가림판 바깥(일본·중국·러시아)은 오리지 않고 다 보인다
+    kr: { layer: "vw-sat", mask: "img/photo_kr.png", url: vwUrl("Satellite", "jpeg") }
+  };
+  const cutCv = document.createElement("canvas");
+  cutCv.width = cutCv.height = 256;
+  const cutCx = cutCv.getContext("2d");
+  // 사진 한 장 받기. 없는 사진이면 오류에 404를 달아 둔다. 브이월드는 없는 사진에도 200으로 답하면서 그림 대신 FileNotFound라고 적힌 글을 보낸다
+  // 브이월드(vw: true)와 가림판(vw 없음)은 8초 동안 아무 타일도 오지 않으면 그만 기다리고 오류에 408을 단다(느린 인터넷에서는 무엇이든 하나씩 오므로 끊지 않는다).
+  // 브이월드를 그만 기다린 뒤 30초 동안은 4초만 기다린다. 시계 대신 0.5초마다 횟수를 세는 것은 휴대폰 화면이 꺼져 있던 동안을 빼려는 것이다
+  let heard = 0, vwMute = 0; // 타일이 온 횟수(지도의 다른 타일까지. 브이월드 대신 받은 Esri 사진은 빼고), 브이월드를 기다리다 그만둔 때(다시 답하면 0)
+  const getPic = async (url, signal, vw) => {
+    const stop = new AbortController(), off = () => stop.abort(), max = vw && Date.now() - vwMute < 30000 ? 8 : 16;
+    const own = vw !== false; // 그만 기다릴 수 있는 요청(브이월드·가림판)
+    let late = false, seen = heard, n = 0, r;
+    const tick = own && setInterval(() => {
+      if (seen !== heard) { seen = heard; n = 0; }
+      if (++n < max) return;
+      if (vw && max > 8) vwMute = Date.now();
+      late = true;
+      off();
+    }, 500);
+    if (signal) signal.aborted ? off() : signal.addEventListener("abort", off);
+    try {
+      r = await fetch(url, { signal: stop.signal });
+      if (own) heard++;
+      if (vw) vwMute = 0;
+    } catch (err) {
+      throw late ? Object.assign(new Error("답이 없음"), { status: 408 }) : err;
+    } finally { clearInterval(tick); }
+    const b = await r.blob();
+    if (own) heard++;
+    const bad = !r.ok ? r.status : !/xml|text/.test(b.type) ? 0 : (await b.text()).includes("FileNotFound") ? 404 : 403;
+    if (bad) throw Object.assign(new Error("사진 타일 " + bad), { status: bad });
+    return createImageBitmap(b);
+  };
+  // 가림판을 읽고, 16칸씩 묶은 자리마다 보일 곳이 있는지 적어 둔다(보일 곳이 없는 사진은 아예 받지 않으려고)
+  const readMask = async url => {
+    const pic = await getPic(url), w = pic.width, h = pic.height, cv = document.createElement("canvas"), has = new Uint8Array(w * h / 256);
+    cv.width = w; cv.height = 16;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    for (let y = 0; y < h; y += 16) {
+      cx.clearRect(0, 0, w, 16);
+      cx.drawImage(pic, 0, -y);
+      const d = cx.getImageData(0, 0, w, 16).data;
+      for (let r = 0; r < 16; r++) for (let x = 0; x < w; x++) if (d[(r * w + x) * 4 + 3]) has[(y * w / 16 + x) >> 4] = 1;
+    }
+    return { pic, w, h, has };
+  };
+  // 타일 z/x/y가 덮는 가림판 칸: n = 한 변의 칸 수, off = 가림판 바깥
+  const cutAt = (z, x, y, m) => { const n = 2 ** (16 - z), sx = x * n - 216 * 256, sy = y * n - 94 * 256; return { n, sx, sy, off: sx < 0 || sy < 0 || sx >= m.w || sy >= m.h }; };
+  // 이 타일에 보일 곳이 있나(둘레 2칸까지 본다). 가림판을 아직 못 읽었으면 있다고 본다
+  const cutNeed = (c, z, x, y) => {
+    const m = c.now;
+    if (!m) return true;
+    const { n, sx, sy, off } = cutAt(z, x, y, m);
+    if (off) return !!c.wide;
+    for (let v = Math.max(0, (sy - 2) >> 4); v <= Math.min(m.h - 1, sy + n + 2) >> 4; v++)
+      for (let u = Math.max(0, (sx - 2) >> 4); u <= Math.min(m.w - 1, sx + n + 2) >> 4; u++) if (m.has[v * m.w / 16 + u]) return true;
+    return false;
+  };
+  // 가림판은 처음 쓸 때 한 번 받는다. 못 받으면 1초 뒤 한 번 더 받고, 그래도 안 되면 5초 뒤부터 다시 받는다. 타일은 가림판을 8초까지만 기다린다.
+  // 그동안은(내 컴퓨터의 파일을 두 번 눌러 열었을 때는 내내) 브이월드 사진을 오리지 않고 그대로 보인다
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const cutMask = c => c.got || (c.got = Promise.race([wait(8000), readMask(c.mask)
+    .catch(() => wait(1000).then(() => readMask(c.mask)))
+    .then(m => (c.now = m), () => { setTimeout(() => { c.got = null; }, 5000); })]));
+  // 타일을 얼마 뒤에 다시 받을지 라이브러리에 알려 준다. 브이월드 대신 Esri로 채웠거나 가림판 없이 만든 타일(ok가 거짓)은 15초 뒤, 그래도 안 되면 두 배씩 늘려 5분까지.
+  // 제대로 된 타일은 23일로 적는다(시간을 안 적으면 한 번 다시 받은 타일을 라이브러리가 쉬지 않고 또 받는다. 라이브러리의 시계는 24일까지만 잰다)
+  const redo = new Map(); // 타일 주소 → 다음에 기다릴 초
+  let healed = false; // 다시 받아서 제대로 된 타일이 있는가
+  const keep = (url, ok) => {
+    const s = ok ? 2e6 : redo.get(url) || 15;
+    if (ok) healed = redo.delete(url) || healed; else redo.set(url, Math.min(300, s * 2));
+    return { cacheControl: "max-age=" + s, expires: new Date(Date.now() + s * 1000).toUTCString() };
+  };
+  let blank = null; // 빈 타일(투명한 점 하나)
+  if (window.maplibregl) maplibregl.addProtocol("cut", async (rq, abort) => {
+    const [name, ...zxy] = rq.url.slice(6).split("/"), [z, x, y] = zxy.map(Number), c = CUT[name], m = c.now || await cutMask(c);
+    const { n, sx, sy, off } = m ? cutAt(z, x, y, m) : { off: true }, k = 256 / n; // k: 가림판 한 칸이 이 타일에서 차지하는 화소
+    let ok = !!m || location.protocol === "file:"; // 제대로 된 타일인가. 내 컴퓨터의 파일로 열면 가림판을 끝내 못 읽으니 그대로 둔다
+    if (m ? !cutNeed(c, z, x, y) : c.tone) return { data: await (blank || (blank = createImageBitmap(new ImageData(1, 1)))), ...keep(rq.url, ok) };
+    let pic, esri = c.tone, d = 0, again = 1; // d: 몇 단계 낮은 사진을 잘라 쓰는지, again: 잠깐 끊겼을 때 더 물어볼 횟수
+    while (!pic) {
+      try {
+        pic = await getPic((esri ? SAT_URL : c.url).replace("{z}", z - d).replace("{x}", x >> d).replace("{y}", y >> d), abort.signal, !esri);
+      } catch (err) {
+        if (esri || abort.signal.aborted) throw err;
+        if (err.status === 404 && z - d > 11) d++; // 브이월드에 그 단계 사진이 없는 곳(먼바다 바위섬, 북한을 아주 크게 볼 때): 한 단계씩 낮춰 있는 사진을 늘려 쓴다
+        else if (again-- > 0 && !(err.status < 500)) await wait(400); // 연결이 잠깐 끊긴 것일 수 있다: 한 번 더
+        else { esri = true; d = Math.max(0, z - 12); ok = ok && err.status === 404; } // 브이월드가 통째로 안 될 때(점검·인증키 만료): Esri 12단계 사진
+      }
+    }
+    const part = 256 >> d;
+    cutCx.globalCompositeOperation = "copy";
+    cutCx.drawImage(pic, x % 2 ** d * part, y % 2 ** d * part, part, part, 0, 0, 256, 256);
+    pic.close();
+    if (esri && z < 12) { // Esri는 11단계까지 풀빛이 짙고 12단계부터 잿빛이 돈다. 기울여 볼 때 먼 타일만 색이 튀지 않게 옅은 회색을 덧칠한다
+      cutCx.globalCompositeOperation = "source-over";
+      cutCx.fillStyle = "rgba(121,121,121,.38)";
+      cutCx.fillRect(0, 0, 256, 256);
+    }
+    if (!off) {
+      cutCx.globalCompositeOperation = "destination-in"; // 가림판이 불투명한 만큼만 남긴다
+      cutCx.drawImage(m.pic, sx - 2, sy - 2, n + 4, n + 4, -2 * k, -2 * k, 256 + 4 * k, 256 + 4 * k); // 둘레 2칸까지 함께 늘려야 이웃 타일과 매끈하게 이어진다
+    }
+    return { data: await createImageBitmap(cutCv), ...keep(rq.url, ok) };
   });
+  const cut = (name, o) => Object.assign({
+    type: "raster", tileSize: 256, minzoom: 9, maxzoom: 18,
+    tiles: [window.createImageBitmap ? `cut://${name}/{z}/{x}/{y}` : CUT[name].url] // 아주 오래된 브라우저는 오리지 않은 타일을 바로 받는다
+  }, o);
+  const CUT_IN = [10.5, 11.2]; // 자세한 사진이 나타나기 시작하는 확대와 다 나타나는 확대
+  const cutLayer = id => ({ id, type: "raster", source: id, minzoom: CUT_IN[0], layout: { visibility: "none" },
+    paint: { "raster-fade-duration": 150, "raster-opacity": ["interpolate", ["linear"], ["zoom"], CUT_IN[0], 0, CUT_IN[1], 1] } });
 
   const style = {
     version: 8,
@@ -259,9 +385,9 @@
         attribution: "바탕: Esri, USGS, NOAA"
       },
       "base-sat": {
-        type: "raster", tileSize: 256, maxzoom: 18,
-        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-        attribution: "위성: Esri, Maxar, Earthstar Geographics"
+        type: "raster", tileSize: 256, maxzoom: 11,
+        tiles: [SAT_URL],
+        attribution: SAT_BY
       },
       mdl: { type: "geojson", data: fc(G.mdl ? [{ type: "Feature", properties: { id: "mdl" }, geometry: { type: "LineString", coordinates: G.mdl.c } }] : []) },
       p38: { type: "geojson", data: fc([{ type: "Feature", properties: { id: "p38" }, geometry: { type: "LineString", coordinates: P38.c } }]) },
@@ -272,8 +398,10 @@
         data: fc((G.parks || []).filter(b => !b.noShape).map(b => ({ type: "Feature", properties: { id: b.id, name: b.name, sea: b.kind === "해상·해안형" ? 1 : 0 },
           geometry: { type: "MultiPolygon", coordinates: b.mp } }))) },
       extremes: { type: "geojson", data: fc((G.extremes || []).map(x => ({ type: "Feature", properties: { id: x.id, ieodo: x.id === "ex-ieodo" ? 1 : 0 }, geometry: { type: "Point", coordinates: x.c } }))) },
-      "vw-base": vw("Base", "png"),
-      "vw-sat": vw("Satellite", "jpeg"),
+      "vw-base": { type: "raster", tileSize: 256, minzoom: 6, maxzoom: 18, bounds: [124, 32.8, 131.2, 43.1], tiles: [vwUrl("Base", "png")], attribution: VW_BY },
+      "sat-south": cut("south", { maxzoom: 12, bounds: [124.1, 33, 132, 38.8], attribution: SAT_BY }),
+      "sat-land": cut("land", { attribution: SAT_BY }),
+      "vw-sat": cut("kr", { bounds: [124.1, 33, 132, 42.7], attribution: VW_BY }),
       "dem-terrain": DEM,
       "dem-hill": DEM,
       rivers: { type: "geojson", data: data.rivers, attribution: "하천·산 정상·고개: © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> 기여자 (ODbL)" },
@@ -296,7 +424,9 @@
       { id: "base-map", type: "raster", source: "base-map", paint: { "raster-saturation": -0.1 } },
       { id: "base-sat", type: "raster", source: "base-sat", layout: { visibility: "none" } },
       { id: "vw-base", type: "raster", source: "vw-base", layout: { visibility: "none" }, paint: { "raster-fade-duration": 150 } },
-      { id: "vw-sat", type: "raster", source: "vw-sat", layout: { visibility: "none" }, paint: { "raster-fade-duration": 150 } },
+      cutLayer("sat-south"),
+      cutLayer("sat-land"),
+      cutLayer("vw-sat"),
       { id: "hillshade", type: "hillshade", source: "dem-hill",
         paint: { "hillshade-exaggeration": 0.55, "hillshade-shadow-color": "#4a3a28", "hillshade-highlight-color": "#fffaf0", "hillshade-accent-color": "#6b5a40" } },
 
@@ -466,7 +596,11 @@
   if (!map) return;
   App.map = map;
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
-  map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+  const scaleBar = new maplibregl.ScaleControl({ unit: "metric" });
+  map.addControl(scaleBar, "bottom-right");
+  // 한 번에 멀리 옮긴 직후에는 그 자리의 땅 그림이 아직 없어 길이가 0으로 재져 'NaN'이 뜬다 → 비워 두면 아래 idle에서 다시 잰다
+  const scaleEl = map.getContainer().querySelector(".maplibregl-ctrl-scale");
+  map.on("move", () => { if (scaleEl && /NaN/.test(scaleEl.textContent)) scaleEl.textContent = "\u00a0"; });
   fitHome();
   foldAttribution();
 
@@ -535,7 +669,7 @@
   const TILE_SRC = ["base-map", "base-sat", "dem-terrain", "dem-hill"];
   let tileErrs = [];
   map.on("error", e => {
-    if (e.sourceId && e.sourceId.startsWith("vw-")) return; // 범위 밖·실패 타일: 아래 Esri 타일이 대신 보임
+    if (/^(vw|sat)-/.test(e.sourceId || "")) return; // 범위 밖·실패 타일: 아래 깔린 Esri 타일이 대신 보임
     console.error(e.error || e);
     if (!TILE_SRC.includes(e.sourceId)) return;
     const now = Date.now();
@@ -567,14 +701,74 @@
     pinTimer = setTimeout(() => {
       pinStale = false;
       pins.forEach(m => m.setLngLat(m.getLngLat()).setOpacity());
+      scaleBar.setUnit("metric"); // 축척 막대도 움직일 때만 다시 재므로, 땅 높이가 늦게 오면 틀린 길이로 남는다 → 다시 재게 한다
       scheduleCull();
     }, 60);
   });
+  // 먼 사진 타일도 가까운 타일과 같은 단계로 받는다. 지도 라이브러리는 3D 지형이 켜져 있으면 먼 곳을 낮은 단계로 받는데,
+  // Esri 사진은 단계마다 바다 색이 달라서 단계가 섞이면 바다 한가운데를 가로지르는 줄이 생긴다.
+  // 큰 화면에서 타일이 너무 많아지면 모두 한 단계 낮춰 받고(조금 흐려도 줄은 없다), 60도 넘게 눕혀 아주 멀리까지 보일 때는 라이브러리 방식대로 둔다.
+  function evenSat() {
+    const sc = map.style && map.style.sourceCaches && map.style.sourceCaches["base-sat"], update = sc && sc.update, MANY = 200;
+    if (!update) return;
+    let many = false;
+    sc.update = function (tr, terrain) {
+      const cover = tr && tr.coveringTiles;
+      if (!cover || !tr.coveringZoomLevel) return update.call(this, tr, terrain);
+      tr.coveringTiles = o => {
+        const only = z => cover.call(tr, Object.assign({}, o, { minzoom: z, maxzoom: z })), z = Math.min(o.maxzoom, tr.coveringZoomLevel(o));
+        let list = only(z);
+        many = list.length > (many ? MANY * 0.8 : MANY); // 경계에서 왔다 갔다 하며 깜박이지 않게 돌아올 때는 더 줄어야 돌아온다
+        if (many) list = tr.pitch > 60 ? null : only(z - 1);
+        return list && list.length <= MANY ? list : cover.call(tr, o);
+      };
+      try { return update.call(this, tr, terrain); } finally { delete tr.coveringTiles; }
+    };
+  }
+  // 자세한 사진이 서서히 짙어지는 동안에는 땅에 그려 둔 그림을 버리고 다시 그리게 한다.
+  // 라이브러리(4.7.1)는 확대만 바뀌면 그려 둔 그림을 그대로 써서, 덜 짙은 사진이 네모로 남는다.
+  let cutSeen = -1;
+  map.on("zoom", () => {
+    const k = App.base === "sat" ? Math.min(1, Math.max(0, (map.getZoom() - CUT_IN[0]) / (CUT_IN[1] - CUT_IN[0]))) : -1;
+    if (k !== cutSeen && map.terrain) map.terrain.sourceCache.freeRtt();
+    cutSeen = k;
+  });
+  map.on("data", e => { if (e.tile && e.sourceId !== "vw-sat") heard++; }); // getPic이 느린 인터넷인지 답이 없는 것인지 가릴 때 쓴다
+  // 가림판이 늦게 와서 빠진 타일 자리는 라이브러리가 땅 그림을 다시 그리지 않아 옛 사진이 남는다. 다 받은 뒤 한 번 새로 그리게 한다
+  map.on("idle", () => {
+    if (!healed) return;
+    healed = false;
+    if (map.terrain) map.terrain.sourceCache.freeRtt();
+    map.triggerRepaint();
+  });
+  // 보일 곳이 없는 사진 타일은 만들지도 않게 한다(라이브러리가 '없는 타일인지' 물을 때 쓰는 hasTile)
+  function skipEmpty() {
+    Object.values(CUT).forEach(c => {
+      const s = map.getSource(c.layer), has = s && s.hasTile;
+      if (has) s.hasTile = t => has.call(s, t) && cutNeed(c, t.canonical.z, t.canonical.x, t.canonical.y);
+    });
+  }
+  // 독도 둘레처럼 바다가 갑자기 깊어지는 곳에서 지도가 네모나게 비지 않게 한다. 라이브러리(4.7.1)는 화면 가운데 타일의 가장 낮은 곳까지만 그리므로,
+  // 동경 128도 동쪽과 제주 남쪽 먼바다에서는 화면에 들어올 만한 깊은 바다까지 그리게 한다(동해의 최저는 약 3,700m, 해안과 울릉도·독도에서 80km 안은 2,700m보다 얕음).
+  // 깊게 잡으면 먼 곳까지 그리느라 느려지므로, 크게 볼수록 얕게 잡고 육지를 가까이 볼 때(확대 13부터)는 더하지 않는다.
+  // '산 높이'를 바꾸면 지형이 새로 만들어지므로 낱개가 아니라 틀을 고친다.
+  function deepSea() {
+    const T = map.terrain && Object.getPrototypeOf(map.terrain), low = T && T.getMinTileElevationForLngLatZoom;
+    if (low) T.getMinTileElevationForLngLatZoom = function (c, z) {
+      const v = low.call(this, c, z), isle = c.lng > 130.3 || c.lat < 32.5; // isle: 울릉도·독도 둘레와 제주 남쪽 먼바다
+      if (c.lng <= 128 && !isle) return v;
+      const deep = z < 10 ? 3700 : z < (isle ? 13 : 12) ? 2700 : z < 13 ? 1500 : isle || v < 0 ? 500 : 0;
+      return Math.min(v, -deep * this.exaggeration);
+    };
+  }
   map.on("load", () => {
     const st = document.getElementById("mapStatus");
     if (st) st.remove(); // '지도를 불러오는 중…' 안내 걷기
     addArrowImage();
     map.setTerrain({ source: "dem-terrain", exaggeration: App.exaggeration });
+    deepSea();
+    evenSat();
+    skipEmpty();
     map.setSky && map.setSky({ "sky-color": "#bcd3e6", "horizon-color": "#efe9da", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-color": "#efe9da", "fog-ground-blend": 0.2 });
     buildLabels();
     App.ready = true;
@@ -779,8 +973,9 @@
     const vis = (id, on) => map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     vis("base-map", b === "map" || b === "vmap");
     vis("vw-base", b === "vmap");
-    vis("base-sat", b === "sat");
-    vis("vw-sat", b === "sat");
+    ["base-sat", "sat-south", "sat-land", "vw-sat"].forEach(id => vis(id, b === "sat"));
+    ["subbasins-line", "std-line"].forEach(id => map.getLayer(id) && map.setPaintProperty(id, "line-color", basinInk()));
+    map.setPaintProperty("basins-line", "line-color", b === "sat" ? ["step", ["zoom"], "#24452c", 7, "#f4f1d8"] : "#24452c"); // 멀리서 본 사진은 밝아서 짙은 선이 더 잘 보인다
     map.getContainer().classList.toggle("on-photo", b === "sat"); // 어두운 사진 위에서는 이름표의 흰 테를 두껍게(css)
     map.setPaintProperty("hillshade", "hillshade-exaggeration", b === "sat" ? 0.25 : b === "vmap" ? 0.35 : b === "relief" ? 0.85 : 0.55);
     document.querySelectorAll("#baseSeg [data-base]").forEach(x => {
