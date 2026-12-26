@@ -106,7 +106,7 @@
   function linkTerms(root, selfId) {
     const used = new Set();
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: n => n.parentElement.closest("button, h3, .kind, .term-link, .src-note, a, small") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      acceptNode: n => n.parentElement.closest("button, h3, .kind, .easy, .term-link, .src-note, a, small") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node => {

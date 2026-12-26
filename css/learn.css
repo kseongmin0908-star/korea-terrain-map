@@ -44,6 +44,8 @@ a.term-link { color: inherit; text-decoration: underline dotted; text-decoration
 a.term-link:hover { color: var(--accent); }
 .doc h3 { font-family: var(--serif); font-size: 18px; margin: 18px 0 6px; }
 .doc p { margin: 8px 0; }
+.easy { font-size: 18px; line-height: 1.65; padding: 12px 14px; margin: 8px 0 12px; background: #fffaf0; border: 1px solid var(--line); border-radius: 10px; word-break: keep-all; }
+.easy b { display: block; font-size: 13px; color: var(--ink-2); }
 .lead { font-size: 17px; background: rgba(27,111,176,.06); border-radius: 10px; padding: 12px 14px; margin: 6px 0 12px; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 15px; margin: 10px 0 12px; padding: 12px 14px; background: var(--paper-2); border-radius: 8px; }
 .facts dt { color: var(--ink-2); }

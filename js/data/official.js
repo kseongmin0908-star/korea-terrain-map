@@ -24,7 +24,9 @@ GEO.official = {
  "imjin": {
   "year": 2022,
   "len": 273.5,
-  "area": 11324.5,
+  "area": 8118,
+  "areaSrc": { "name": "한국민족문화대백과사전 '임진강'", "url": "https://encykorea.aks.ac.kr/Article/E0047660", "lv": "literature" },
+  "areaNote": "유역면적의 약 63%는 북한 땅입니다. (하천일람에는 11,324.5km²로 적혀 있지만, 공식 유역 경계로 계산한 약 8,130km²보다 훨씬 커서 쓰지 않았습니다.)",
   "natLen": 91.1,
   "from": "경기 연천",
   "to": "경기 파주"

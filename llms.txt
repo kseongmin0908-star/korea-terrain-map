@@ -1,6 +1,6 @@
 # 한반도 지형 학습 지도
 
-> 중·고등학생과 수능 한국지리 수험생을 위한 무료 3D 지형 학습 사이트. 강의 발원지·하구와 이름이 바뀌는 곳, 산맥과 산의 높이, 고개·강으로 나뉜 지역 이름, 시험에 나오는 지형을 3D 지도와 글로 설명한다. 강·산·고개·지형·영역 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 적고, 바뀔 수 있는 자료(하천일람 수치·행정 구역·국립공원·바다 경계·기후 평년값)에는 기준 시점도 적는다. 주제 투어 글에는 정확도 표시가 따로 없다. 내용 확인: 2026년 12월 16일.
+> 초·중·고 학생과 지리에 관심 있는 누구나 우리 땅을 입체로 보고 쉽게 이해하는 무료 3D 지형 학습 사이트. 기후 관측 지점을 뺀 항목마다 쉬운 설명을 먼저, 교과서 설명을 그다음에 두고, 시험에 자주 나오는 항목에는 수능 한국지리 시험 포인트도 붙인다. 강의 발원지·하구와 이름이 바뀌는 곳, 산맥과 산의 높이, 고개·강으로 나뉜 지역 이름, 교과서와 시험에 자주 나오는 대표 지형을 3D 지도와 글로 설명한다. 강·산·고개·지형·영역 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 적고, 바뀔 수 있는 자료(하천일람 수치·행정 구역·국립공원·바다 경계·기후 평년값)에는 기준 시점도 적는다. 주제 투어 글에는 정확도 표시가 따로 없다. 내용 확인: 2026년 12월 26일.
 
 ## 시작
 - [3D 지형 지도](https://kseongmin0908-star.github.io/korea-terrain-map/): 탐색·주제 투어·지도 퀴즈
@@ -13,7 +13,7 @@
 - [우리나라 높은 산](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/): 주요 산 26곳 높이 순서
 - [우리나라 산맥 지도](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/): 1차 산맥·2차 산맥 종류와 위치
 - [주요 고개 높이와 위치](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/): 고개·발원지·합류점·저수지와 지역 이름의 기준
-- [시험에 나오는 지형 사례](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/): 하천·해안·화산·카르스트·산지 지형 사례 22곳의 위치
+- [대표 지형 사례](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/): 하천·해안·화산·카르스트·산지 지형 사례 22곳의 위치
 - [우리나라의 영역](https://kseongmin0908-star.github.io/korea-terrain-map/learn/territory/): 영해·접속 수역·배타적 경제 수역·영공과 영토의 4극
 - [지역 이름의 기준](https://kseongmin0908-star.github.io/korea-terrain-map/learn/regions.html): 관북·관서·관동·호서·호남·영남
 - [도 이름의 유래](https://kseongmin0908-star.github.io/korea-terrain-map/learn/sido.html)
@@ -26,7 +26,7 @@
 - [강의 흐름과 이름이 바뀌는 곳](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t2.html): 물줄기는 어디서 시작해 어디서 이름이 바뀔까? 한강·낙동강·금강을 따라가 봅니다.
 - [고개와 강으로 나눈 지역 이름](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t3.html): 관북·관서·관동, 영동·영서, 영남, 호서·호남은 고개·관문·저수지·강을 기준으로 붙은 이름입니다(관북·관서·관동과 호서·호남은 기준에 여러 설이 있습니다).
 - [백두대간과 물을 가르는 산줄기](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t4.html): '산맥'과 '산줄기(백두대간)'는 무엇이 다를까? 물이 갈라지는 선, 분수계로 이해합니다.
-- [시험에 나오는 지형 한 바퀴](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t5.html): 하천·해안·화산·카르스트·산지 지형의 대표 사례를 직접 찾아가 봅니다.
+- [대표 지형 한 바퀴](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t5.html): 하천·해안·화산·카르스트·산지 지형의 대표 사례를 직접 찾아가 봅니다.
 - [지형이 만든 기후](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t6.html): 산맥과 바다, 높이가 기온과 강수를 어떻게 바꾸는지 기상청 평년값으로 확인합니다.
 - [세 바다, 세 가지 해안](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t7.html): 동해안·서해안·남해안은 왜 모습이 다를까? 해안선 모양, 조차, 수심으로 비교합니다.
 - [우리나라는 어디까지인가: 땅·바다·하늘](https://kseongmin0908-star.github.io/korea-terrain-map/learn/tour/t8.html): 영토·영해·영공(주권이 미치는 영역)과 그 바깥에서 일부 권리만 갖는 접속 수역·배타적 경제 수역(EEZ)을 차례로 넓혀 가며 봅니다.
@@ -62,7 +62,7 @@
 - [마식령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/masikryeong.html): 2차 산맥
 - [광주산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/gwangju.html): 2차 산맥
 - [차령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/charyeong.html): 2차 산맥
-- [소백산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/sobaek.html): 2차 산맥
+- [소백산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/sobaek.html): 1차 산맥
 - [노령산맥](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/noryeong.html): 2차 산맥
 - [백두대간](https://kseongmin0908-star.github.io/korea-terrain-map/learn/range/baekdudaegan.html): 산경표의 산줄기
 - [백두산 2,744m](https://kseongmin0908-star.github.io/korea-terrain-map/learn/peak/baekdu.html): 높이는 문헌값(북한 자료 2,750m)

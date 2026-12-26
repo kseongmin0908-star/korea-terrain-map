@@ -31,6 +31,11 @@
       rows.map(([what, lv, note]) => `<div class="acc-row"><span class="acc-badge acc-${lv}" title="${esc(L[lv].desc)}">${esc(L[lv].name)}</span><b>${esc(what)}</b> ${esc(note)}</div>`).join("") +
       extra + `<button type="button" class="acc-more" data-open-sources>자료 출처·정확도 전체 보기</button></div>`;
   }
+  // 쉬운 설명(js/data/easy.js): 제목 바로 아래 맨 먼저 읽는 칸. 교과서 말로 쓴 설명과 시험 포인트는 그 아래에 이어진다
+  function easyBox(type, it) {
+    const t = G.easyOf ? G.easyOf(type, it) : "";
+    return t ? `<div class="easy"><b>쉽게 말하면</b> ${esc(t)}</div>` : "";
+  }
   function examBox(list) {
     return list && list.length ? `<div class="exam"><b>시험 포인트</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
   }
@@ -52,12 +57,15 @@
     return [];
   }
 
+  // 더 큰 강의 유역에 들어 있는 강(남한강·남강 등)은 그 강으로 물이 모이는 중권역만 칠한다. 한강은 한강 유역 전체
+  const ownMids = id => (id === "hangang" ? null : (G.riverMids || {})[id]);
+
   // 강조할 대상: 강은 같은 물줄기 묶음 전체
   function highlightSet(type, it) {
     if (type === "river") {
       const ids = G.rivers.filter(r => r.group === it.group).map(r => r.id);
-      const b = App.basinOf[it.id];
-      return b ? ids.concat(b) : ids;
+      const own = ownMids(it.id), b = App.basinOf[it.id];
+      return own ? ids.concat(own) : b ? ids.concat(b) : ids;
     }
     if (type === "basin") return [it.id].concat(it.rivers);
     if (type === "subbasin") return [it.id];
@@ -66,6 +74,9 @@
     if (type === "sido") return (G.sido || []).filter(x => x.group === it.group).map(x => x.id);
     return [it.id];
   }
+
+  // 조선 시대의 도와 지금의 시·도가 다른 곳(나머지는 옛 도 이름 그대로)
+  const OLD_DO = { "sd-11": "한성부(도읍). 강남·노원 같은 바깥쪽은 경기도", "sd-28": "경기도 (백령도·연평도 등 일부 섬은 황해도)", "sd-44": "충청도 (금산은 전라도)", "sd-47": "경상도 (울진과 울릉도는 강원도)" };
 
   // 게시판(learn/board.html)에 넘길 항목 이름. 이름이 같은 것(대관령: 고개·기후 관측 지점)이 섞이지 않게 종류를 붙이되,
   // 이름에 이미 드러나 있으면(한라산, 지리산 국립공원, 독도 (극동)) 붙이지 않는다. 설명 페이지(tools/build-pages.js)도 이 이름을 쓴다
@@ -129,7 +140,10 @@
       h += `<p>${esc(it.desc)}</p>`;
       if (it.naming) h += `<div class="naming"><b>이름은 어디서, 어떻게 나뉘나</b>${esc(it.naming)}</div>`;
       const bid = App.basinOf[it.id];
-      if (bid) h += `<p class="basin-note">지도에 색칠된 곳이 이 강의 <b>유역</b>(빗물이 모여 이 강으로 흘러드는 범위)입니다. <button class="chip" data-goto="${bid}">유역 자세히</button></p>`;
+      if (bid) {
+        const big = ownMids(it.id) ? esc(App.index[bid].item.name) : "";
+        h += `<p class="basin-note">지도에 색칠된 곳이 이 강의 <b>유역</b>(빗물이 모여 이 강으로 흘러드는 범위)입니다.${big ? ` 이 유역은 ${big}의 한 부분입니다.` : ""}${bid === "b-mangyeong" ? '<span class="on-map"> 하구 쪽 새만금 둘레는 따로 나눈 구역이라 색칠하지 않았습니다.</span>' : ""} <button class="chip" data-goto="${bid}">${big || "유역"} 자세히</button></p>`;
+      }
       h += examBox(it.exam);
     } else if (type === "point") {
       h += `<div class="kind">${PKIND[it.kind]}</div><h3>${esc(it.name)}${it.h ? `<small>${fmt(it.h)}m</small>` : ""}</h3>`;
@@ -153,9 +167,12 @@
       if (it.computed) accExtra = `<p class="src-note">북한 지역은 공식 경계 자료가 없어, 지도에 칠한 범위는 고도 자료로 계산한 근사 범위입니다.</p>`;
       else accExtra = `<p class="src-note">경계: ${esc(G.basinSource.name)}. 화면용으로 경계선을 조금 단순화했습니다.${off && off.area ? " 권역에는 본류로 들지 않고 바다로 곧장 가는 주변 하천이나 북한 지역이 함께 들어 있어 본류 유역면적과 다를 수 있습니다." : ""}</p>`;
       if (it.coast) h += `<p>${esc(it.coast)}</p>`;
-      h += `<p>이 범위에 떨어진 빗물은 모두 같은 물줄기로 모여 빠져나갑니다. 경계선(점선)이 물을 가르는 <b>분수계</b>이며, 대부분 산줄기의 능선을 따라갑니다. 지도를 확대하면 더 작게 나눈 <b>중권역</b>과 <b>표준유역</b> 경계도 보입니다.</p>`;
-      if (it.note) h += `<p>${esc(it.note)}</p>`;
       const mids = (G.subbasins || []).filter(m => m.parent === it.id);
+      // 바닷가 권역·제주도·회야수영·만경동진은 하천마다 따로 바다로 나가서 '같은 물줄기'라고 할 수 없다. 중권역 경계는 북한의 두 유역에 없다
+      // (이 문단은 유역 페이지에서 뺀다: tools/build-pages.js의 '이 범위에')
+      const apart = it.coast || ["b-60", "b-23", "b-mangyeong"].includes(it.id);
+      h += `<p>${apart ? "이 범위에는 저마다 바다로 흘러드는 여러 하천이 묶여 있어, 빗물이 한 물줄기로 모이지는 않습니다." : "이 범위에 떨어진 빗물은 거의 모두 같은 물줄기로 모여 빠져나갑니다."} 경계선(점선)이 물을 가르는 <b>분수계</b>이며, 대부분 산줄기의 능선을 따라갑니다.${mids.length ? " 지도를 확대하면 더 작게 나눈 <b>중권역</b>과 <b>표준유역</b> 경계도 보입니다." : ""}</p>`;
+      if (it.note) h += `<p>${esc(it.note)}</p>`;
       if (mids.length) h += `<details class="mids"><summary>중권역 ${mids.length}개</summary><div class="related">${mids.map(m => chip(m.id)).join("")}</div></details>`;
       h += examBox(["유역: 하천에 물이 모여드는 범위 / 분수계: 유역과 유역의 경계", "큰 산맥·산줄기 = 큰 유역의 경계 (예: 태백산맥 → 동해·황해 유역 구분)", "같은 유역 = 같은 생활권이 되기 쉬움 (예: 영남 ≈ 낙동강 유역)"]);
     } else if (type === "term") {
@@ -197,16 +214,21 @@
       h += `<div class="kind">국립공원 · ${esc(it.kind)}</div><h3>${esc(it.name)}<small>${it.year}년 지정</small></h3>`;
       h += `<dl class="facts"><dt>지정</dt><dd>${it.year}년 (${order}번째로 지정)</dd><dt>유형</dt><dd>${esc(it.kind)}</dd><dt>${it.areaOfficial ? "면적 (지정 고시)" : "경계 안 넓이"}</dt><dd>${it.areaOfficial ? "" : "약 "}${fmtD(it.area)}km²${it.kind === "해상·해안형" ? " (바다 포함)" : ""}</dd></dl>`;
       h += `<p>${esc(it.desc)}</p>`;
-      h += `<p class="src-note">경계: ${esc(G.parkSource.name)}. 화면용으로 단순화했으며, 넓이는 경계선으로 계산한 값이라 공식 면적과 조금 다를 수 있습니다.</p>`;
+      h += it.noShape
+        ? `<p class="src-note">${esc(it.noShape)}, 지도에는 가장 높은 봉우리 부근에 위치만 대략 표시했습니다. 면적은 국립공원으로 지정할 때 발표한 값입니다.</p>`
+        : `<p class="src-note">경계: ${esc(G.parkSource.name)}. 화면용으로 단순화했으며, 넓이는 경계선으로 계산한 값이라 공식 면적과 조금 다를 수 있습니다.</p>`;
       h += examBox([it.exam, "국립공원 24곳(2026년 기준): 산악형 19 · 해상·해안형 4(한려해상·태안해안·다도해해상·변산반도) · 사적형 1(경주)"]);
       const rel = (it.see || []).filter(id => App.index[id]);
       if (rel.length) h += `<div class="kind" style="margin-top:10px">함께 보기</div><div class="related">${rel.map(chip).join("")}</div>`;
     } else if (type === "sido") {
       const d = G.doGroups[it.group];
       const same = (G.sido || []).filter(x => x.group === it.group && x.id !== it.id);
+      // '같은 옛 도' 칸에만 쓴다: 지금의 서울은 바깥쪽만 경기도였고(도읍은 한성부), 제주는 조선 시대에 전라도였다
+      const oldGroup = x => (x.group === "jeju" ? "jeolla" : x.group);
+      const mates = (G.sido || []).filter(x => x.id !== it.id && oldGroup(x) === oldGroup(it)).map(x => (x.id === "sd-11" ? "서울특별시 일부(강남·노원 등)" : x.name));
       h += `<div class="kind">시·도 경계 · 옛 도</div><h3>${esc(it.name)}<small>${fmt(it.area)}km²</small></h3>`;
       h += `<div class="naming"><b>${esc(d.name)}${it.group === "jeju" || it.group === "gyeonggi" ? "" : "도"}라는 이름</b>${esc(d.origin)}</div>`;
-      h += `<dl class="facts"><dt>조선 시대</dt><dd>${esc(d.old)}</dd><dt>전통 지역 이름</dt><dd>${esc(d.trad)}</dd>${same.length ? `<dt>같은 옛 도</dt><dd>${same.map(x => esc(x.name)).join(" · ")}</dd>` : ""}</dl>`;
+      h += `<dl class="facts"><dt>조선 시대</dt><dd>${esc(OLD_DO[it.id] || d.old)}</dd><dt>전통 지역 이름</dt><dd>${esc(d.trad)}</dd>${mates.length ? `<dt>${it.id === "sd-11" ? "둘레의 옛 경기도" : "같은 옛 도"}</dt><dd>${mates.map(esc).join(" · ")}</dd>` : ""}</dl>`;
       h += `<p>${esc(d.basis)}</p>`;
       h += `<p>지금의 시·도 경계도 상당 부분 옛 도의 경계를 이어받았고, 옛 도의 경계는 산줄기·고개·강을 따라 그어진 곳이 많습니다. 경계선을 따라가며 어떤 산줄기나 강과 겹치는지 찾아보세요.</p>`;
       h += `<p class="src-note">경계: ${esc(G.sidoSource.name)}. 이름과 경계는 자료 기준이며, 화면용으로 조금 단순화했습니다.</p>`;
@@ -232,6 +254,7 @@
       h += `<div class="kind">${KIND.region}</div><h3>${esc(it.name)}<small>${esc(it.sub)}</small></h3>`;
       h += `<div class="naming"><b>나뉜 기준</b>${esc(it.rule)}</div><p>${esc(it.desc)}</p>`;
     }
+    h = h.replace("</h3>", () => "</h3>" + easyBox(type, it));
     h += accBox(type, it, accExtra);
     const rel = related(type, it).filter((v, i, a) => a.indexOf(v) === i && v !== it.id);
     if (rel.length) h += `<div class="kind" style="margin-top:10px">${type === "site" ? "같은 종류의 지형" : "함께 보기"}</div><div class="related">${rel.map(chip).join("")}</div>`;
@@ -326,7 +349,7 @@
     ["산맥 · 산줄기", G.ranges.map(r => r.id).concat(G.baekdu.id)],
     ["산 (높은 순)", G.peaks.slice().sort((a, b) => b.h - a.h).map(p => p.id)],
     ["고개 · 발원지 · 합류점", G.points.map(p => p.id)],
-    ["시험에 나오는 지형 사례", G.sites.map(p => p.id)],
+    ["대표 지형 사례", G.sites.map(p => p.id)],
     ["강의 유역", (G.basins || []).map(b => b.id)],
     ["지역 이름 · 경계선", G.regions.map(r => r.id).concat("p38", "mdl")],
     ["시·도 (도 이름 유래)", (G.sido || []).map(x => x.id)],

@@ -122,8 +122,6 @@
   const KEY = "krTerrain.welcome.v1";
   const OLD_KEY = "krTerrain.hintSeen.v1"; // 예전 조작 안내를 본 사람도 새 안내는 한 번 보여 준다
   const firstTour = () => (G.tours || []).find(t => t.id === "t1") || (G.tours || [])[0];
-  // 정확도 단계 이름(공식 자료·문헌값·근사·참고용)은 설명 카드와 같은 자료에서 가져온다
-  const accNames = () => Object.values(G.accLevels || {}).map(v => v && v.name).filter(Boolean).join("·");
   // 머리글 버튼은 지금 보이는 글자 그대로 부른다 (효과음을 끄면 🔇로 바뀜)
   const btnText = (id, alt) => { const b = $(id), t = b ? b.textContent.trim().replace(/[&<>"]/g, "") : ""; return t && t.length <= 6 ? t : alt; };
   // 안내 글은 열 때마다 만든다: 화면 폭이 바뀌면(휴대폰 회전 등) 메뉴 위치 문구도 따라 바뀐다
@@ -142,19 +140,19 @@
     <p>${narrow() ? "아래 <b>메뉴</b>를 눌러 열면" : "왼쪽 메뉴"} 맨 위 <b>화면 설정</b>에서 <b>산 높이</b>를 키우거나, 입체와 평면을 바꿔 볼 수 있어요. (<b>탐색</b> 화면)</p>`;
   const SLIDES = [
     { t: "한반도 지형 학습 지도에 오신 걸 환영해요",
-      b: () => `<p class="g-lead">실제 높낮이가 살아 있는 <b>3D 지도</b>로 한국지리의 지형을 익히는 곳이에요. 중·고등학생과 수능 한국지리를 준비하는 분을 위해 만들었어요.</p>
+      b: () => `<p class="g-lead">우리 땅의 산과 강을 <b>입체로</b> 보면서 쉽게 알아 가는 <b>3D 지도</b>예요. 초·중·고 학생도, 지리가 궁금한 어른도 누구나 볼 수 있어요.</p>
         <ul class="g-points">
           <li><b>강</b> 어디서 시작해 어디로 흐르고, 어디서 이름이 바뀌는지</li>
           <li><b>산맥과 산</b> 어디에 있고 얼마나 높은지</li>
           <li><b>지역 구분</b> 영남·호남·관동 같은 이름이 왜 산·고개·강을 기준으로 나뉘었는지</li>
-          <li><b>유역·기후·지형 사례</b><span>지도에서 직접 찾아보기. 설명 카드마다 그 자료가 얼마나 정확한지${accNames() ? `(${accNames()})` : ""} 적혀 있어요</span></li>
+          <li><b>쉬운 설명부터</b><span>강·산·지형을 누르면 '쉽게 말하면'이 먼저 나와요. 교과서 설명과 자료의 정확도는 그 아래에 있고, 시험 포인트가 있는 곳도 많아요</span></li>
         </ul>
         <p class="muted">처음이라면 1분만 둘러보세요. 언제든 화면 위쪽 <b>${btnText("guideBtn", "?")}</b> 버튼으로 다시 볼 수 있어요.</p>` },
     { t: "지도를 이렇게 움직여요", b: controls },
-    { t: "세 가지 방법으로 공부해요",
+    { t: "세 가지 방법으로 볼 수 있어요",
       b: () => `<p>화면 맨 위 버튼으로 모드를 바꾸면 ${narrow() ? "아래 <b>메뉴</b>(눌러서 펼쳐요)" : "왼쪽 메뉴"}에 그 모드에서 할 수 있는 것이 나와요.</p>
         <dl class="g-modes">
-          <dt>탐색</dt><dd>강·산·고개를 <b>눌러</b> 설명과 시험 포인트를 봐요. <small class="g-in">메뉴: 화면 설정 · 지도에 보일 것(유역·38선 등) · 지형 단면도 · 기후 지도 · 목록에서 찾기</small></dd>
+          <dt>탐색</dt><dd>강·산·고개를 <b>눌러</b> 쉬운 설명부터 읽어요. 교과서 설명과 시험 포인트도 있어요. <small class="g-in">메뉴: 화면 설정 · 지도에 보일 것(유역·38선 등) · 지형 단면도 · 기후 지도 · 목록에서 찾기</small></dd>
           <dt>주제 투어</dt><dd>한 주제를 <b>순서대로</b> 따라가는 설명이에요. 지도가 알아서 움직여요. <small class="g-in">메뉴: 주제 투어 ${count(G.tours)}개 · 강 따라가기 ${count(G.follow)}개(발원지에서 하구까지)</small></dd>
           <dt>지도 퀴즈</dt><dd>이름표가 숨겨진 지도에서 위치를 <b>직접 찾아 클릭</b>하거나 보기를 골라요. <small class="g-in">메뉴: 퀴즈 ${count(G.quiz)}문제(한 번에 10문제씩) · 백지도 연습 · 오늘의 복습 · 오답 노트</small></dd>
         </dl>
@@ -165,8 +163,8 @@
         const t = firstTour();
         return `<div class="g-start">${t ? `
           <button type="button" data-start="tour"><b>첫 투어 시작</b> <small>${t.title} · ${t.time}</small></button>` : ""}
-          <button type="button" data-start="river"><b>한강 눌러 보기</b> <small>강 이름이 바뀌는 곳과 유역 보기</small></button>
-          <button type="button" data-start="quiz"><b>퀴즈로 실력 확인</b> <small>10문제 바로 풀기 · 틀린 문제는 오답 노트에 모여요</small></button>
+          <button type="button" data-start="river"><b>한강은 어디서 시작할까?</b> <small>한강을 눌러 발원지와 이름이 바뀌는 곳 보기</small></button>
+          <button type="button" data-start="quiz"><b>지도 퀴즈 풀기</b> <small>10문제 바로 풀기 · 틀린 문제는 오답 노트에 모여요</small></button>
         </div>
         <p class="muted">그냥 둘러보려면 아래 <b>시작하기</b>를 누르세요.</p>`;
       } }
