@@ -92,6 +92,7 @@ button { font: inherit; cursor: pointer; }
 .fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -5px 2px 0 auto; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .fold[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
 .fold-body { padding: 1px var(--pad) 13px; }
+.fold-body .hint { word-break: keep-all; overflow-wrap: break-word; } /* 낱말 가운데에서 줄이 갈라지지 않게 */
 .fold-body > .hint:first-child { margin-top: 0; }
 
 /* 화면 설정 · 지도 종류: 같은 동해안을 네 가지 모습으로(그림 하나를 색만 바꿔 되풀이해 쓴다. 색은 실제 지도에서 가져옴) */
@@ -633,6 +634,7 @@ details.mids summary { cursor: pointer; font-size: 13px; color: var(--ink-2, #55
 /* 첫 소개(지도가 준비될 때까지) · 지도를 열 수 없을 때 · 인터넷 연결 알림 (js/map.js, js/pwa.js) */
 .start { position: absolute; inset: 0; z-index: 2; /* 설명·퀴즈 카드(3)보다 아래 */ display: flex; padding: 16px; overflow-y: auto; background: var(--paper); word-break: keep-all; overflow-wrap: break-word; transition: opacity .3s; }
 .start.done { opacity: 0; pointer-events: none; }
+.start[hidden] { display: none; }
 .start.fail { z-index: 8; }
 .start-in { margin: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 26px; align-items: center; max-width: 880px; }
 .start-pic { margin: 0; }

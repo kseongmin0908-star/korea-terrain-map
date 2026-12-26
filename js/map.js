@@ -567,7 +567,7 @@
     }
   }
   // 3D 지도를 열 수 없을 때: 첫 소개(#start)를 그대로 두고 까닭과 글로 읽는 설명(learn/) 링크를 덧붙인다.
-  // 검색 로봇도 3D(WebGL)를 쓰지 못해 이 화면을 보므로, 오류 글이 소개보다 커 보이지 않게 한다.
+  // 검색 로봇도 3D(WebGL)를 못 쓰거나 파일을 덜 받으면 이 화면을 보므로, 오류 글이 소개보다 커 보이지 않게 한다.
   // 지도가 있어야 쓰는 메뉴는 CSS(body.no-map)로 숨기고, 다른 모듈은 App.map이 없으면 시작하지 않는다.
   function mapFailed(why) {
     App.noMap = why;
@@ -774,9 +774,10 @@
   PEEK.forEach(t => document.addEventListener(t, peek, true));
   pane.inert = !document.documentElement.classList.contains("seen");
   map.on("load", () => {
-    const st = document.getElementById("start"); // 첫 소개와 '지도를 불러오는 중…' 걷기
+    const st = document.getElementById("start"), wait = document.getElementById("mapStatus"); // 첫 소개와 '지도를 불러오는 중…' 걷기
     endPeek();
-    if (st) { st.classList.add("done"); setTimeout(() => st.remove(), 350); }
+    // 소개는 지우지 않고 숨긴다: 구글은 지도가 다 뜬 뒤의 화면 코드에 남아 있는 글을 읽는다. 다 쓴 '불러오는 중' 알림만 지운다
+    if (st) { st.classList.add("done"); setTimeout(() => { st.hidden = true; if (wait) wait.remove(); }, 350); }
     addArrowImage();
     // 지도가 준비되기 전에 투어나 목록을 눌러 벌써 날아가는 중이면 도착한 뒤에 3D 땅을 켠다.
     // 나는 도중에 켜면 라이브러리(4.7.1)가 목적지의 땅 높이를 몰라 오류를 내고 화면이 그 자리에서 멈춘다

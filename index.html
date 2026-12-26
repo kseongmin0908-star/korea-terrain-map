@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261227a">
+<link rel="stylesheet" href="css/style.css?v=20261227b">
 <noscript><style>.map-status { display: none; }</style></noscript>
 <script>try { if (/[#&](v|s|tour|quiz|blank)=/.test(location.hash) || localStorage.getItem("krTerrain.welcome.v1")) document.documentElement.classList.add("seen"); } catch (e) { /* 저장소 없음 */ }</script><!-- 와 본 사람과 볼 곳을 정해 들어온 사람에게는 첫 소개를 건너뛴다(css의 .seen) -->
 <script type="application/ld+json">
@@ -180,7 +180,7 @@
       <details class="fold">
         <summary><h2>글로 읽는 설명</h2> <small>표와 글로 정리한 페이지</small></summary>
         <div class="fold-body">
-          <p class="hint">지도 속 설명을 표와 글로 정리한 페이지입니다. 인쇄해 볼 수도 있어요.</p>
+          <p class="hint">3D 입체지도에서 본 우리나라 지형을 표와 글로 정리한 페이지예요. 인쇄해 볼 수도 있어요.</p>
           <nav class="learn-links" aria-label="글로 읽는 설명">
             <a class="chip" href="learn/river/">강 길이·발원지</a>
             <a class="chip" href="learn/peak/">높은 산 순서</a>
@@ -261,7 +261,7 @@
 
   <section class="map-wrap">
     <div id="map"></div>
-    <!-- 지도가 준비될 때까지 보이는 첫 소개. 지도가 준비되면 js/map.js가 걷고, 지도를 열 수 없는 기기에서는 까닭과 링크를 덧붙여 그대로 둔다 -->
+    <!-- 지도가 준비될 때까지 보이는 첫 소개. 지도가 준비되면 js/map.js가 숨기고(검색 로봇이 읽을 글은 남긴다), 지도를 열 수 없는 기기에서는 까닭과 링크를 덧붙여 그대로 둔다 -->
     <section class="start" id="start" aria-labelledby="startT">
       <div class="start-in">
         <figure class="start-pic">
@@ -358,40 +358,40 @@
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/data/peaks.js?v=20261227a"></script>
-<script src="js/data/ranges.js?v=20261227a"></script>
-<script src="js/data/rivers.js?v=20261227a"></script>
-<script src="js/data/points.js?v=20261227a"></script>
-<script src="js/data/regions.js?v=20261227a"></script>
-<script src="js/data/sites.js?v=20261227a"></script>
-<script src="js/data/basins.js?v=20261227a"></script>
-<script src="js/data/sido.js?v=20261227a"></script>
-<script src="js/data/parks.js?v=20261227a"></script>
-<script src="js/data/seas.js?v=20261227a"></script>
-<script src="js/data/accuracy.js?v=20261227a"></script>
-<script src="js/data/borders.js?v=20261227a"></script>
-<script src="js/data/terms.js?v=20261227a"></script>
-<script src="js/data/official.js?v=20261227a"></script>
-<script src="js/data/climate.js?v=20261227a"></script>
-<script src="js/data/tours.js?v=20261227a"></script>
-<script src="js/data/quiz.js?v=20261227a"></script>
-<script src="js/data/follow.js?v=20261227a"></script>
-<script src="js/data/easy.js?v=20261227a"></script>
-<script src="js/map.js?v=20261227a"></script>
-<script src="js/explore.js?v=20261227a"></script>
-<script src="js/tour.js?v=20261227a"></script>
-<script src="js/quiz.js?v=20261227a"></script>
-<script src="js/profile.js?v=20261227a"></script>
-<script src="js/follow.js?v=20261227a"></script>
-<script src="js/progress.js?v=20261227a"></script>
-<script src="js/view.js?v=20261227a"></script>
-<script src="js/climate.js?v=20261227a"></script>
-<script src="js/app.js?v=20261227a"></script>
-<script src="js/share.js?v=20261227a"></script>
-<script src="js/search.js?v=20261227a"></script>
-<script src="js/blank.js?v=20261227a"></script>
-<script src="js/pwa.js?v=20261227a"></script>
-<script src="js/sources.js?v=20261227a"></script>
-<script src="js/sfx.js?v=20261227a"></script>
+<script src="js/data/peaks.js?v=20261227b"></script>
+<script src="js/data/ranges.js?v=20261227b"></script>
+<script src="js/data/rivers.js?v=20261227b"></script>
+<script src="js/data/points.js?v=20261227b"></script>
+<script src="js/data/regions.js?v=20261227b"></script>
+<script src="js/data/sites.js?v=20261227b"></script>
+<script src="js/data/basins.js?v=20261227b"></script>
+<script src="js/data/sido.js?v=20261227b"></script>
+<script src="js/data/parks.js?v=20261227b"></script>
+<script src="js/data/seas.js?v=20261227b"></script>
+<script src="js/data/accuracy.js?v=20261227b"></script>
+<script src="js/data/borders.js?v=20261227b"></script>
+<script src="js/data/terms.js?v=20261227b"></script>
+<script src="js/data/official.js?v=20261227b"></script>
+<script src="js/data/climate.js?v=20261227b"></script>
+<script src="js/data/tours.js?v=20261227b"></script>
+<script src="js/data/quiz.js?v=20261227b"></script>
+<script src="js/data/follow.js?v=20261227b"></script>
+<script src="js/data/easy.js?v=20261227b"></script>
+<script src="js/map.js?v=20261227b"></script>
+<script src="js/explore.js?v=20261227b"></script>
+<script src="js/tour.js?v=20261227b"></script>
+<script src="js/quiz.js?v=20261227b"></script>
+<script src="js/profile.js?v=20261227b"></script>
+<script src="js/follow.js?v=20261227b"></script>
+<script src="js/progress.js?v=20261227b"></script>
+<script src="js/view.js?v=20261227b"></script>
+<script src="js/climate.js?v=20261227b"></script>
+<script src="js/app.js?v=20261227b"></script>
+<script src="js/share.js?v=20261227b"></script>
+<script src="js/search.js?v=20261227b"></script>
+<script src="js/blank.js?v=20261227b"></script>
+<script src="js/pwa.js?v=20261227b"></script>
+<script src="js/sources.js?v=20261227b"></script>
+<script src="js/sfx.js?v=20261227b"></script>
 </body>
 </html>
