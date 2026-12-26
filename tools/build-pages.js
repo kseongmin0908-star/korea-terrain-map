@@ -497,11 +497,12 @@
 
   // ---------- 페이지 틀 ----------
   const LEARN = "learn/";
-  const FOOT_LINKS = [["", "3D 지도"], ["learn/", "설명 모아 보기"], ["learn/river/", "강"], ["learn/peak/", "산"], ["learn/range/", "산맥"], ["learn/point/", "고개·발원지"], ["learn/regions.html", "지역 이름의 기준"], ["learn/sido.html", "도 이름의 유래"],
+  const FOOT_LINKS = [["", "3D 지도"], ["learn/3d-map.html", "입체지도 보는 법"], ["learn/quiz.html", "지리 퀴즈"], ["learn/blank-map.html", "백지도"], ["learn/", "설명 모아 보기"], ["learn/river/", "강"], ["learn/peak/", "산"], ["learn/range/", "산맥"], ["learn/point/", "고개·발원지"], ["learn/regions.html", "지역 이름의 기준"], ["learn/sido.html", "도 이름의 유래"],
     ["learn/basins.html", "강의 유역"], ["learn/landform/", "지형 사례"], ["learn/territory/", "우리 영역"], ["learn/parks.html", "국립공원"], ["learn/terms.html", "용어 사전"], ["learn/about.html", "만든 이유·자료 출처"], ["learn/board.html", "게시판"]];
+  const HOME = new URL("/", SITE).href; // 대표 주소의 첫 페이지(다른 저장소). 여기로 가는 링크가 없으면 검색 로봇이 그 페이지를 찾기 어렵다
   // 날짜 자리: 페이지를 다 만든 뒤 내용이 바뀐 페이지만 오늘 날짜로, 그대로인 페이지는 지난번 날짜로 채운다(맨 아래 '날짜' 참고)
-  const PUB = "%%PUB%%", MOD = "%%MOD%%", MODK = "%%MODK%%";
-  const OG_ALT = "3D 한반도 지형 지도 위에 강과 산맥이 그려진 학습 사이트 소개 이미지";
+  const PUB = "%%PUB%%", MOD = "%%MOD%%", MODK = "%%MODK%%", CHK = "%%CHK%%"; // CHK: 내용을 확인한 날
+  const OG_ALT = "산맥과 산 이름이 적히고 강이 그려진 한반도 3D 입체지도와 사이트 이름 '한반도 지형 학습 지도'";
   const TBL_HINT = `<p class="tbl-hint" aria-hidden="true">표를 옆으로 밀면 나머지 칸이 보여요 →</p>`;
   function page(o) {
     const from = o.path, url = SITE + o.path.replace(/index\.html$/, "");
@@ -514,7 +515,7 @@
       "@context": "https://schema.org",
       "@graph": [
         Object.assign({ "@type": o.ldType || "Article", "@id": url + "#main", url, name: o.h1 || o.title, headline: cut(o.h1 || o.title, 110), description: o.desc,
-          inLanguage: "ko-KR", datePublished: PUB, dateModified: MOD, image: SITE + "img/og.jpg",
+          inLanguage: "ko-KR", datePublished: PUB, dateModified: MOD, image: SITE + (o.img ? o.img.f : "img/og.jpg"),
           author: { "@type": "Person", name: G.feedback.author, url: SITE + "learn/about.html#maker" }, publisher: { "@type": "Organization", name: NAME, url: SITE, logo: { "@type": "ImageObject", url: SITE + "img/icon-512.png" } },
           isPartOf: { "@type": "WebSite", name: NAME, url: SITE }, mainEntityOfPage: url,
           audience: [{ "@type": "EducationalAudience", educationalRole: "student" }, { "@type": "Audience", audienceType: "지리에 관심 있는 누구나" }], educationalLevel: "초등학교·중학교·고등학교, 일반" }, o.ldExtra || {}),
@@ -523,6 +524,7 @@
       ]
     };
     const r = p => rel(from, p);
+    const share = o.img ? { f: o.img.f, w: o.img.w, h: o.img.h, alt: o.imgAlt } : { f: "img/og.jpg", w: 1200, h: 630, alt: OG_ALT }; // 공유·검색에 쓰는 대표 그림
     return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -538,10 +540,10 @@
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(o.ogTitle || o.title)}">
 <meta property="og:description" content="${esc(o.desc)}">
-<meta property="og:image" content="${SITE}img/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${OG_ALT}">
+<meta property="og:image" content="${SITE}${share.f}">
+<meta property="og:image:width" content="${share.w}">
+<meta property="og:image:height" content="${share.h}">
+<meta property="og:image:alt" content="${esc(share.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2830">
 <link rel="icon" type="image/png" sizes="192x192" href="${r("img/icon-192.png")}">
@@ -551,7 +553,7 @@
 <link rel="stylesheet" href="${r("css/learn.css")}?v=${VER}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>${(o.scripts || []).map(s => `\n<script src="${r(s)}?v=${VER}" defer></script>`).join("")}
 </head>
-<body>
+<body${o.bodyClass ? ` class="${o.bodyClass}"` : ""}>
 <header class="lt"><div class="lt-in"><a class="lt-brand" href="${r("")}"><span aria-hidden="true">▲</span> ${NAME}</a><a class="lt-map" href="${o.mapHash ? mapHref(from, o.mapHash) : r("")}">3D 지도 열기</a></div></header>
 <div class="wrap">
 <nav class="crumbs" aria-label="현재 위치"><ol>${crumbs.map(([p, n]) => `<li><a href="${r(p)}">${esc(n)}</a></li>`).join("")}${self ? `<li aria-current="page">${esc(self)}</li>` : ""}</ol></nav>
@@ -560,8 +562,8 @@ ${o.body}
 </main>
 </div>
 <footer class="lf">
-<nav aria-label="사이트 안내">${FOOT_LINKS.map(([p, n]) => `<a href="${r(p)}">${n}</a>`).join("")}</nav>
-<p>내용 확인: ${esc(G.checkedAt)} · 이 페이지를 고친 날: <time datetime="${MOD}">${MODK}</time> · 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 함께 적었습니다. 강·산 정상·고개 위치: © ${OSM_LINK} 기여자(ODbL). 공식 수치와 경계의 출처는 <a href="${r("learn/about.html#sources")}">자료 출처</a>에 있습니다. <a href="${o.path === "learn/board.html" ? "#posts" : esc(r("learn/board.html") + "#q=" + encodeURIComponent(String(o.ask || o.h1 || o.ogTitle || o.title).replace(/<[^>]*>/g, "").trim()))}">틀린 곳 알려 주기</a> · 만든 사람: ${esc(G.feedback.author)}</p>
+<nav aria-label="사이트 안내"><a href="${HOME}">사이트 소개</a>${FOOT_LINKS.map(([p, n]) => `<a href="${r(p)}">${n}</a>`).join("")}</nav>
+<p>내용 확인: ${CHK} · 이 페이지를 고친 날: <time datetime="${MOD}">${MODK}</time> · 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 함께 적었습니다. 강·산 정상·고개 위치: © ${OSM_LINK} 기여자(ODbL). 공식 수치와 경계의 출처는 <a href="${r("learn/about.html#sources")}">자료 출처</a>에 있습니다. <a href="${o.path === "learn/board.html" ? "#posts" : esc(r("learn/board.html") + "#q=" + encodeURIComponent(String(o.ask || o.h1 || o.ogTitle || o.title).replace(/<[^>]*>/g, "").trim()))}">틀린 곳 알려 주기</a> · 만든 사람: ${esc(G.feedback.author)}</p>
 </footer>
 </body>
 </html>
@@ -628,7 +630,7 @@ ${o.body}
         const regs = G.regions.filter(r => (r.basis || []).includes(it.id)).map(r => r.name);
         return `${it.name} – ${regs.length ? `'${regs.join("·")}'` : "지역"} 이름의 유래로 꼽히는 저수지(여러 설)`;
       }
-      case "site": return `${it.type} 뜻·형성 과정 – ${it.name} 사례와 위치`;
+      case "site": return it.id === "s-hanbando" ? `${it.name} 형성 과정 – 감입 곡류 뜻과 위치` : `${it.type} 뜻·형성 과정 – ${it.name} 사례와 위치`;
       case "zone": {
         // '영해 (12해리)' → '영해 12해리', '배타적 경제 수역 (EEZ)' → '배타적 경제 수역(EEZ)'
         const nm = it.name.replace(/\s*\(([^)]*)\)/, (m, g) => /^[A-Za-z]+$/.test(g) ? `(${g})` : ` ${g}`);
@@ -704,6 +706,12 @@ ${o.body}
       if (tours.length) body += `<p><b>이 내용이 나오는 주제 투어</b></p><div class="related">${tours.map(t => `<a class="chip" href="${rel(path, `learn/tour/${t.id}.html`)}">${esc(t.title)}</a>`).join("")}</div>`;
       if (terms.length) body += `<p><b>관련 용어</b></p><div class="related">${terms.map(t => `<a class="chip" href="${rel(path, pathOf(t.id))}">${esc(t.name)}</a>`).join("")}</div>`;
     }
+    // '한반도 지형'은 영월의 땅 모양 이름이기도 하고 한반도 전체의 지형이라는 뜻이기도 해서, 다른 뜻으로 온 사람에게 길을 알려 준다(그림 바로 위)
+    if (id === "s-hanbando") {
+      const was = body;
+      body = body.replace(/(<figure)/, `<p class="note-box">이 페이지는 강원 영월에 있는 한반도 모양의 땅을 설명해요. 한반도 전체의 산맥과 강을 입체로 보려면 <a href="${rel(path, "learn/3d-map.html")}">한국 입체지도 보는 법</a>으로 가세요.</p>$1`);
+      if (body === was) warn("영월 한반도 지형 안내 상자를 넣지 못함");
+    }
     body += `</article>`;
     const sec = SECTION[type];
     return {
@@ -749,10 +757,10 @@ ${o.body}
     G.regions.forEach(r => (r.basis || []).forEach(b => { const x = itemOf(b); if (x && !seenBasis.has(b) && seenBasis.add(b)) shapes.push({ k: "pt", c: x.c, color: PCOL[x.kind] || "#b0402a", r: 0.22, label: plain(x.name), ls: 0.62 }); }));
     const fig = svgMap(path, shapes, { minW: 1, noCities: true, maxH: 780, alt: "지역 이름과 기준이 된 고개·저수지 지도", caption: "지역 이름(갈색)과 기준이 된 고개·저수지(점), 경계가 된 산맥(선)." });
     const rows = G.regions.map(r => `<tr><td><a href="#${r.id}">${esc(r.name)}</a></td><td>${esc(r.sub)}</td><td>${esc(r.rule)}</td><td>${(r.basis || []).map(b => itemOf(b) ? `<a href="${rel(path, pathOf(b))}">${esc(itemOf(b).name)}</a>` : "").join(" · ") || "-"}</td></tr>`).join("");
-    const head = `<div class="kind">지역 구분</div><h1>지역 이름은 무엇을 기준으로 나눴을까</h1>
+    const head = `<div class="kind">지역 구분</div><h1>지역 이름은 무엇을 기준으로 붙었을까</h1>
 <p class="lead">관북·관서·관동, 호서·호남·영남 같은 전통 지역 이름은 대부분 <b>고개(관문)·저수지·강</b>을 기준으로 붙었습니다. 예를 들어 영남은 조령(문경새재)·죽령의 남쪽이고, 관동은 흔히 철령관의 동쪽으로 설명합니다(고려 때 관내도의 동쪽이라는 설도 있음). 기준이 된 곳과 함께 한눈에 정리했습니다.</p>`;
     const top = `<a class="cta" href="${mapHref(path, "s=yeongnam")}">3D 지도에서 지역 이름 켜고 보기 →</a><div class="tbl-wrap"><table class="cmp"><thead><tr><th>지역 이름</th><th>옛 도</th><th>나뉜 기준</th><th>기준이 된 곳</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-    return combined({ path, title: "지역 이름의 기준 – 관북·관서·관동·호서·호남·영남은 어떻게 나뉘었나", desc: "관북·관서·관동(철령관 또는 관내도), 영동·영서(대관령), 호서(의림지 또는 금강), 호남(벽골제 또는 금강), 영남(조령·죽령)처럼 전통 지역 이름이 어떤 고개·저수지·강을 기준으로 나뉘었는지 여러 설과 함께 지도와 표로 정리했습니다.", h1: "지역 이름의 기준", crumb: "지역 이름의 기준", head, fig, top, ids: G.regions.map(r => r.id), mapHash: "s=yeongnam" });
+    return combined({ path, title: "지역 이름의 기준 – 관북·관서·관동·호서·호남·영남은 어떻게 나뉘었나", desc: "관북·관서·관동(철령관 또는 관내도), 영동·영서(대관령), 호서(의림지 또는 금강), 호남(벽골제 또는 금강), 영남(조령·죽령)처럼 전통 지역 이름이 어떤 고개·저수지·강을 기준으로 붙었는지 여러 설과 함께 지도와 표로 정리했습니다.", h1: "지역 이름의 기준", crumb: "지역 이름의 기준", head, fig, top, ids: G.regions.map(r => r.id), mapHash: "s=yeongnam" });
   }
 
   function sidoPage() {
@@ -834,7 +842,7 @@ ${exam}<p class="src-note">경계: <a href="${esc(G.sidoSource.url)}">${esc(G.si
   function termsPage() {
     const path = "learn/terms.html";
     const head = `<div class="kind">용어 사전</div><h1>한국지리 지형 용어 사전</h1>
-<p class="lead">교과서와 수능 한국지리에 나오는 지형 용어 ${G.terms.length}개를 쉬운 말로 풀고, 지도에서 볼 수 있는 예시 장소를 붙였습니다.</p>
+<p class="lead">한국지리 교과서에 나오는 지형 용어 ${G.terms.length}개를 쉬운 말로 풀고, 지도에서 볼 수 있는 예시 장소를 붙였습니다.</p>
 <div class="toc">${G.terms.map(t => `<a class="chip" href="#${t.id}">${esc(t.name)}</a>`).join("")}</div>`;
     const url = SITE + path;
     return combined({ path, title: "한국지리 지형 용어 사전 – 동고서저·감입 곡류·석호·분수계 뜻과 예시", desc: `동고서저, 경동성 요곡 운동, 1·2차 산맥, 백두대간, 유역과 분수계, 감입 곡류, 석호 등 한국지리 지형 용어 ${G.terms.length}개의 뜻을 쉬운 말로 풀고 지도 예시를 붙였습니다.`, h1: "한국지리 지형 용어 사전", crumb: "용어 사전", head, ids: G.terms.map(t => t.id), ldType: "DefinedTermSet",
@@ -902,10 +910,11 @@ ${ids.length ? `<div class="related">${ids.map(id => `<a class="chip" href="${re
     const sec = (id, title, intro, cards) => `<section class="sec" id="${id}"><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ""}<div class="cards">${cards}</div></section>`;
     const peaks = G.peaks.slice().sort((a, b) => b.h - a.h);
     const siteGroups = Object.entries(G.siteCats).map(([k, c]) => [c.name, G.sites.filter(s => s.cat === k)]).filter(([, l]) => l.length);
-    const body = `<article class="doc"><div class="kind">설명 모아 보기</div><h1>강·산·지형 설명 모아 보기</h1>
-<p class="lead">3D 지도 속 설명을 글로 읽을 수 있게 모았습니다. 강이 어디서 시작해 어디서 이름이 바뀌는지, 산맥과 산은 어디에 있고 얼마나 높은지, 지역 이름은 무엇을 기준으로 나뉘었는지 찾아보세요. 페이지마다 <b>3D 지도에서 보기</b> 버튼이 있습니다.</p>
-${fig}<a class="cta" href="${mapHref(path)}">3D 지형 지도 열기 →</a>
-<nav class="toc" aria-label="차례">${[["tour", "주제 투어"], ["river", "강"], ["range", "산맥"], ["peak", "산"], ["point", "고개·발원지"], ["landform", "지형 사례"], ["overview", "한눈에 보기"], ["territory", "우리 영역"]].map(([a, n]) => `<a class="chip" href="#${a}">${n}</a>`).join("")}</nav>
+    const body = `<article class="doc"><div class="kind">설명 모아 보기</div><h1>우리나라 강·산·지형 설명 모아 보기</h1>
+<p class="lead">한국지리를 공부할 때 찾아볼 수 있게, 3D 지도 속 설명을 글로 모았습니다. 강이 어디서 시작해 어디서 이름이 바뀌는지, 산맥과 산은 어디에 있고 얼마나 높은지, 영남·호남 같은 지역 이름은 무엇을 기준으로 붙었는지 찾아보세요. 항목 페이지마다 <b>3D 지도에서 ○○ 보기</b> 버튼이 있습니다.</p>
+${fig}<a class="cta" href="${mapHref(path)}">3D 지도 열기 →</a>
+<nav class="toc" aria-label="차례">${[["start", "처음이라면"], ["tour", "주제 투어"], ["river", "강"], ["range", "산맥"], ["peak", "산"], ["point", "고개·발원지"], ["landform", "지형 사례"], ["overview", "한눈에 보기"], ["territory", "우리 영역"]].map(([a, n]) => `<a class="chip" href="#${a}">${n}</a>`).join("")}</nav>
+${sec("start", "처음이라면", "", [["learn/3d-map.html", "한국 입체지도 보는 법", "지도 움직이는 법과 산 높이 키우기"], ["learn/quiz.html", "한국 지리 퀴즈", `지도에서 찾고 보기에서 고르는 ${G.quiz.length}문제`], ["learn/blank-map.html", "한국 지리 백지도", "산맥·강·산 이름 쓰기와 인쇄"]].map(([p, n, s]) => `<a href="${rel(path, p)}"><b>${n}</b><span>${s}</span></a>`).join(""))}
 ${sec("tour", "주제 투어 (글로 읽기)", "한 주제를 순서대로 따라가는 설명입니다.", G.tours.map(t => `<a href="${rel(path, `learn/tour/${t.id}.html`)}"><b>${esc(t.title)}</b><span>${esc(cut(t.summary, 58))}</span></a>`).join(""))}
 ${sec("river", "강", `발원지·길이·하구와 이름이 바뀌는 곳. <a href="${rel(path, "learn/river/")}">주요 강 길이·발원지 표로 보기 →</a>`, G.rivers.map(r => cardLink(path, r.id)).join(""))}
 ${sec("range", "산맥 · 산줄기", `1차 산맥은 높고 이어지며, 2차 산맥은 낮고 끊기는 곳이 많습니다. <a href="${rel(path, "learn/range/")}">산맥 지도와 종류 표로 보기 →</a>`, G.ranges.map(r => cardLink(path, r.id, `${r.order === 1 ? "1차" : "2차"} 산맥`)).concat(cardLink(path, G.baekdu.id, "산경표의 산줄기")).join(""))}
@@ -915,7 +924,7 @@ ${sec("point", "고개 · 발원지 · 합류점 · 저수지", `지역 이름�
 ${sec("overview", "한눈에 보기", "", [["learn/river/", "우리나라 강 지도와 길이", "주요 강의 발원지·하구·길이"], ["learn/peak/", "우리나라 높은 산", `주요 산 ${G.peaks.length}곳 높이 순서`], ["learn/range/", "우리나라 산맥 지도", "1차 산맥·2차 산맥 종류"], ["learn/point/", "주요 고개 높이와 위치", "고개·발원지·합류점·저수지"], ["learn/landform/", "대표 지형 사례", `지형 사례 ${G.sites.length}곳의 위치`], ["learn/territory/", "우리나라의 영역", "영해·EEZ·영공과 영토의 끝"], ["learn/regions.html", "지역 이름의 기준", "관북·관서·관동·호서·호남·영남"],["learn/sido.html", "도 이름의 유래", "경상=경주+상주, 전라=전주+나주"], ["learn/basins.html", "강의 유역", "유역 면적 비교와 분수계"], ["learn/parks.html", "국립공원 24곳", "지정 순서·유형·면적"], ["learn/terms.html", "지형 용어 사전", `용어 ${G.terms.length}개`]].map(([p, n, s]) => `<a href="${rel(path, p)}"><b>${n}</b><span>${s}</span></a>`).join(""))}
 ${sec("territory", "우리 영역: 바다·하늘·땅의 끝", `<a href="${rel(path, "learn/territory/")}">영해·배타적 경제 수역·영토의 끝을 표로 보기 →</a>`,G.zones.map(z => cardLink(path, z.id)).concat(G.extremes.map(x => cardLink(path, x.id, x.place)), cardLink(path, "p38", "위도로 그은 경계"), G.mdl ? cardLink(path, "mdl", "1953년 정전 당시 전선") : "").join(""))}
 <p class="note-box">자료의 출처와 정확도, 이 사이트를 만든 이유는 <a href="${rel(path, "learn/about.html")}">만든 이유·자료 출처</a>에 있습니다.</p></article>`;
-    return { path, html: page({ path, title: `강·산·지형 설명 모아 보기 – 한국지리 3D 지형 학습 | ${NAME}`, ogTitle: "강·산·지형 설명 모아 보기", desc: "한강·낙동강 같은 강의 발원지와 하구, 태백산맥·소백산맥, 높은 산 높이 순서, 고개와 지역 이름의 기준, 대표 지형을 쉬운 설명과 3D 지도로 정리했습니다. 초·중·고 학생과 지리가 궁금한 누구나.", h1: "강·산·지형 설명 모아 보기", body, ldType: "CollectionPage", ogType: "website" }) };
+    return { path, html: page({ path, title: `한국지리 공부 – 산맥·강·산·지형 설명 모음 | ${NAME}`, ogTitle: "한국지리 공부 – 산맥·강·산·지형 설명 모음", desc: "우리나라 강의 발원지, 산맥 지도, 높은 산 순서, 지역 이름의 기준, 대표 지형을 쉬운 말로 정리했습니다. 3D 지도로도 볼 수 있습니다.", h1: "우리나라 강·산·지형 설명 모아 보기", body, ldType: "CollectionPage", ogType: "website" }) };
   }
 
   function aboutPage() {
@@ -939,8 +948,204 @@ ${G.datasets.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${G.datasetUrl && G.d
 <p>궁금한 점이 있거나 지도와 설명에서 틀린 곳, 바뀐 자료를 발견하면 <a href="${rel(path, "learn/board.html")}">게시판</a>에 남겨 주세요. 가입하지 않아도 쓸 수 있고, 다른 사람 글에 댓글을 달아 함께 이야기할 수도 있습니다. 확인해서 고치면 그 글에 댓글로 알려 드립니다. 게시판 글은 패들렛(Padlet)이라는 서비스에 저장되고 누구나 볼 수 있으니, 이름·학교·연락처 같은 개인정보는 적지 말고, 얼굴이나 이름·학교가 보이는 사진·영상도 올리지 마세요.</p>
 <h2 id="maker">만든 사람</h2>
 <p>이 사이트는 <b>${esc(G.feedback.author)}</b>가 만들고 고칩니다.</p>
-<a class="cta" href="${mapHref(path)}">3D 지형 지도 열기 →</a></article>`;
+<a class="cta" href="${mapHref(path)}">3D 지도 열기 →</a></article>`;
     return { path, html: page({ path, title: `만든 이유와 자료 출처·정확도 | ${NAME}`, ogTitle: "만든 이유와 자료 출처·정확도", desc: "한반도 지형 학습 지도를 만든 이유, 누구를 위한 사이트인지, 강·산·경계 자료의 출처와 정확도(공식 자료·문헌값·근사·참고용), 기준 시점을 정리했습니다.", h1: "만든 이유와 자료 출처", self: "만든 이유·자료 출처", body, ldType: "AboutPage", ogType: "website" }) };
+  }
+
+  // ---------- 처음 온 사람을 위한 안내 페이지: 입체지도 보는 법 · 지리 퀴즈 · 백지도 ----------
+  // 입체 그림(learn/img/*.jpg)은 공개 고도 자료(App.demTile)에 높이별 색을 직접 입혀 찍은 것이라 바탕 지도 회사의 그림이 들어 있지 않다
+  const PICS = {
+    korea: { f: "learn/img/korea-3d-relief-map.jpg", w: 1280, h: 1200 },
+    taebaek: { f: "learn/img/taebaek-3d.jpg", w: 1280, h: 840 },
+    jeju: { f: "learn/img/jeju-3d.jpg", w: 1280, h: 760 },
+    seorak1: { f: "learn/img/seorak-height-1x.jpg", w: 960, h: 600 },
+    seorak35: { f: "learn/img/seorak-height-35x.jpg", w: 960, h: 600 },
+    rangesMap: { f: "learn/img/korea-mountain-ranges-map.jpg", w: 1364, h: 1929 }, rangesBlank: { f: "learn/img/korea-mountain-ranges-blank-map.jpg", w: 1364, h: 1929 },
+    riversMap: { f: "learn/img/korea-rivers-map.jpg", w: 1364, h: 1929 }, riversBlank: { f: "learn/img/korea-rivers-blank-map.jpg", w: 1364, h: 1929 },
+    peaksMap: { f: "learn/img/korea-mountains-map.jpg", w: 1364, h: 1929 }, peaksBlank: { f: "learn/img/korea-mountains-blank-map.jpg", w: 1364, h: 1929 }
+  };
+  // A4 그림(이름 지도·백지도) 여섯 장에 적힌 번호의 차례. 그림은 이 자료로 미리 만들어 둔 것이라, 자료가 바뀌면 그림도 다시 만들어야 한다
+  const SHEET = {
+    ranges: { name: "산맥", unit: "개", ids: ["nangnim", "hamgyeong", "macheollyeong", "gangnam", "jeogyuryeong", "myohyang", "eonjin", "myeorak", "masikryeong", "gwangju", "taebaek", "charyeong", "sobaek", "noryeong"] },
+    rivers: { name: "강", unit: "개", ids: ["amnok", "duman", "cheongcheon", "daedong", "imjin", "bukhan", "namhan", "hangang", "geumgang", "mangyeong", "dongjin", "yeongsan", "seomjin", "nakdong", "namgang", "hyeongsan"] },
+    peaks: { name: "산", unit: "곳", ids: ["baekdu", "gwanmo", "nangnimsan", "geumgangsan", "seorak", "odae", "bukhansan", "taebaeksan", "sobaeksan", "songni", "gyeryong", "deogyu", "jiri", "mudeung", "halla"] }
+  };
+  const PIC_KEY = "q5klz8"; // 그림을 만들 때의 자료(산맥·강·산의 이름, 높이, 자리)를 줄인 값
+  const picKey = () => { let h = 7; const s = JSON.stringify([G.ranges.map(r => [r.id, r.name, r.order, r.c]), G.rivers.map(r => [r.id, r.name, r.kind, r.sea, r.c]), G.peaks.map(q => [q.id, q.name, q.h, q.c])]); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  if (picKey() !== PIC_KEY) warn("산맥·강·산 자료가 바뀌어 learn/img/ 의 그림을 다시 만들어야 합니다: 새 값 " + picKey());
+  const pic = (from, k, alt, cap, first) => `<figure class="pic"><img src="${rel(from, PICS[k].f)}" width="${PICS[k].w}" height="${PICS[k].h}" alt="${esc(alt)}"${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"><figcaption>${cap}</figcaption></figure>`;
+  // A4 그림: 누르면 원래 크기로 열린다
+  const sheetPic = (from, k, alt, cap, first) => `<figure class="pic sheet-pic"><a href="${rel(from, PICS[k].f)}"><img src="${rel(from, PICS[k].f)}" width="${PICS[k].w}" height="${PICS[k].h}" alt="${esc(alt)}"${first === true ? ' fetchpriority="high"' : first ? "" : ' loading="lazy"'} decoding="async"></a><figcaption>${cap}</figcaption></figure>`;
+  const SHEET_ALT = { ranges: ["낭림산맥·함경산맥·태백산맥·소백산맥 같은 1차 산맥과 차령산맥·노령산맥 같은 2차 산맥의 이름이 적힌 우리나라 산맥 지도", "산맥 이름을 지우고 1번부터 14번까지 번호를 찍은 우리나라 산맥 백지도. 오른쪽에 이름을 쓰는 칸이 있다"],
+    rivers: ["압록강·두만강·대동강·한강·금강·낙동강·섬진강·영산강의 이름이 적힌 우리나라 강 지도", "강 이름을 지우고 1번부터 16번까지 번호를 찍은 우리나라 강 백지도. 오른쪽에 이름을 쓰는 칸이 있다"],
+    peaks: ["백두산·한라산·지리산·설악산 같은 산 15곳의 이름과 높이가 적힌 우리나라 산 지도", "산 이름을 지우고 1번부터 15번까지 번호를 찍은 우리나라 산 백지도. 오른쪽에 이름을 쓰는 칸이 있다"] };
+  // 산맥·강·산 모음 페이지의 'A4 그림' 묶음
+  const sheetPair = (from, k) => { const s = SHEET[k]; return `<h2 id="print">저장하고 인쇄할 그림 (A4)</h2>
+<div class="pics">${sheetPic(from, k + "Map", SHEET_ALT[k][0], `<b>우리나라 ${s.name} 지도</b>: ${s.name} ${s.ids.length}${s.unit}의 이름을 적은 그림입니다.`)}${sheetPic(from, k + "Blank", SHEET_ALT[k][1], `<b>우리나라 ${s.name} 백지도</b>: 이름을 쓰는 칸이 있습니다. <a href="${rel(from, "learn/blank-map.html#" + k)}">정답과 인쇄하는 법</a>`)}</div>
+<p class="src-note">그림을 누르면 크게 열립니다. 선은 대략 그린 것(근사)입니다. ${PIC_SRC}</p>`; };
+  const PIC_SRC = `고도: AWS Terrain Tiles, 강·산 위치: © ${OSM_LINK} 기여자.`;
+  const go = (from, hash, label) => `<a class="chip go" href="${mapHref(from, hash)}">${label}</a>`;
+  const linkTo = (from, id, label) => `<a href="${rel(from, pathOf(id))}">${esc(label || plain(itemOf(id).name))}</a>`;
+  const cardsTo = (from, list) => `<div class="cards">${list.map(([h, n, d]) => `<a href="${/^#/.test(h) ? mapHref(from, h.slice(1)) : rel(from, h)}"><b>${esc(n)}</b><span>${esc(d)}</span></a>`).join("")}</div>`;
+  const qna = list => list.map(([q, a]) => `<h3>${esc(q)}</h3><p>${a}</p>`).join("\n");
+
+  function map3dPage() {
+    const path = "learn/3d-map.html", H1 = "한국 입체지도 보는 법";
+    const t1 = G.tours.find(t => t.id === "t1"), halla = itemOf("halla"), bd = itemOf("baekdu"), so = itemOf("seorak");
+    const n = itemOf("ex-north"), s = itemOf("ex-south");
+    const span = Math.round((n.c[1] - s.c[1]) * 111.2 / 100) * 100; // 남북 끝의 위도 차로 잰 거리(백 km 단위)
+    const body = `<article class="doc"><div class="kind">안내</div><h1>${H1}</h1>
+<p class="lead">입체지도는 땅의 높낮이를 입체로 나타낸 지도예요. 이 사이트의 3D 입체지도로 한반도 전체를 돌리고 기울여 보면, 산맥이 어디로 뻗고 강이 왜 그쪽으로 흐르는지 한눈에 들어와요. 따로 사거나 설치하지 않아도 인터넷 브라우저에서 무료로 볼 수 있어요.</p>
+${pic(path, "korea", "한반도 입체지도. 태백산맥·소백산맥·낭림산맥·함경산맥과 압록강·한강·금강·낙동강, 백두산·설악산·지리산·한라산, 울릉도와 독도가 보인다", `한반도 입체지도. 낮은 땅은 옅은 연두색, 높은 땅은 갈색이에요. 높낮이가 잘 보이도록 산 높이를 실제의 3배로 키워 그렸어요. 산맥 선과 강 선은 대략 그린 것(<b>근사</b>)이고, 색은 이 그림에만 입힌 것이라 3D 지도의 바탕색과는 달라요. ${PIC_SRC}`, true)}
+<a class="cta" href="${mapHref(path)}">3D 입체지도 열기 →</a><p class="cta-sub">로그인 없이 바로 열려요.</p>
+<h2 id="see">입체로 보면 바로 보이는 것</h2>
+<h3>동쪽이 높고 서쪽이 낮아요</h3>
+<p>${linkTo(path, "taebaek")}이 동해 쪽으로 치우쳐 있어요. 그래서 동쪽(영동)은 바다까지 가파르게 떨어지고, 서쪽(영서)은 천천히 낮아져요. 한강이나 금강 같은 큰 강이 서쪽으로 길게 흐르는 까닭도 여기에 있어요.</p>
+${pic(path, "taebaek", "태백산맥 입체지도. 산줄기 오른쪽 영동은 동해까지 가파르고, 왼쪽 영서는 넓게 이어지는 산지다", `남쪽에서 북쪽을 바라본 태백산맥. 태백산맥 선의 오른쪽이 영동, 왼쪽이 영서예요. 태백산에서 왼쪽으로 갈라진 선은 소백산맥이에요. 산 높이는 실제의 1.8배로 키웠고, 선은 대략 그린 거예요. ${PIC_SRC}`)}
+<p class="links">${go(path, "tour=t1", "3D 지도에서 따라가 보기")} <a href="${rel(path, "learn/tour/t1.html")}">글로 읽기: ${esc(t1.title)}</a></p>
+<h3>제주도는 한가운데가 솟은 화산섬이에요</h3>
+<p>제주도는 바닷가에서 ${linkTo(path, "halla")}(${fmt(halla.h)}m)까지 천천히 높아져요. 방패를 엎어 놓은 것처럼 완만한 이런 화산을 <b>순상 화산</b>이라고 해요. 꼭대기 가까이는 더 가파르게 솟아 있어요. 둘레에 볼록볼록 솟은 작은 봉우리들은 <b>오름</b>(기생 화산)이에요.</p>
+${pic(path, "jeju", "제주도 입체지도. 가운데 한라산이 솟아 있고 둘레에 작은 오름이 흩어져 있다", `남쪽에서 바라본 제주도. 산 높이는 실제의 1.8배로 키웠어요. ${PIC_SRC}`)}
+<p class="links">${go(path, "s=halla", "3D 지도에서 한라산 보기")} <a href="${rel(path, "learn/landform/")}">화산·해안·동굴 같은 대표 지형 ${G.sites.length}곳</a></p>
+<h2 id="height">산 높이를 키워서 보는 까닭</h2>
+<p>우리나라는 북쪽 끝(함북 온성)에서 남쪽 끝(제주 마라도)까지 남북으로 ${fmt(span)}km쯤 되는데, 가장 높은 백두산은 ${fmt(bd.h)}m로 3km도 안 돼요. 그래서 실제 비율 그대로 그리면 산이 납작해 보여요. 입체지도가 높이를 키워서 보여 주는 까닭이에요. 아래 두 그림은 같은 자리에서 본 설악산(${fmt(so.h)}m)이에요.</p>
+<div class="pics">${pic(path, "seorak1", "산 높이를 실제 비율 그대로 그린 설악산 입체지도", "<b>1배</b>: 실제 비율 그대로")}${pic(path, "seorak35", "산 높이를 3.5배로 키워 그린 설악산 입체지도", "<b>3.5배</b>: 모양은 또렷하지만 실제보다 훨씬 가팔라 보여요")}</div>
+<p>이 사이트의 지도는 처음에 산 높이를 실제의 1.8배로 키운 모습으로 열려요. 메뉴의 <b>화면 설정</b>에 있는 <b>산 높이</b> 막대로 1배부터 3.5배까지 바꿀 수 있어요. 산줄기의 모양을 익힐 때는 키우고, 산이 실제로 얼마나 가파른지 짐작할 때는 1배로 낮춰 보세요.</p>
+<h2 id="move">지도 움직이는 법</h2>
+<div class="tbl-wrap"><table class="cmp move-table"><thead><tr><th>하고 싶은 것</th><th>컴퓨터</th><th>휴대폰·태블릿</th></tr></thead><tbody>
+<tr><th scope="row">옮기기</th><td>왼쪽 버튼으로 끌기</td><td>한 손가락으로 끌기</td></tr>
+<tr><th scope="row">돌리기</th><td>오른쪽 버튼으로 좌우로 끌기</td><td>두 손가락으로 돌리기</td></tr>
+<tr><th scope="row">기울이기</th><td>오른쪽 버튼으로 위아래로 끌기</td><td>두 손가락으로 위아래로 밀기</td></tr>
+<tr><th scope="row">크게·작게</th><td>마우스 휠 굴리기</td><td>두 손가락 벌리기·오므리기</td></tr>
+</tbody></table></div>
+<p>오른쪽 버튼이 없으면 Ctrl을 누른 채 왼쪽 버튼으로 끌어도 돼요. 지도 왼쪽 위(휴대폰은 왼쪽 아래)의 <b>자동 회전</b>을 누르면 지금 보는 곳을 중심으로 천천히 돌아가요. 위에서 똑바로 내려다보는 보통 지도로 보려면 화면 설정에서 <b>위에서 (평면)</b>을 고르세요.</p>
+<h2 id="do">입체지도로 할 수 있는 것</h2>
+<ul>
+<li><b>눌러서 읽기</b>: 강 ${G.rivers.length}개, 산맥 ${G.ranges.length}개, 산 ${G.peaks.length}곳, 대표 지형 ${G.sites.length}곳을 누르면 쉬운 설명부터 나와요. <a href="${rel(path, "learn/")}">글로 모아 보기</a></li>
+<li><b>따라가 보기</b>: <b>주제 투어</b>의 <b>강 따라가기</b>에서 한강·낙동강 같은 큰 강 ${G.follow.length}개를 물이 시작되는 곳부터 바다까지 따라 내려가요.</li>
+<li><b>잘라 보기</b>: 두 곳을 찍으면 그 사이를 칼로 자른 듯 높낮이를 그래프로 보여 줘요(지형 단면도).</li>
+<li><b>바꿔 보기</b>: 메뉴의 <b>화면 설정</b>에서 바탕 지도를 <b>지형</b>(땅 모양), <b>지명</b>(도시·도로 이름), <b>항공사진</b>(하늘에서 찍은 사진), <b>음영</b>(그늘만)으로 바꿀 수 있어요.</li>
+<li><b>맞혀 보기</b>: <a href="${rel(path, "learn/quiz.html")}">한국 지리 퀴즈</a>와 <a href="${rel(path, "learn/blank-map.html")}">산맥·강·산 백지도</a>로 익힌 것을 확인해요.</li>
+</ul>
+<h2 id="others">이럴 때는 이 지도</h2>
+<p>우리나라를 3D로 볼 수 있는 무료 지도는 여럿 있어요. 하고 싶은 일에 맞게 골라 쓰세요.</p>
+<div class="tbl-wrap"><table class="cmp move-table"><thead><tr><th>하고 싶은 일</th><th>알맞은 지도</th></tr></thead><tbody>
+<tr><th scope="row">산맥과 강을 쉬운 설명과 퀴즈로 배우기</th><td><b>이 사이트</b>. 공식 지도는 아니고, 건물 모양이나 길 찾기는 없어요.</td></tr>
+<tr><th scope="row">건물까지 입체로 보고 거리와 넓이 재기</th><td><a href="https://www.vworld.kr/" rel="noopener">브이월드</a>(국토교통부). 서울은 <a href="https://smap.seoul.go.kr/" rel="noopener">S-Map</a>(서울시)이 더 자세해요.</td></tr>
+<tr><th scope="row">다른 나라까지 이어서 보기</th><td><a href="https://earth.google.com/web/" rel="noopener">구글 어스</a>. 위성 사진을 입체로 보여 줘요.</td></tr>
+<tr><th scope="row">나라에서 펴낸 지도책으로 깊이 읽기</th><td><a href="https://nationalatlas.ngii.go.kr/" rel="noopener">대한민국 국가지도집</a>(국토지리정보원). 3D 지도는 아니에요.</td></tr>
+<tr><th scope="row">등고선 지형도와 옛 지도 찾기</th><td><a href="https://map.ngii.go.kr/mn/mainPage.do" rel="noopener">국토정보플랫폼</a>(국토지리정보원)</td></tr>
+<tr><th scope="row">길 찾기</th><td>카카오맵, 네이버 지도</td></tr>
+</tbody></table></div>
+<p class="src-note">2026년 12월에 확인한 내용이에요. 이 사이트도 항공사진과 유역·시도 경계 같은 자료 일부를 브이월드에서 받아 써요. <a href="${rel(path, "learn/about.html")}">자료 출처</a></p>
+<h2 id="faq">자주 묻는 것</h2>
+${qna([
+      ["벽에 거는 입체지도도 있나요?", "아니요. 여기는 손으로 만지는 입체지도가 아니라 화면에서 돌려 보는 지도예요. 파는 물건은 없고, 모두 무료로 볼 수 있어요."],
+      ["휴대폰에서도 되나요?", "네. 휴대폰·태블릿·컴퓨터에서 열려요. 지도를 보면서 받아 오기 때문에 인터넷이 필요해요. 아주 오래된 기기나, 지도 프로그램 주소를 막아 둔 학교·회사 인터넷에서는 안 열릴 수도 있어요."],
+      ["북한 땅도 입체로 보이나요?", `네. ${linkTo(path, "baekdu")}, ${linkTo(path, "nangnim")}, ${linkTo(path, "amnok")}, ${linkTo(path, "duman")}까지 한반도 전체가 나와요. 울릉도와 독도도 있어요.`],
+      ["영월의 '한반도 지형'을 찾고 있어요", `강이 크게 휘돌아 한반도 모양이 된 영월의 땅은 <a href="${rel(path, "learn/landform/hanbando.html")}">영월 한반도 지형</a> 페이지에 따로 있어요. 이 페이지는 한반도 전체를 보는 지도를 설명해요.`],
+      ["높이와 위치는 얼마나 정확한가요?", `산 높이는 국토지리정보원이 잰 높이나 교과서·백과사전에 실린 값을 적었어요. 땅의 모양은 여러 나라의 고도 자료를 합친 공개 자료로 그려서 작은 봉우리나 골짜기는 뭉개져 보일 수 있어요. 강과 산맥의 선은 대략 그린 것이라 실제와 조금 달라요. 공부할 때 쓰는 지도이니 길 찾기나 등산, 측량에는 쓰지 마세요. <a href="${rel(path, "learn/about.html#accuracy")}">자료의 정확도 자세히 보기</a>`]
+    ])}
+</article>`;
+    return { path, html: page({ path, title: `${H1} – 산맥과 강을 3D로 | ${NAME}`, ogTitle: `${H1} – 산맥과 강을 3D로`, h1: H1, self: "입체지도 보는 법", body, img: PICS.korea, imgAlt: "산맥과 강, 산 이름이 적힌 한반도 입체지도",
+      desc: "우리나라를 3D 입체지도로 돌려 보는 방법과 산 높이를 키워서 보는 까닭을 그림으로 설명했어요. 설치나 로그인 없이 무료로 볼 수 있어요." }) };
+  }
+
+  // 퀴즈 보기의 순서를 늘 같은 방법으로 섞는다(원래 자료는 정답이 맨 앞에 있고, 페이지를 다시 만들 때마다 달라지면 '고친 날'이 바뀐다)
+  const fixedOrder = (id, n) => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 16) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const QKIND = { river: "강", mount: "산·산맥", region: "지역 구분", landform: "지형 사례", climate: "기후", suneung: "수능형" };
+  const posOf = it => it.label || (Array.isArray(it.c[0]) ? it.c[Math.floor(it.c.length / 2)] : it.c); // js/blank.js 의 번호 자리와 같다
+  // 이름 없는 바탕: 산맥과 강의 선만 그린다. set 이 있으면 그 선을 진하게
+  const bareLines = (main, ids) => G.ranges.map(r => ({ k: "line", c: r.c, color: RCOL[r.order], w: main === "ranges" && ids.includes(r.id) ? 3.6 : 1.8 }))
+    .concat(G.rivers.map(r => ({ k: "line", c: r.c, color: main === "rivers" && ids.includes(r.id) ? "#0d4f8a" : "#5a9bd0", w: main === "rivers" && ids.includes(r.id) ? 3.2 : 1.6 })))
+    .sort((a, b) => a.w - b.w);
+
+  function quizPage() {
+    const path = "learn/quiz.html", H1 = "한국 지리 퀴즈", Q = G.quiz;
+    const cnt = k => Q.filter(q => q.scope === k).length, typ = k => Q.filter(q => q.type === k).length;
+    if (typ("click") + typ("mc") + typ("abc") !== Q.length || Object.keys(QKIND).reduce((a, k) => a + cnt(k), 0) !== Q.length) warn("퀴즈 안내 페이지: 모르는 문제 종류나 분야가 생김(js/data/quiz.js)");
+    const SC = [["river", "강의 자리와 발원지, 흘러드는 바다"], ["mount", "산맥 찾기, 1차·2차 산맥, 이름난 산"], ["region", "영남·호남·관동, 도 이름의 유래, 영해"], ["landform", "석호·모래 언덕·동굴·주상 절리"], ["climate", "기온·강수량 그래프 읽기, 지역마다 기후가 다른 까닭"], ["suneung", "지도에 찍힌 A~E에서 고르기"]];
+    // 맛보기: 지도 문제 하나와 고르기 문제 여섯
+    const pickQ = id => { const q = Q.find(x => x.id === id); if (!q) throw new Error(`퀴즈 안내 페이지: 맛보기 문제 ${id} 없음(js/data/quiz.js). tools/build-pages.js 의 quizPage 에서 다른 문제로 바꾸세요`); return q; };
+    const abc = pickQ("q081"), L = ["A", "B", "C", "D", "E"];
+    const spots = abc.marks.map(itemOf);
+    const abcFig = svgMap(path, bareLines("", []).map(x => Object.assign(x, { ctx: true })).concat(spots.map((it, i) => ({ k: "pt", c: posOf(it), color: "#1d2830", r: 0.62, num: L[i] }))), { noCities: true, minW: 0.5, alt: "A부터 E까지 다섯 곳이 찍힌, 이름 없는 지도", caption: "산맥(갈색·주황)과 강(파랑)의 이름을 지운 지도입니다." });
+    const MC = ["q036", "q027", "q084", "q046", "q062", "q104"].map(pickQ);
+    const more = q => { const id = q.show && itemOf(q.show) && pathOf(q.show) ? q.show : null; return id ? ` <a href="${rel(path, pathOf(id))}">${esc(plain(itemOf(id).name))} 더 읽기</a>` : ""; };
+    const mcHtml = MC.map(q => `<li><p class="try-q">${esc(q.q)} <small>${QKIND[q.scope]}</small></p><ol class="try-o">${fixedOrder(q.id, q.opts.length).map(j => `<li>${esc(q.opts[j])}</li>`).join("")}</ol><details class="try-a"><summary>정답 보기</summary><p><b>${esc(q.opts[q.a])}</b> ${esc(q.explain)}${more(q)}</p></details></li>`).join("");
+    const body = `<article class="doc"><div class="kind">지도 퀴즈</div><h1>${H1}</h1>
+<p class="lead">산맥·강·산·고개의 자리와 지역 이름, 지형과 기후를 묻는 무료 퀴즈예요. <b>3D 지도에서 직접 찾아 누르거나</b> 보기에서 골라요. 문제는 모두 ${Q.length}개이고 한 번에 10문제씩 나와요. 로그인은 필요 없어요.</p>
+<a class="cta" href="${mapHref(path, "quiz=all")}">10문제 바로 풀기 →</a><p class="cta-sub">시·군 이름이 아니라 산맥·강·지형을 묻는 퀴즈예요.</p>
+<h2 id="pick">분야를 골라서 풀기</h2>
+<p>지리가 처음이면 강과 산·산맥부터 풀어 보세요. 고등학생이라면 기후와 수능형까지 풀면 좋아요.</p>
+${cardsTo(path, SC.map(([k, d]) => [`#quiz=${k}`, `${QKIND[k]} ${cnt(k)}문제`, d]))}
+<h2 id="try">맛보기 문제</h2>
+<p>여기서 먼저 몇 문제 풀어 보세요. <b>정답 보기</b>를 누르면 풀이도 함께 나와요.</p>
+<ol class="try">
+<li><p class="try-q">${esc(abc.q)} <small>${QKIND[abc.scope]}</small></p>${abcFig}<details class="try-a"><summary>정답 보기</summary><p><b>${L[abc.a]}. ${esc(spots[abc.a].name)}</b> ${esc(abc.explain)} 나머지는 ${spots.map((it, i) => i === abc.a ? "" : `${L[i]} ${esc(it.name)}`).filter(Boolean).join(", ")}입니다.</p></details></li>
+${mcHtml}</ol>
+<a class="cta" href="${mapHref(path, "quiz=all")}">지도에서 이어서 풀기 →</a>
+<h2 id="kinds">문제는 세 가지로 나와요</h2>
+<ul>
+<li><b>지도에서 찾기</b> (${typ("click")}문제): 이름표가 숨은 지도에서 강·산맥·산·고개·대표 지형 같은 곳을 직접 찾아 눌러요. 어려우면 <b>보기로 풀기(A~E)</b>로 바꿀 수 있어요.</li>
+<li><b>보기에서 고르기</b> (${typ("mc")}문제): 넷 가운데 하나를 골라요.</li>
+<li><b>수능형</b> (${typ("abc")}문제): 지도에 찍힌 A~E 가운데 설명에 맞는 곳을 골라요.</li>
+</ul>
+<h2 id="review">틀린 문제는 다시 나와요</h2>
+<p>틀린 문제는 <b>오답 노트</b>에 모이고, 다음 날 <b>오늘의 복습</b>에 다시 나와요. 맞힌 문제도 다시 물어요. 맞힐 때마다 다시 나오는 간격이 1일 → 3일 → 7일 → 14일 → 30일로 길어져요. 잊을 때쯤 다시 풀면 오래 기억돼요. 기록은 이 브라우저에만 저장돼서 다른 기기에서는 이어지지 않아요.</p>
+<h2 id="read">풀기 전에 읽으면 좋은 글</h2>
+${cardsTo(path, [["learn/range/", "우리나라 산맥 지도", "1차 산맥과 2차 산맥"], ["learn/river/", "우리나라 강", "발원지·하구·길이"], ["learn/peak/", "우리나라 높은 산", `산 ${G.peaks.length}곳의 높이 순서`], ["learn/regions.html", "지역 이름의 기준", "영남·호남·관동·관북"], ["learn/landform/", "대표 지형 사례", `하천·해안·화산·동굴 같은 지형 ${G.sites.length}곳`], ["learn/terms.html", "지형 용어 사전", `용어 ${G.terms.length}개의 뜻`], ["learn/blank-map.html", "한국 지리 백지도", "이름을 지운 지도에 이름 쓰기"]])}
+</article>`;
+    return { path, html: page({ path, title: `${H1} – 지도에서 산맥·강 찾기 | ${NAME}`, ogTitle: `${H1} – 지도에서 산맥·강 찾기`, h1: H1, self: H1, body, mapHash: "quiz=all", ldType: ["WebPage", "LearningResource"],
+      ldExtra: { learningResourceType: "퀴즈", about: { "@type": "Thing", name: "한국지리" }, isAccessibleForFree: true },
+      desc: `산맥·강·산·지형·기후를 묻는 한국 지리 퀴즈 ${Q.length}문제예요. 지도에서 찾기, 보기에서 고르기, 수능형이 있고, 로그인 없이 무료로 풀 수 있어요.` }) };
+  }
+
+  function blankPage() {
+    const path = "learn/blank-map.html", H1 = "한국 지리 백지도", S = App.blankSets;
+    if (!S) { warn("백지도 페이지: js/blank.js 의 App.blankSets 가 없음"); return null; }
+    const sheet = (k, note, first) => {
+      const s = SHEET[k], list = s.ids.map(itemOf);
+      if (list.some(x => !x)) { warn(`백지도 페이지: ${s.name} 목록에 없는 항목이 있음`); return ""; }
+      return `<section class="sheet" id="${k}"><h2>${s.name} 백지도 (${s.ids.length}${s.unit})</h2>
+${sheetPic(path, k + "Blank", SHEET_ALT[k][1], `${note} 그림을 누르면 크게 열려요.`, first || "바로")}
+<details class="try-a"><summary>정답 보기</summary><ol class="answers">${s.ids.map((id, i) => `<li>${linkTo(path, id, list[i].name)}${k === "peaks" ? ` ${fmt(list[i].h)}m` : ""}</li>`).join("")}</ol></details>
+<p class="links"><a class="chip" href="${rel(path, PICS[k + "Map"].f)}">이름이 적힌 ${s.name} 지도</a>${go(path, `blank=${k}`, `3D 지도에서 이름 써 보기 (${S[k].ids.length}${s.unit})`)}</p></section>`;
+    };
+    for (const k of ["ranges", "rivers", "peaks"]) if (S[k].ids.join() !== SHEET[k].ids.join()) warn("백지도 페이지: 3D 지도 연습(js/blank.js)과 A4 그림의 번호 차례가 다름:", k);
+    // 고개·발원지 묶음에 무엇이 몇 곳 들었는지는 자료에서 센다
+    const kindOf = k => S.points.ids.map(itemOf).filter(p => p.kind === k);
+    if (["pass", "source", "confluence", "reservoir"].reduce((n, k) => n + kindOf(k).length, 0) !== S.points.ids.length) warn("백지도 페이지: 고개·발원지 묶음의 설명을 고쳐야 함(js/blank.js)");
+    const pts = `철령·대관령·조령 같은 고개 ${kindOf("pass").length}곳, 강이 시작되는 발원지 ${kindOf("source").length}곳, 두 강이 만나는 곳 ${kindOf("confluence").length}곳, 옛 저수지 ${kindOf("reservoir").length}곳`; // 답이 되는 이름은 적지 않는다
+    const o1 = G.ranges.filter(r => r.order === 1).map(r => r.name), top = G.peaks.slice().sort((a, b) => b.h - a.h).filter(p => SHEET.peaks.ids.includes(p.id));
+    const body = `<article class="doc blank-doc"><div class="kind">백지도</div><h1>${H1}</h1>
+<p class="lead">이름을 지우고 번호만 찍은 우리나라 지도예요. 산맥 ${SHEET.ranges.ids.length}개, 강 ${SHEET.rivers.ids.length}개, 산 ${SHEET.peaks.ids.length}곳이 A4 한 장씩에 들어 있고 이름을 쓰는 칸도 있어서 바로 인쇄해 쓸 수 있어요. 3D 지도에서 이름을 써넣고 채점할 수도 있어요. 모두 무료예요.</p>
+<nav class="toc" aria-label="차례">${["ranges", "rivers", "peaks"].map(k => `<a class="chip" href="#${k}">${SHEET[k].name}</a>`).join("")}<a class="chip" href="#points">${S.points.name}</a><a class="chip" href="#print">인쇄하는 법</a><a class="chip" href="#tip">외우는 순서</a></nav>
+<p class="noprint">종이에 쓴 답은 그림 아래의 <b>정답 보기</b>로 맞춰 보세요. 3D 지도에서 하는 산맥·강·산 연습도 번호 차례가 같아요.</p>
+${sheet("ranges", "진한 갈색 선은 1차 산맥(높고 이어진 산맥), 주황 점선은 2차 산맥(대체로 낮고 끊기는 곳이 많은 산맥)이에요.", true)}
+${sheet("rivers", "진한 파란 선에 번호를 찍었어요. 6번과 7번이 만나 8번이 돼요.")}
+${sheet("peaks", "번호를 찍은 자리가 산꼭대기예요. 북쪽부터 차례로 번호를 매겼어요.")}
+<section class="noprint" id="points"><h2>${S.points.name} 백지도 (${S.points.ids.length}곳)</h2>
+<p>${pts}이에요. 서로 가까이 붙은 곳이 있어서 종이보다 3D 지도에서 확대해 가며 푸는 편이 좋아요.</p>
+<p class="links">${go(path, "blank=points", `3D 지도에서 ${S.points.name} 이름 써 보기`)}</p></section>
+<section class="noprint" id="print"><h2>인쇄하는 법</h2>
+<ul>
+<li><b>백지도 세 장</b>: 이 페이지를 그대로 인쇄하면 산맥, 강, 산 백지도가 A4 한 장씩 나와요. 정답은 나오지 않아요.</li>
+<li><b>한 장만</b>: 인쇄 창에서 쪽 번호를 고르세요. 1쪽이 산맥, 2쪽이 강, 3쪽이 산이에요.</li>
+<li><b>문제와 정답지까지</b>: 위의 <b>이름 써 보기</b>로 3D 지도를 연 다음 <b>학습지 인쇄</b>를 누르세요. 번호 지도와 고르기 문제, 정답과 풀이가 함께 나와요. 새 창이 막혔다는 말이 나오면 브라우저에서 팝업을 허용해 주세요.</li>
+</ul>
+<p>시·도나 시·군 경계만 있는 행정 구역 백지도는 여기에 없어요. 그런 지도는 국토지리정보원 어린이 지도여행의 <a href="https://www.ngii.go.kr/child/content.do?sq=149" rel="noopener">백지도 내려받기</a>에서 받을 수 있어요. 전국 지도와 시·도별 지도가 있고, 이름이 적힌 지도도 함께 있어요.</p></section>
+<section class="noprint" id="tip"><h2>외우기 쉬운 순서</h2>
+<ul>
+<li><b>산맥</b>: 1차 산맥 ${o1.length}개(${o1.map(esc).join("·")})부터 외우세요. 그다음 북동쪽에서 남서쪽으로 비스듬히 뻗은 2차 산맥을 북쪽부터 차례로 붙이면 돼요. <a href="${rel(path, "learn/range/")}">산맥 지도와 표</a></li>
+<li><b>강</b>: 흘러드는 바다로 묶어 보세요. 두만강·형산강은 동해, 낙동강·섬진강은 남해로 가고, 압록강·대동강·한강·금강·영산강은 황해로 가요. <a href="${rel(path, "learn/river/")}">강 지도와 표</a></li>
+<li><b>산</b>: 높은 순서로 외우면 편해요. 백지도에 나온 산은 ${top.slice(0, 5).map(p => esc(p.name)).join(", ")} 순으로 높아요. <a href="${rel(path, "learn/peak/")}">높이 순서 표</a></li>
+</ul>
+<p>다 외웠으면 <a href="${rel(path, "learn/quiz.html")}">한국 지리 퀴즈</a>로 확인해 보세요.</p></section>
+<p class="src-note noprint">그림의 선은 대략 그린 것(근사)이고, 산맥을 나누는 방법은 책마다 조금씩 달라요. ${PIC_SRC} <a href="${rel(path, "learn/about.html#accuracy")}">자료의 정확도</a></p>
+</article>`;
+    return { path, html: page({ path, title: `${H1} – 산맥·강·산 무료 인쇄 | ${NAME}`, ogTitle: `${H1} – 산맥·강·산 무료 인쇄`, h1: H1, self: H1, body, mapHash: "blank=ranges", bodyClass: "blank-page", img: PICS.rangesBlank, imgAlt: SHEET_ALT.ranges[1],
+      desc: "이름을 지운 우리나라 산맥·강·산 백지도와 정답이에요. A4로 바로 인쇄하거나 3D 지도에서 이름을 써넣고 채점할 수 있어요." }) };
   }
 
   // ---------- 게시판(궁금한 점과 틀린 곳) ----------
@@ -1023,10 +1228,11 @@ ${fig}<a class="cta" href="${mapHref(path)}">3D 지도에서 강 따라가 보�
 <p class="src-note">길이는 자료와 재는 방법(어느 물줄기를 발원지로 볼지, 하구를 어디로 볼지)에 따라 다릅니다. 그래서 길이가 비슷한 강끼리는 자료에 따라 순서가 바뀔 수 있습니다.</p>
 <h2 id="branch">큰 강으로 합쳐지는 물줄기</h2>
 <div class="tbl-wrap"><table class="cmp hub-table"><thead><tr><th>강</th><th>길이</th><th>발원지</th><th>끝 (합류하는 곳)</th><th>참고</th></tr></thead><tbody>${subRows}</tbody></table></div>
+${sheetPair(path, "rivers")}
 ${acc}
 <h2>더 알아보기</h2>
 <ul><li><a href="${rel(path, "learn/basins.html")}">강의 유역과 분수계</a>: 유역 면적 비교</li>${t2 ? `<li><a href="${rel(path, "learn/tour/t2.html")}">주제 투어: ${esc(t2.title)}</a></li>` : ""}<li><a href="${rel(path, pathOf("t-source"))}">발원지</a>와 <a href="${rel(path, pathOf("t-confl"))}">합류점</a>의 뜻</li></ul></article>`;
-    return { path, html: page({ path, title: `우리나라 강 길이 순서와 지도 – 주요 강 발원지·하구 한눈에 | ${NAME}`, ogTitle: "우리나라 강 길이 순서와 지도", h1: "우리나라 주요 강 – 길이·발원지·하구", self: "강", body,
+    return { path, html: page({ path, title: `우리나라 강 길이 순서와 지도 – 주요 강 발원지·하구 한눈에 | ${NAME}`, ogTitle: "우리나라 강 길이 순서와 지도", h1: "우리나라 주요 강 – 길이·발원지·하구", self: "강", body, img: PICS.riversMap, imgAlt: SHEET_ALT.rivers[0],
       desc: cut(`${sure ? `한반도에서 가장 긴 강은 ${mains[0].name}, 남한에서 가장 긴 강은 ${southTop.name}입니다. ` : ""}한강·낙동강·금강·섬진강·영산강 등 주요 강 ${G.rivers.length}개의 길이(하천일람 유로연장·문헌값), 발원지, 하구를 지도와 표로 정리했습니다.`, 155),
       ldExtra: { mainEntity: itemList(mains.map(r => [r.id, r.name]), "바다로 흘러드는 주요 강(긴 순서)") } }) };
   }
@@ -1059,10 +1265,11 @@ ${fig}<a class="cta" href="${mapHref(path)}">3D 지도에서 산 높이 비교�
 <h2 id="list">주요 산 높이 순서</h2>
 <div class="tbl-wrap"><table class="cmp hub-table"><thead><tr><th>순서</th><th>산</th><th>높이</th><th>산맥</th><th>참고</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note-box">이 표는 이 사이트에 실린 주요 산 ${peaks.length}곳만 높은 순서로 늘어놓은 것이라, 우리나라 모든 산의 높이 순위는 아닙니다. 특히 북한 북부(백두산 주변과 함경산맥·마천령산맥·낭림산맥 일대)에는 이 표에 없는 2,000m가 넘는 산이 여럿 더 있습니다(예: 낭림산맥의 최고봉 와갈봉 약 2,260m).</p>
+${sheetPair(path, "peaks")}
 ${acc}
 <h2>더 알아보기</h2>
 <ul><li><a href="${rel(path, "learn/range/")}">우리나라 산맥 지도와 종류</a></li><li><a href="${rel(path, "learn/parks.html")}">국립공원 24곳</a></li><li><a href="${rel(path, pathOf("t-dgsj"))}">동고서저</a>: 동쪽이 높고 서쪽이 낮은 까닭</li></ul></article>`;
-    return { path, html: page({ path, title: `우리나라 높은 산 높이 순서 – 백두산·한라산·지리산 등 주요 산 ${peaks.length}곳 | ${NAME}`, ogTitle: "우리나라 높은 산 높이 순서", h1: `우리나라 높은 산 – 주요 산 ${peaks.length}곳 높이 순서`, self: "산", body,
+    return { path, html: page({ path, title: `우리나라 높은 산 높이 순서 – 백두산·한라산·지리산 등 주요 산 ${peaks.length}곳 | ${NAME}`, ogTitle: "우리나라 높은 산 높이 순서", h1: `우리나라 높은 산 – 주요 산 ${peaks.length}곳 높이 순서`, self: "산", body, img: PICS.peaksMap, imgAlt: SHEET_ALT.peaks[0],
       desc: cut(`${sure ? `한반도에서 가장 높은 산은 백두산(${fmt(peaks[0].h)}m), 남한에서는 한라산(${fmt(south[0].h)}m)·지리산(${fmt(south[1].h)}m)·설악산(${fmt(south[2].h)}m) 순입니다. ` : ""}주요 산 ${peaks.length}곳의 높이와 산맥을 표로 정리하고 높이 자료의 출처를 함께 적었습니다.`, 155),
       ldExtra: { mainEntity: itemList(peaks.map(p => [p.id, `${p.name} ${fmt(p.h)}m`]), "주요 산 높이 순서") } }) };
   }
@@ -1087,11 +1294,12 @@ ${fig}<a class="cta" href="${mapHref(path)}">3D 지도에서 산맥 보기 →</
 <h2 id="list">산맥 한눈에 보기</h2>
 <div class="tbl-wrap"><table class="cmp hub-table"><thead><tr><th>산맥</th><th>구분</th><th>위치와 특징</th><th>주요 산</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="src-note">주요 산은 이 사이트에 실린 산만 적었습니다.</p>
+${sheetPair(path, "ranges")}
 ${acc}
 <h2 id="baekdu">산맥과 백두대간은 어떻게 다를까</h2>
 <p>${esc(term("t-baekdu").def || "")} 산맥은 땅속 지질 구조를 기준으로 나눈 것이고, 백두대간은 <a href="${rel(path, pathOf("t-sanja"))}">산자분수령</a>처럼 물이 갈라지는 능선을 따라 이은 것입니다.</p>
 <ul><li><a href="${rel(path, pathOf(G.baekdu.id))}">백두대간 자세히 보기</a></li>${t1 ? `<li><a href="${rel(path, "learn/tour/t1.html")}">주제 투어: ${esc(t1.title)}</a></li>` : ""}${t4 ? `<li><a href="${rel(path, "learn/tour/t4.html")}">주제 투어: ${esc(t4.title)}</a></li>` : ""}<li><a href="${rel(path, "learn/peak/")}">우리나라 높은 산 높이 순서</a></li></ul></article>`;
-    return { path, html: page({ path, title: `우리나라 산맥 지도 – 1차 산맥·2차 산맥 종류와 위치 | ${NAME}`, ogTitle: "우리나라 산맥 지도 – 1차 산맥·2차 산맥", h1: "우리나라 산맥 지도와 종류", self: "산맥", body,
+    return { path, html: page({ path, title: `우리나라 산맥 지도 – 1차 산맥·2차 산맥 종류와 위치 | ${NAME}`, ogTitle: "우리나라 산맥 지도 – 1차 산맥·2차 산맥", h1: "우리나라 산맥 지도와 종류", self: "산맥", body, img: PICS.rangesMap, imgAlt: SHEET_ALT.ranges[0],
       desc: `태백산맥·함경산맥·소백산맥 같은 1차 산맥 ${n1}개와 광주산맥·차령산맥·노령산맥 같은 2차 산맥 ${n2}개의 위치를 지도로 보고, 산맥마다 주요 산을 표로 정리했습니다. 산맥과 백두대간의 차이도 함께 설명합니다.`,
       ldExtra: { mainEntity: itemList(ordered.map(r => [r.id, r.name]), "한반도의 산맥") } }) };
   }
@@ -1164,7 +1372,7 @@ ${acc}
     const acc = accBox(path, accRows("site", G.sites[0]).map(([b, k, t]) => [k, b, t]).concat([["literature", "지형 설명", "교과서·백과사전의 일반적인 설명입니다."]]));
     const t5 = G.tours.find(t => t.id === "t5"), t7 = G.tours.find(t => t.id === "t7");
     const body = `<article class="doc"><div class="kind">대표 지형</div><h1>대표 지형 사례 – 어디에 있을까</h1>
-<p class="lead">교과서와 수능에 자주 나오는 지형을 실제 장소 ${G.sites.length}곳으로 정리했습니다. ${groups.map(([, c, l]) => `${esc(c.name)} ${l.length}곳`).join(", ")}이 어디에 있는지 지도로 보고, 장소 이름을 누르면 만들어진 과정과 시험 포인트를 볼 수 있어요.</p>
+<p class="lead">교과서와 시험에 자주 나오는 지형을 실제 장소 ${G.sites.length}곳으로 정리했습니다. ${groups.map(([, c, l]) => `${esc(c.name)} ${l.length}곳`).join(", ")}이 어디에 있는지 지도로 보고, 장소 이름을 누르면 만들어진 과정과 시험 포인트를 볼 수 있습니다.</p>
 ${fig}${legend}<a class="cta" href="${mapHref(path, "s=s-hanbando")}">3D 지도에서 지형 사례 보기 →</a><p class="cta-sub">지도를 기울이면 침식 분지나 화산처럼 큰 지형의 높낮이를 입체로 볼 수 있어요.</p>
 ${tables}
 ${acc}
@@ -1239,18 +1447,18 @@ ${(t => t ? `<h2>더 알아보기</h2><ul><li><a href="${rel(path, "learn/tour/t
     .concat([riversHub(), peaksHub(), rangesHub(), pointsHub(), landformsHub(), territoryHub()])
     .concat([regionsPage(), sidoPage(), basinsPage(), parksPage(), termsPage()])
     .concat(G.tours.map(tourPage))
-    .concat([indexPage(itemIds), aboutPage(), boardPage()]);
+    .concat([indexPage(itemIds), map3dPage(), quizPage(), blankPage(), aboutPage(), boardPage()].filter(Boolean));
   TOUR_FIX.forEach(([a]) => { if (!TOUR_FIX_USED.has(a)) warn("투어 문장을 찾지 못함(tours.js 가 바뀜):", a); });
 
   // 깨진 링크 검사 (사이트 안 링크만)
-  const have = new Set(pages.map(p => p.path).concat(["", "learn/", MAIN.RELIEF, WIDE.RELIEF, "css/learn.css", "img/icon-192.png", "img/apple-touch-icon.png"]));
+  const have = new Set(pages.map(p => p.path).concat(["", "learn/", MAIN.RELIEF, WIDE.RELIEF, "css/learn.css", "img/icon-192.png", "img/apple-touch-icon.png"], Object.values(PICS).map(x => x.f)));
   const anchorsOf = {};
   pages.forEach(p => { const t = document.createElement("template"); t.innerHTML = p.html; anchorsOf[p.path] = new Set([...t.content.querySelectorAll("[id]")].map(e => e.id)); });
   const broken = [];
   pages.forEach(p => {
     const t = document.createElement("template"); t.innerHTML = p.html;
-    t.content.querySelectorAll("a[href], link[href], image[href]").forEach(a => {
-      const h = a.getAttribute("href");
+    t.content.querySelectorAll("a[href], link[href], image[href], img[src]").forEach(a => {
+      const h = a.getAttribute("href") || a.getAttribute("src");
       if (/^(https?:|mailto:)/.test(h)) return;
       const u = new URL(h, "http://x/" + p.path);
       let path = decodeURIComponent(u.pathname.slice(1));
@@ -1272,6 +1480,8 @@ ${(t => t ? `<h2>더 알아보기</h2><ul><li><a href="${rel(path, "learn/tour/t
   const now = new Date();
   const TODAY = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const korDate = iso => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
+  // 전체를 점검한 날(GEO.checkedAt)보다 나중에 고친 페이지는 고치면서 다시 확인했으므로, 둘 가운데 나중 날짜를 '내용 확인'으로 적는다
+  const CHECKED = G.checkedAt.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/).slice(1).map((n, i) => (i ? n.padStart(2, "0") : n)).join("-");
   const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
   const norm = s => s.replace(/\r\n?/g, "\n").replace(/<footer class="lf">[\s\S]*?<\/footer>/, "").split(G.checkedAt).join("").replace(/\?v=[\w.-]+/g, "?v=");
   // 설명 페이지는 내용이 든 부분(제목·설명·구조화 데이터·본문)만 비교한다: 머리말·위 막대 같은 틀을 고쳐도 모든 페이지 날짜가 바뀌지 않게
@@ -1289,7 +1499,7 @@ ${(t => t ? `<h2>더 알아보기</h2><ul><li><a href="${rel(path, "learn/tour/t
   };
   for (const p of pages) {
     const s = await stamp(p.path, core(p.html));
-    p.html = p.html.split(PUB).join(s.published).split(MOD).join(s.modified).split(MODK).join(korDate(s.modified));
+    p.html = p.html.split(PUB).join(s.published).split(MOD).join(s.modified).split(MODK).join(korDate(s.modified)).split(CHK).join(korDate(s.modified > CHECKED ? s.modified : CHECKED));
     if (p.html.includes("%%")) warn("날짜 자리가 남은 페이지:", p.path);
     if (/="-?NaN|NaN[ ,"]/.test(p.html)) warn("그림 좌표가 숫자가 아닌 페이지(NaN):", p.path);
   }
@@ -1317,10 +1527,13 @@ ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${state[keyOf(u)].modifie
   const L = (p, n, d) => `- [${n}](${SITE}${p})${d ? ": " + d : ""}`;
   const llms = `# ${NAME}
 
-> 초·중·고 학생과 지리에 관심 있는 누구나 우리 땅을 입체로 보고 쉽게 이해하는 무료 3D 지형 학습 사이트. 기후 관측 지점을 뺀 항목마다 쉬운 설명을 먼저, 교과서 설명을 그다음에 두고, 시험에 자주 나오는 항목에는 수능 한국지리 시험 포인트도 붙인다. 강의 발원지·하구와 이름이 바뀌는 곳, 산맥과 산의 높이, 고개·강으로 나뉜 지역 이름, 교과서와 시험에 자주 나오는 대표 지형을 3D 지도와 글로 설명한다. 강·산·고개·지형·영역 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 적고, 바뀔 수 있는 자료(하천일람 수치·행정 구역·국립공원·바다 경계·기후 평년값)에는 기준 시점도 적는다. 주제 투어 글에는 정확도 표시가 따로 없다. 내용 확인: ${G.checkedAt}.
+> 초·중·고 학생과 지리에 관심 있는 누구나 우리 땅을 입체로 보고 쉽게 이해하는 무료 3D 지형 학습 사이트. 기후 관측 지점을 뺀 항목마다 쉬운 설명을 먼저, 교과서 설명을 그다음에 두고, 시험에 자주 나오는 항목에는 시험 포인트도 붙인다. 강의 발원지·하구와 이름이 바뀌는 곳, 산맥과 산의 높이, 고개·강으로 나뉜 지역 이름, 교과서와 시험에 자주 나오는 대표 지형을 3D 지도와 글로 설명한다. 강·산·고개·지형·영역 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 적고, 바뀔 수 있는 자료(하천일람 수치·행정 구역·국립공원·바다 경계·기후 평년값)에는 기준 시점도 적는다. 주제 투어 글에는 정확도 표시가 따로 없다. 내용 확인: ${G.checkedAt}.
 
 ## 시작
 ${L("", "3D 지형 지도", "탐색·주제 투어·지도 퀴즈")}
+${L("learn/3d-map.html", "한국 입체지도 보는 법", "3D 지도 움직이는 법, 산 높이를 키워서 보는 까닭, 다른 3D 지도와 다른 점")}
+${L("learn/quiz.html", "한국 지리 퀴즈", `산맥·강·산·지형·기후 문제 ${G.quiz.length}개와 맛보기 문제`)}
+${L("learn/blank-map.html", "한국 지리 백지도", "이름을 지운 산맥·강·산 지도와 정답, 인쇄하는 법")}
 ${L("learn/", "강·산·지형 설명 모아 보기", "모든 설명 페이지 목록")}
 ${L("learn/about.html", "만든 이유와 자료 출처·정확도", "만든 사람: " + G.feedback.author)}
 ${L("learn/board.html", "게시판 · 궁금한 점과 틀린 곳", "우리나라 지리에서 궁금한 점을 묻고, 틀린 곳이나 바뀐 자료를 알려 주고, 댓글로 함께 이야기하는 곳(패들렛)")}

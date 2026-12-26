@@ -1,9 +1,12 @@
 # 한반도 지형 학습 지도
 
-> 초·중·고 학생과 지리에 관심 있는 누구나 우리 땅을 입체로 보고 쉽게 이해하는 무료 3D 지형 학습 사이트. 기후 관측 지점을 뺀 항목마다 쉬운 설명을 먼저, 교과서 설명을 그다음에 두고, 시험에 자주 나오는 항목에는 수능 한국지리 시험 포인트도 붙인다. 강의 발원지·하구와 이름이 바뀌는 곳, 산맥과 산의 높이, 고개·강으로 나뉜 지역 이름, 교과서와 시험에 자주 나오는 대표 지형을 3D 지도와 글로 설명한다. 강·산·고개·지형·영역 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 적고, 바뀔 수 있는 자료(하천일람 수치·행정 구역·국립공원·바다 경계·기후 평년값)에는 기준 시점도 적는다. 주제 투어 글에는 정확도 표시가 따로 없다. 내용 확인: 2026년 12월 26일.
+> 초·중·고 학생과 지리에 관심 있는 누구나 우리 땅을 입체로 보고 쉽게 이해하는 무료 3D 지형 학습 사이트. 기후 관측 지점을 뺀 항목마다 쉬운 설명을 먼저, 교과서 설명을 그다음에 두고, 시험에 자주 나오는 항목에는 시험 포인트도 붙인다. 강의 발원지·하구와 이름이 바뀌는 곳, 산맥과 산의 높이, 고개·강으로 나뉜 지역 이름, 교과서와 시험에 자주 나오는 대표 지형을 3D 지도와 글로 설명한다. 강·산·고개·지형·영역 항목 설명마다 자료의 정확도(공식 자료·문헌값·근사·참고용)를 적고, 바뀔 수 있는 자료(하천일람 수치·행정 구역·국립공원·바다 경계·기후 평년값)에는 기준 시점도 적는다. 주제 투어 글에는 정확도 표시가 따로 없다. 내용 확인: 2026년 12월 26일.
 
 ## 시작
 - [3D 지형 지도](https://kseongmin0908-star.github.io/korea-terrain-map/): 탐색·주제 투어·지도 퀴즈
+- [한국 입체지도 보는 법](https://kseongmin0908-star.github.io/korea-terrain-map/learn/3d-map.html): 3D 지도 움직이는 법, 산 높이를 키워서 보는 까닭, 다른 3D 지도와 다른 점
+- [한국 지리 퀴즈](https://kseongmin0908-star.github.io/korea-terrain-map/learn/quiz.html): 산맥·강·산·지형·기후 문제 112개와 맛보기 문제
+- [한국 지리 백지도](https://kseongmin0908-star.github.io/korea-terrain-map/learn/blank-map.html): 이름을 지운 산맥·강·산 지도와 정답, 인쇄하는 법
 - [강·산·지형 설명 모아 보기](https://kseongmin0908-star.github.io/korea-terrain-map/learn/): 모든 설명 페이지 목록
 - [만든 이유와 자료 출처·정확도](https://kseongmin0908-star.github.io/korea-terrain-map/learn/about.html): 만든 사람: KFreeThinker
 - [게시판 · 궁금한 점과 틀린 곳](https://kseongmin0908-star.github.io/korea-terrain-map/learn/board.html): 우리나라 지리에서 궁금한 점을 묻고, 틀린 곳이나 바뀐 자료를 알려 주고, 댓글로 함께 이야기하는 곳(패들렛)
@@ -107,7 +110,7 @@
 - [영월 합수머리](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/yeongwol.html): 합류점
 - [의림지](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/uirimji.html): 저수지
 - [벽골제](https://kseongmin0908-star.github.io/korea-terrain-map/learn/point/byeokgolje.html): 저수지
-- [한반도 지형](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/hanbando.html): 감입 곡류 · 강원 영월 (서강)
+- [영월 한반도 지형](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/hanbando.html): 감입 곡류 · 강원 영월 (평창강)
 - [우포늪](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/upo.html): 배후 습지 · 경남 창녕 (낙동강 지류)
 - [낙동강 삼각주 (을숙도)](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/delta.html): 삼각주 · 부산 (낙동강 하구)
 - [경포호](https://kseongmin0908-star.github.io/korea-terrain-map/learn/landform/gyeongpo.html): 석호 · 강원 강릉

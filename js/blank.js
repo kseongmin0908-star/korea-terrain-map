@@ -1,14 +1,16 @@
-// 백지도 연습: 이름을 지운 지도에 번호만 찍고, 그 자리의 이름을 직접 써 넣는다
+// 백지도 연습: 이름을 지운 지도에 번호만 찍고, 그 자리의 이름을 직접 써넣는다
 (function () {
   const App = window.App, G = window.GEO;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // 강·산맥·산의 목록과 차례는 인쇄용 그림(learn/img/ 의 A4 백지도)과 같다. 바꾸면 그림도 다시 만들어야 번호가 맞는다
   const SETS = {
-    rivers: { name: "강", layers: ["rivers", "ranges"], ids: ["amnok", "duman", "cheongcheon", "daedong", "imjin", "bukhan", "namhan", "hangang", "geumgang", "mangyeong", "yeongsan", "seomjin", "nakdong", "namgang", "hyeongsan"] },
-    ranges: { name: "산맥", layers: ["ranges", "rivers"], ids: ["nangnim", "hamgyeong", "macheollyeong", "gangnam", "myohyang", "myeorak", "gwangju", "taebaek", "charyeong", "sobaek", "noryeong"] },
-    peaks: { name: "산", layers: ["peaks", "ranges", "rivers"], ids: ["baekdu", "gwanmo", "nangnimsan", "geumgangsan", "seorak", "odae", "taebaeksan", "sobaeksan", "songni", "deogyu", "jiri", "halla", "bukhansan", "gyeryong", "mudeung"] },
+    rivers: { name: "강", layers: ["rivers", "ranges"], ids: ["amnok", "duman", "cheongcheon", "daedong", "imjin", "bukhan", "namhan", "hangang", "geumgang", "mangyeong", "dongjin", "yeongsan", "seomjin", "nakdong", "namgang", "hyeongsan"] },
+    ranges: { name: "산맥", layers: ["ranges", "rivers"], ids: ["nangnim", "hamgyeong", "macheollyeong", "gangnam", "jeogyuryeong", "myohyang", "eonjin", "myeorak", "masikryeong", "gwangju", "taebaek", "charyeong", "sobaek", "noryeong"] },
+    peaks: { name: "산", layers: ["peaks", "ranges", "rivers"], ids: ["baekdu", "gwanmo", "nangnimsan", "geumgangsan", "seorak", "odae", "bukhansan", "taebaeksan", "sobaeksan", "songni", "gyeryong", "deogyu", "jiri", "mudeung", "halla"] },
     points: { name: "고개·발원지", layers: ["points", "ranges", "rivers"], ids: ["cheollyeong", "daegwallyeong", "jukryeong", "joryeong", "chupungnyeong", "yuksimnyeong", "geomryongso", "hwangji", "tteunbong", "dumulmeori", "uirimji", "byeokgolje"] }
   };
+  App.blankSets = SETS; // 백지도 페이지(tools/build-pages.js)도 같은 목록을 쓴다
   const norm = s => String(s).replace(/[\s·()\-]/g, "").toLowerCase();
   const strip = x => x.replace(/(산맥|산|강)$/, "");
   // 이름의 형태: 원래 이름과 괄호 안팎 (조령(문경새재) → 조령문경새재 · 조령 · 문경새재)
@@ -52,7 +54,7 @@
   const box = document.createElement("section");
   box.className = "blank-box";
   box.innerHTML = `<h2>백지도 연습</h2>
-    <p class="hint">이름이 지워진 지도에 번호만 찍혀 있어요. 그 자리의 이름을 직접 써 넣으세요. 고르기보다 훨씬 오래 기억에 남아요.</p>
+    <p class="hint">이름이 지워진 지도에 번호만 찍혀 있어요. 그 자리의 이름을 직접 써넣으세요. 고르기보다 훨씬 오래 기억에 남아요.</p>
     <div class="blank-sets">${Object.entries(SETS).map(([k, s]) => `<button data-blank="${k}">${s.name} <small>${s.ids.length}곳</small></button>`).join("")}</div>
     <div id="blankBest" class="hint"></div>
     <p class="hint">연습 화면의 <b>🖨 학습지 인쇄</b>를 누르면 번호 지도·문제·정답지를 종이로 뽑을 수 있어요.</p>`;
@@ -69,7 +71,8 @@
 
   const BEST = "krTerrain.blankBest.v1";
   let best = {};
-  try { best = JSON.parse(localStorage.getItem(BEST) || "{}"); } catch (e) { /* 무시 */ }
+  try { best = JSON.parse(localStorage.getItem(BEST) || "{}") || {}; } catch (e) { /* 무시 */ }
+  if (!best.n) { delete best.rivers; delete best.ranges; best.n = 2; } // 2026-12-27: 강 15→16개, 산맥 11→14개로 늘어 예전 기록과 견줄 수 없다
   function drawBest() {
     const t = Object.entries(SETS).filter(([k]) => best[k] != null).map(([k, s]) => `${s.name} ${best[k]}/${s.ids.length}`);
     $("blankBest").textContent = t.length ? "최고 기록: " + t.join(" · ") : "";
@@ -145,6 +148,7 @@
     if (window.innerWidth <= 820) $("sidebar").classList.remove("collapsed");
   }
   App.endBlank = () => { if (cur) quit(); };
+  App.startBlank = k => { if (SETS[k]) start(k); }; // 주소 #blank=… 로 들어올 때(js/share.js)
 
   // ---------- 인쇄용 학습지 ----------
   const SCOPE = { rivers: "river", ranges: "mount", peaks: "mount", points: "region" };
@@ -193,10 +197,10 @@
       body { font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #1d2a20; margin: 0; padding: 18px; }
       h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 18px 0 8px; border-bottom: 2px solid #1d2a20; padding-bottom: 4px; }
       .who { display: flex; gap: 24px; font-size: 13px; margin: 6px 0 10px; } .who span { flex: 1; border-bottom: 1px solid #999; padding-bottom: 2px; }
-      .map { position: relative; width: 100%; aspect-ratio: ${ratio.toFixed(4)}; max-height: 150mm; margin: 0 auto; border: 1px solid #999; background: #eef3f2 center/cover no-repeat; }
+      .map { position: relative; width: 100%; aspect-ratio: ${ratio.toFixed(4)}; max-width: ${(150 * ratio).toFixed(1)}mm; margin: 0 auto; border: 1px solid #999; background: #eef3f2 center/cover no-repeat; }
       .map img { width: 100%; height: 100%; object-fit: fill; display: block; }
-      .m { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #111;
-        font: 800 12px/18px sans-serif; text-align: center; }
+      .m { position: absolute; transform: translate(-50%, -50%); width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 1.5px solid #111;
+        font: 800 10px/14px sans-serif; text-align: center; }
       .blanks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; font-size: 14px; margin-top: 10px; }
       .blanks div { border-bottom: 1px solid #999; padding: 6px 0 2px; }
       ol.qs { padding-left: 22px; font-size: 14px; line-height: 1.55; } ol.qs li { margin-bottom: 12px; break-inside: avoid; }
@@ -240,4 +244,5 @@
     const f = App[fn];
     if (typeof f === "function") App[fn] = function () { if (cur && !(fn === "setMode" && arguments[0] === "quiz")) quit(); return f.apply(this, arguments); };
   });
+  if (App.wantBlank) { App.startBlank(App.wantBlank); App.wantBlank = null; }
 })();

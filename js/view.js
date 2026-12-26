@@ -144,7 +144,7 @@
         <ul class="g-points">
           <li><b>강</b> 어디서 시작해 어디로 흐르고, 어디서 이름이 바뀌는지</li>
           <li><b>산맥과 산</b> 어디에 있고 얼마나 높은지</li>
-          <li><b>지역 구분</b> 영남·호남·관동 같은 이름이 왜 산·고개·강을 기준으로 나뉘었는지</li>
+          <li><b>지역 구분</b> 영남·호남·관동 같은 이름이 어떤 고개·저수지·강을 기준으로 붙었는지</li>
           <li><b>쉬운 설명부터</b><span>강·산·지형을 누르면 '쉽게 말하면'이 먼저 나와요. 교과서 설명과 자료의 정확도는 그 아래에 있고, 시험 포인트가 있는 곳도 많아요</span></li>
         </ul>
         <p class="muted">처음이라면 1분만 둘러보세요. 언제든 화면 위쪽 <b>${btnText("guideBtn", "?")}</b> 버튼으로 다시 볼 수 있어요.</p>` },
@@ -264,7 +264,8 @@
     let seen = false;
     try { seen = !!localStorage.getItem(KEY); } catch (e) { /* 저장소 없음: 보여 준다 */ }
     // 공유 링크로 온 사람에게는 장면을 먼저 보여 주고, 이미 사용 안내를 열어 보고 있으면 처음으로 되돌리지 않는다
-    if (!seen && !App.sharedScene && (ov.classList.contains("hidden") || solo)) showGuide(0);
+    // 지도가 뜨기 전에 투어·퀴즈·백지도를 시작했거나 설명을 열어 보고 있으면 가리지 않는다(안내는 다음에 올 때 나온다)
+    if (!seen && !App.sharedScene && App.mode === "explore" && !App.currentInfo && (ov.classList.contains("hidden") || solo)) showGuide(0);
   });
 
   // ---------- 주제 투어 메뉴: '주제 투어'와 '강 따라가기'를 두 칸으로 나눠 둘 다 맨 위에서 고른다 ----------

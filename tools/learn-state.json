@@ -20,29 +20,29 @@
   "modified": "2026-12-26"
  },
  "learn/peak/geumgangsan.html": {
-  "hash": "77b25b294e0a574cec39c4cd365bf920e0e4bff10da2f638ae234590c8198ac5",
+  "hash": "1d6bf0a9909ffecd30eaeb02946c81889053e61316cf7923fcbdc1cd7eab8b95",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/seorak.html": {
-  "hash": "1ad0f0e88e5c58ad5858611fbaf5454276ba9c5e65ed22c95681e487bf09f385",
+  "hash": "2cc433b4f004340d7849c06ea62122a455f6fb684862ec3254de0975a19c28d1",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/odae.html": {
-  "hash": "f1a8331b98d62c981700567b48f7157e01fcf827033b00f0ff565d9374cb22ff",
+  "hash": "234796b277fe4912e432cb6dcdbe30130e4da3c0963db5e27eb3b050c662cfac",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/gyebang.html": {
-  "hash": "2cb86eeb45bcf997c7713974997f89798abee66d31e448a8df5037ccd4e3cbee",
+  "hash": "55b3a8185fafd8349b133f7151aa48a117d16f21f2b514e4d312d566bbcc22f8",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/gariwang.html": {
-  "hash": "e45296f2716769f125cb04d111daa538bcb2a998905e6ea10d5b9e21d4832775",
+  "hash": "a06dde6738b99e13ee9c3dcd491bacf13f43558c9a8a1e134b383ecbef2e8b83",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/chiak.html": {
   "hash": "ac05997433e9ead03ce1479c879251170572250e993828c5051d31bc0e7c3bca",
@@ -50,14 +50,14 @@
   "modified": "2026-12-26"
  },
  "learn/peak/hambaek.html": {
-  "hash": "183ce91e2529cda025a7814f3a4dcbaa65b7fa4b6215d3da04f2af6b421c74b0",
+  "hash": "9cf7667f1a74c2be8e8cce24916c5b54ef807d8026dac77bcbf509190066e85a",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/taebaeksan.html": {
-  "hash": "1b71bbfef1044462584cfe82bd6341033e5cd90f5bb6fec4b72c39add883344e",
+  "hash": "ec1cccc88d4a3e12a92b13ad648bfeb7735c136ec0f013fdd8dbf4029803bbaf",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/sobaeksan.html": {
   "hash": "572167a5ea70862ddd551370f14c33166e9c8a4602b96cd784b8086cad9c8155",
@@ -95,9 +95,9 @@
   "modified": "2026-12-26"
  },
  "learn/peak/gaji.html": {
-  "hash": "a251522884bc61957af1c80fa28e205d65067d4aa68ba1228ab3a0e27a3566cf",
+  "hash": "7d6ba1a44b3f6e6edb5f791395167344ae02fd00f4aed69445d6b08da10dbfa6",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/gyeryong.html": {
   "hash": "3d70d78b9832b7ba3862a52da51464232d4fcd3cf75777c4d9e5a69d73a96a52",
@@ -130,9 +130,9 @@
   "modified": "2026-12-26"
  },
  "learn/range/taebaek.html": {
-  "hash": "fae7b3f48ca50b20a67f25aba223943aa0d65e461921cb871578e56dec0219f3",
+  "hash": "5f3fc09a1cc1f857dad918b1772b6fcbc1666f7362725585b410293d56a8eec4",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/range/hamgyeong.html": {
   "hash": "327d1771d03f2781d1d7fcdd7122784b49ca4eb2d6a5a05faccea42f1641ee8d",
@@ -215,19 +215,19 @@
   "modified": "2026-12-26"
  },
  "learn/landform/hanbando.html": {
-  "hash": "477ea15f43e95446d4250fd0f8141b763a46521ebf029c90e74ec59aa2997a05",
+  "hash": "200ba3776aa2be0d8079cd174d0fc6fd840c080f20e5f52e7b190cfdb149350d",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/landform/upo.html": {
-  "hash": "317e8a86a9a125aed37031c0d54ad29a81ac172e8e61a3fbf71b57a476b5f2bc",
+  "hash": "9e09b96ad11d736b7a1140e2900a02dc4b8594e4ae739fa0f3ca7415b93b7f09",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/landform/delta.html": {
-  "hash": "2bb886d925a505012d5023dbbf8541ec007bbed0f40e943c76d74b36924fc323",
+  "hash": "bae7f5e62bbc01cfd84c7aeb8294474cc5336197805989501338a8ec0fcc789f",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/landform/gyeongpo.html": {
   "hash": "5d4d97b916e135c82aea697bd1c9bc8b5c954ac61b6be56468f04e749df504b4",
@@ -395,34 +395,34 @@
   "modified": "2026-12-26"
  },
  "learn/river/hangang.html": {
-  "hash": "ac39ef136ffb19513fdb8a65ea09a6fe1415cc1dfef1eea00fedc926e4520ffd",
+  "hash": "bfec47cbd22735c0b227cfb1ce1848610427110ebc2b96aa9fc17331a62b527d",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/namhan.html": {
-  "hash": "0e9ef58fe6f5ea9e1ebb12d5dbf6ad231465d79511d158fe3db94153f7c86af8",
+  "hash": "78449aca03e1bf9214a83fb8f61fcef01b66548d188837189cb0c0f692da7824",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/bukhan.html": {
-  "hash": "8b4d2466c5f97cfd8e332c1846da7dd3a82124e3f96893541bd75b6bcfd5a5a2",
+  "hash": "cc3c39c6b712473f17352acb2481f980261ad59910753e23c4cd7f8b3e79228a",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/imjin.html": {
-  "hash": "5f791f762841deb19eb67fac6cfc62a745008a3c436dfa3fc4b6fce7cc398822",
+  "hash": "b04951784d5551dd34975d723526ac727dd684aaf4e8458bda8436c653325f39",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/nakdong.html": {
-  "hash": "dcb0777e7fdf3eca3f17f5b6a12c61b183cc3d969fe82c84e75dac509bdfc2ad",
+  "hash": "9ebaece94c25bfa298debf1e48f78a982dc1c7df4cb7e3d01491174415897925",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/namgang.html": {
-  "hash": "653ea531c397f0a74673c0b4b57c387e53b17cb2e46ad0e026dc5869efc619cb",
+  "hash": "17753eb7fa22224302337011b08d66c9f48b26ac60a537b1b8ba0fe0cd0a3181",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/hyeongsan.html": {
   "hash": "fac7b3e81f3ffe1674f03bd90df220fab372eebd7633d830b2edcb832a939fec",
@@ -430,9 +430,9 @@
   "modified": "2026-12-26"
  },
  "learn/river/geumgang.html": {
-  "hash": "da132370983f620c8d299b21a269d892074024e3a9e381d9bb878e86832e7459",
+  "hash": "5448071c104231e3098853654a6bad7e7289550c6ea837ea5b61129a2488810d",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/mangyeong.html": {
   "hash": "d169fc2e38146a15ee3d73589efda8becc21566a2099811fde0f641846dd6ac8",
@@ -445,14 +445,14 @@
   "modified": "2026-12-26"
  },
  "learn/river/yeongsan.html": {
-  "hash": "e9c36122c4217fc314511ae5b6840df3da9fa784f214be30ee2b53454c106c0e",
+  "hash": "c0edf28762157b830ce53e19a5c3c3c183d84ef655ea7198aa4e705247f3af68",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/seomjin.html": {
-  "hash": "bd8d48f5163f1d6609da81f17fe260e2dfdd0e12d911ee11de925c5524e8e720",
+  "hash": "57e95ecf4b872d5e59f5d992049bb39ee058f895f9fcd9597b7b62bbfa2eadf8",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/river/amnok.html": {
   "hash": "d31254ea046a3b40d95b772a26cb8018c33708a318d59b5b6039bd63838104d4",
@@ -545,29 +545,29 @@
   "modified": "2026-12-26"
  },
  "learn/river/index.html": {
-  "hash": "99222e5ee3439686f72181fb2d0b605eea6d881231d06559e4599b19d66a1b85",
+  "hash": "39c7c60827b10e9fc18f04ef74df9341a50e98016f64d903963a1bf247df8889",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/peak/index.html": {
-  "hash": "7f58dcf265c5be712d5355c8d1754e2f1def19bcbf6d2c9477aec35ea3d35ec6",
+  "hash": "18e718c9b21847507074103f1edf160176d3e17d2bab7ee19b403f8602fb5f46",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/range/index.html": {
-  "hash": "41f8502b4ac745dfeedeb61d0511a4a90f392c49cdff466bfaa886c06f6af7a8",
+  "hash": "505f1df70892098bb80583613726555eb014db6cedcf4af8a4090e527ddf5240",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/point/index.html": {
-  "hash": "bea05ab5dd05d7bccefb1e23be20470cf294fac56f1faca49cb302d7d6e637a8",
+  "hash": "9cb9b00e64677184156f5f1b3942c237b1746f4edbdb5f24a21119d2aee0ca42",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/landform/index.html": {
-  "hash": "d3c3c2fe42a9c04061a0fdccafda393ef67c3bf586375a308522ed6976d0a5a3",
+  "hash": "ed25dc37364c71525f1ef2034e3e53fb1acfe957d25b51c6d441b1f79371c535",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/territory/index.html": {
   "hash": "29352330e84d4660022ad9c6637e8278ddd7184e545ec4ae8672063d203d4c33",
@@ -575,9 +575,9 @@
   "modified": "2026-12-26"
  },
  "learn/regions.html": {
-  "hash": "620d40736a4ee245a31f7fc4178b60c5f51af010d49b29fb53e857225f37d92e",
+  "hash": "aed8977ffa9793daf811e651b298f4b91cfbae2b85cff5b48c3455bcc2555d9b",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/sido.html": {
   "hash": "8bb7c971415268c42c2f973c699eab294887df502da9b505faadb9fe94d9f04b",
@@ -590,14 +590,14 @@
   "modified": "2026-12-26"
  },
  "learn/parks.html": {
-  "hash": "ffb92903749e82c2b0b8475f2e361baf9862a33988836c87be2600a8d59026aa",
+  "hash": "b325edd58adbfb9d7c93fde87640cbf636e87078df2c1ac39a0c8a9360e21134",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/terms.html": {
-  "hash": "2b34adb51d478034d60ae58fe561ff54538337fa695babf253dc0160dd333208",
+  "hash": "0e5b02c5d74db94ac85334857d30aec4ff3c680df2238df0b52499c51e2800f9",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/tour/t1.html": {
   "hash": "c8de522db54f69000ad8c5e642a682e5c24a9d783d7c9c5df69fc7b626d26a85",
@@ -620,9 +620,9 @@
   "modified": "2026-12-26"
  },
  "learn/tour/t5.html": {
-  "hash": "020822aed5cf579acf51b5c4046a3cf8549ba3e2522ffdb1c9311f032def7b49",
+  "hash": "a995c1d39039a82839b083cf875d68100937ec6a967a23477d09943bb90b1955",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/tour/t6.html": {
   "hash": "53f5299d6b79f6adda3d11b55b781e34c7f0602861dfda8ce661664aaa5600e6",
@@ -640,14 +640,29 @@
   "modified": "2026-12-26"
  },
  "learn/index.html": {
-  "hash": "9515f964185ed980e8d10c486b571a32c40fc02ba0075e912037976dda3c7afc",
+  "hash": "7139278021e5133bad29e149d268af7294106fe680594c930fbab8c72cedc92b",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
+ },
+ "learn/3d-map.html": {
+  "hash": "4a4346c90ccbc377ca4d8ab64f6a29710772d7fbbbd59c25457ff2d0aacc583a",
+  "published": "2026-12-27",
+  "modified": "2026-12-27"
+ },
+ "learn/quiz.html": {
+  "hash": "259110c734470d1ae02b13d7ed471f7ad4d72f3a401806cf51d1d8401ce6cf36",
+  "published": "2026-12-27",
+  "modified": "2026-12-27"
+ },
+ "learn/blank-map.html": {
+  "hash": "763c5baea067aa6a5c35f6db07aa4734104d0a8622ac77b16144294770a82547",
+  "published": "2026-12-27",
+  "modified": "2026-12-27"
  },
  "learn/about.html": {
-  "hash": "140c0d58a1b51d2eefc0fab702be81daa52bf26610d441eaee4676a93c996dc9",
+  "hash": "5910f65b45af6f68bdf4c9253a5d030965f26195cce10a76035f79bed4ee3a31",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "learn/board.html": {
   "hash": "5b7cb6e8332cc1a7dec6d43889c8fb215d95aab60f5e823f8e3194d905a2f6b6",
@@ -655,8 +670,8 @@
   "modified": "2026-12-26"
  },
  "index.html": {
-  "hash": "d1167a9da1cad8cc079f0bdf13822d3ee921bed70c7d60562b1b49c2f2343484",
+  "hash": "207cb4fb462053cbbc36a8bf32ff9de6084be244c651e45d185b3fa86ebdc7cd",
   "published": "2026-12-18",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  }
 }

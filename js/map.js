@@ -566,13 +566,14 @@
       return null;
     }
   }
-  // 3D 지도를 열 수 없을 때: '불러오는 중' 자리에 까닭과 글로 읽는 설명(learn/) 링크를 보인다.
+  // 3D 지도를 열 수 없을 때: 첫 소개(#start)를 그대로 두고 까닭과 글로 읽는 설명(learn/) 링크를 덧붙인다.
+  // 검색 로봇도 3D(WebGL)를 쓰지 못해 이 화면을 보므로, 오류 글이 소개보다 커 보이지 않게 한다.
   // 지도가 있어야 쓰는 메뉴는 CSS(body.no-map)로 숨기고, 다른 모듈은 App.map이 없으면 시작하지 않는다.
   function mapFailed(why) {
     App.noMap = why;
     document.body.classList.add("no-map");
-    const el = document.getElementById("mapStatus");
-    if (!el) return;
+    const box = document.getElementById("start"), el = document.getElementById("mapStatus");
+    if (!box || !el) return;
     const reason = why === "webgl"
       ? "이 기기나 브라우저에서 3D 그래픽(WebGL)을 쓸 수 없어요. 브라우저 설정에서 '하드웨어 가속'을 켜거나, 브라우저를 최신으로 업데이트하거나, 다른 기기에서 열어 보세요."
       : why === "lib"
@@ -580,15 +581,17 @@
           ? "인터넷 연결이 끊겨 3D 지도 프로그램을 내려받지 못했어요. 인터넷에 연결한 뒤 '다시 시도'를 눌러 주세요."
           : "3D 지도 프로그램(MapLibre)을 내려받지 못했어요. 인터넷이 불안정하거나, 학교·회사 인터넷에서 지도 프로그램 주소(unpkg.com)를 막고 있을 수 있어요.")
         : "지도를 만드는 중에 문제가 생겼어요. '다시 시도'를 눌러 보세요.";
-    el.className = "map-status fail";
-    el.innerHTML = `<div class="map-fail">
-        <h2>이 기기나 인터넷 환경에서는 3D 지도를 열 수 없어요</h2>
-        <p>${reason}</p>
-        <p>지도 없이도 강·산·지형 설명을 글과 표로 읽을 수 있어요.</p>
-        <div class="map-fail-act"><a href="learn/">글로 읽는 설명 모아 보기</a><button type="button" class="ghost" data-retry>다시 시도</button></div>
-      </div>`;
+    box.classList.add("fail");
+    el.className = "map-fail";
+    el.innerHTML = `<p><b>지금은 3D 지도를 열 수 없어요.</b> ${reason}</p><button type="button" class="ghost" data-retry>다시 시도</button>`;
     const links = document.querySelector(".learn-links");
-    if (links) el.firstElementChild.appendChild(links.cloneNode(true));
+    if (links) {
+      const more = document.createElement("div");
+      more.className = "start-more";
+      more.innerHTML = "<p>지도 없이도 글과 그림으로 볼 수 있어요.</p>";
+      more.appendChild(links.cloneNode(true));
+      el.after(more);
+    }
     el.querySelector("[data-retry]").onclick = () => location.reload();
   }
 
@@ -761,12 +764,27 @@
       return Math.min(v, -deep * this.exaggeration);
     };
   }
+  // 첫 소개는 지도가 다 준비되면(load) 걷는다. 그 전이라도 소개 밖을 누르거나(Enter 포함) 검색창에 글을 쓰거나 8초가 지나면
+  // 소개만 걷고 '불러오는 중' 알림을 남긴다(답이 없는 타일 하나 때문에 이미 그려진 지도를 가리지 않게)
+  // 소개가 지도를 덮고 있는 동안에는 가려진 지도 단추로 Tab이 들어가지 않게 막아 둔다(inert)
+  const pane = map.getContainer(), PEEK = ["pointerdown", "click", "input"];
+  const endPeek = () => { clearTimeout(peekT); PEEK.forEach(t => document.removeEventListener(t, peek, true)); pane.inert = false; };
+  const peek = e => { if (e && e.target.closest && e.target.closest("#start")) return; document.documentElement.classList.add("seen"); endPeek(); };
+  const peekT = setTimeout(peek, 8000);
+  PEEK.forEach(t => document.addEventListener(t, peek, true));
+  pane.inert = !document.documentElement.classList.contains("seen");
   map.on("load", () => {
-    const st = document.getElementById("mapStatus");
-    if (st) st.remove(); // '지도를 불러오는 중…' 안내 걷기
+    const st = document.getElementById("start"); // 첫 소개와 '지도를 불러오는 중…' 걷기
+    endPeek();
+    if (st) { st.classList.add("done"); setTimeout(() => st.remove(), 350); }
     addArrowImage();
-    map.setTerrain({ source: "dem-terrain", exaggeration: App.exaggeration });
-    deepSea();
+    // 지도가 준비되기 전에 투어나 목록을 눌러 벌써 날아가는 중이면 도착한 뒤에 3D 땅을 켠다.
+    // 나는 도중에 켜면 라이브러리(4.7.1)가 목적지의 땅 높이를 몰라 오류를 내고 화면이 그 자리에서 멈춘다
+    (function land() {
+      if (map.isEasing()) { map.once("moveend", land); return; } // 도착하자마자 다시 날면 그다음 도착을 기다린다
+      map.setTerrain({ source: "dem-terrain", exaggeration: App.exaggeration });
+      deepSea();
+    })();
     evenSat();
     skipEmpty();
     map.setSky && map.setSky({ "sky-color": "#bcd3e6", "horizon-color": "#efe9da", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-color": "#efe9da", "fog-ground-blend": 0.2 });
@@ -985,7 +1003,7 @@
   };
   App.setExaggeration = function (v) {
     App.exaggeration = v;
-    if (App.ready) map.setTerrain({ source: "dem-terrain", exaggeration: v });
+    if (map.getTerrain()) map.setTerrain({ source: "dem-terrain", exaggeration: v }); // 아직 3D 땅이 없으면 켤 때(load) 이 값을 쓴다
     // 메뉴의 '산 높이' 막대와 글자를 맞춘다(공유 링크로 열 때도)
     const bar = document.getElementById("exag"), out = document.getElementById("exagOut");
     const say = v > 1 ? `실제의 ${v.toFixed(1)}배` : "실제 그대로";

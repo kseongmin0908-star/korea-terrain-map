@@ -8,11 +8,14 @@
   const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const nameOf = id => (App.index[id] ? App.index[id].item.name : id);
 
-  $("quizScope").addEventListener("click", e => {
-    const b = e.target.closest("[data-scope]");
-    if (!b) return;
+  const scopeBtn = s => [...$("quizScope").querySelectorAll("[data-scope]")].find(b => b.dataset.scope === s);
+  function setScope(b) {
     scope = b.dataset.scope;
     $("quizScope").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+  }
+  $("quizScope").addEventListener("click", e => {
+    const b = e.target.closest("[data-scope]");
+    if (b) setScope(b);
   });
   $("quizStart").onclick = () => App.startQuiz();
 
@@ -20,7 +23,10 @@
   const VIEW_NORTH = { center: [127.6, 39.3], zoom: 5.3, pitch: 35, bearing: 0 };
 
   let review = false, dueMode = false;
+  // mode: "review"(오답만) · "due"(오늘의 복습) · 문제 범위 이름(all·river 등, 주소 #quiz=… 로 들어올 때). 없으면 지금 고른 범위
   App.startQuiz = function (mode) {
+    const pick = mode && scopeBtn(mode);
+    if (pick) setScope(pick);
     review = mode === "review" || mode === "due";
     const due = mode === "due";
     dueMode = due;

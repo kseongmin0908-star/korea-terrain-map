@@ -176,3 +176,41 @@ table.hub-table small { display: block; color: var(--ink-2); font-size: 12.5px; 
 .board-msg { color: var(--ink-2); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .note-box ul { margin: 6px 0 0; padding-left: 20px; }
+/* 안내 페이지(입체지도 보는 법·지리 퀴즈·백지도) */
+.pic { margin: 14px 0 6px; }
+.pic img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #cfdbe3; }
+.pic figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
+.sheet-pic a { display: block; }
+.sheet .sheet-pic a { max-width: 560px; margin: 0 auto; }
+.pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 12px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.links a:not(.chip) { min-height: 36px; display: inline-flex; align-items: center; }
+a.chip.go { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+a.chip.go:hover { background: var(--accent); color: #fff; }
+.try { padding-left: 24px; }
+.try > li { margin: 18px 0; }
+.try > li::marker { font-weight: 800; color: var(--accent); }
+.try-q { font-weight: 700; margin: 0 0 6px; word-break: keep-all; }
+.try-q small { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink-2); background: var(--paper-2); border-radius: 999px; padding: 1px 9px; margin-left: 4px; }
+.try-o { margin: 0 0 8px; padding-left: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 2px 28px; list-style: decimal; }
+.try-a { border: 1px solid var(--line); border-radius: 10px; background: #fffaf0; }
+.try-a summary { cursor: pointer; font-weight: 700; padding: 9px 14px; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; color: var(--accent); }
+.try-a summary::-webkit-details-marker { display: none; }
+.try-a summary::before { content: "+"; font-weight: 800; }
+.try-a[open] summary::before { content: "−"; }
+.try-a p { margin: 0; padding: 0 14px 12px; }
+.answers { margin: 0; padding: 0 14px 12px 40px; columns: 3 140px; column-gap: 24px; }
+.answers li { break-inside: avoid; padding: 3px 0; }
+.move-table th, .move-table td { word-break: keep-all; }
+@media print {
+  .noprint, .links, .blank-doc .try-a, .try-a:not([open]) { display: none; } /* 퀴즈 맛보기에서 펼쳐 둔 답은 함께 인쇄한다 */
+  /* 백지도 페이지: 그림만 A4 세로 한 장에 하나씩(가로 인쇄나 넓은 여백에서도 찌그러지지 않게) */
+  @page sheet { size: A4 portrait; margin: 10mm; }
+  .blank-doc > .kind, .blank-doc > h1, .blank-doc > .lead, .blank-doc > .toc, .blank-doc h2, .blank-doc figcaption, .blank-page .crumbs, .blank-page .lf { display: none; }
+  .blank-page main, .blank-page .doc, .blank-page .sheet { margin: 0; padding: 0; border: 0; max-width: none; }
+  .sheet { page: sheet; break-after: page; break-inside: avoid; }
+  #peaks.sheet { break-after: auto; }
+  .sheet .sheet-pic { margin: 0; }
+  .sheet .sheet-pic a { max-width: none; }
+  .sheet .sheet-pic img { width: auto; max-width: 100%; height: auto; max-height: 244mm; margin: 0 auto; border: 0; border-radius: 0; }
+}
